@@ -26,7 +26,7 @@ await build({
   chunkNames: "chunks/[name]-[hash]",
   format: "esm",
   minify: true,
-  target: ["es2020", "safari14"],
+  target: ["es2020", "safari15"],
   outdir: DIST,
   legalComments: "none",
   logLevel: "warning",
