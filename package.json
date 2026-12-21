@@ -19,7 +19,7 @@
   },
   "type": "module",
   "dependencies": {
-    "firebase": "^13.5.0"
+    "firebase": "^13.5.1"
   },
   "overrides": {
     "@grpc/grpc-js": "^1.14.7"
