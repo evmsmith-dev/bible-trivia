@@ -9,8 +9,8 @@
 // goes offline, the next player takes over. Only avatars and answers are shared: no names, no chat.
 import { optionContent } from "../ui/option.js";
 import { playSound } from "../ui/sound.js";
-import { icon } from "../ui/icons.js";
-import { AVATARS, CATEGORY_EMOJIS, DIFFICULTY_LABELS, MODES, MODE_KEYS } from "../config.js";
+import { categoryIcon, icon, modeDot } from "../ui/icons.js";
+import { AVATARS, DIFFICULTY_LABELS, MODES, MODE_KEYS } from "../config.js";
 import { questionResult, resultOf, roundWinners, standings, usedIds, roundsWon } from "../lib/race.js";
 import { rememberQuestion, selectQuestionsForMode } from "../lib/selection.js";
 import { splitBlank } from "../lib/blank.js";
@@ -78,12 +78,12 @@ function questionTextHtml(text, filled = null) {
 function settingsHtml(set, editable) {
   if (!editable) {
     const mode = MODES[set.m];
-    return `<p class="mp-settings-line">${mode.emoji} ${escapeHtml(mode.label)} · ${set.n} questions · ${escapeHtml(SCORING[set.s].label)}</p>`;
+    return `<p class="mp-settings-line">${modeDot(set.m)}${escapeHtml(mode.label)} · ${set.n} questions · ${escapeHtml(SCORING[set.s].label)}</p>`;
   }
   const seg = (key, value, label, pressed, extra = "") => `<button type="button" class="mp-seg-btn${pressed ? " active" : ""}" data-setting="${key}" data-value="${value}" aria-pressed="${pressed}">${label}${extra}</button>`;
   return `
     <fieldset class="mp-field"><legend>Difficulty</legend><div class="mp-seg">
-      ${MODE_KEYS.map((m) => seg("m", m, `${MODES[m].emoji} ${escapeHtml(MODES[m].shortLabel)}`, set.m === m)).join("")}
+      ${MODE_KEYS.map((m) => seg("m", m, `${modeDot(m)}${escapeHtml(MODES[m].shortLabel)}`, set.m === m)).join("")}
     </div></fieldset>
     <fieldset class="mp-field"><legend>Questions</legend><div class="mp-seg">
       ${ROUND_LENGTHS.map((n) => seg("n", n, String(n), set.n === n)).join("")}
@@ -156,10 +156,19 @@ function renderSetup() {
       <p>It needs a free Firebase project connected to the app. The steps are in <code>docs/firebase-setup.md</code>.</p></section>`;
     return;
   }
+  if (navigator.onLine === false) {
+    // Say so up front, instead of letting Create or Join wait and then fail.
+    body().innerHTML = `<section class="mp-card mp-offline" role="status">
+      <span class="mp-offline-icon" aria-hidden="true">${icon("wifi-off")}</span>
+      <h3>You're offline</h3>
+      <p>Playing online needs an internet connection. Solo games, Practice and the Daily Challenge still work.</p>
+      <button type="button" id="mp-retry" class="mp-primary">${icon("retry")} Try again</button></section>`;
+    return;
+  }
   const saved = readJson(SAVED_GAME_KEY);
   const draft = draftSettings();
   body().innerHTML = `
-    ${saved?.code ? `<button type="button" id="mp-rejoin" class="mp-rejoin" data-code="${escapeHtml(saved.code)}">↩ Rejoin game <strong>${escapeHtml(saved.code)}</strong></button>` : ""}
+    ${saved?.code ? `<button type="button" id="mp-rejoin" class="mp-rejoin" data-code="${escapeHtml(saved.code)}">${icon("retry")} Rejoin game <strong>${escapeHtml(saved.code)}</strong></button>` : ""}
     <section class="mp-card">
       <h3>Start a game</h3>
       <p class="mp-hint">Up to ${MAX_SEATS} players, each on their own phone, tablet or computer. Everyone gets the same questions, and the first right answer gets the point.</p>
@@ -447,7 +456,7 @@ function buildQuestion(game) {
   }
   state.recentQuestionIds = rememberQuestion(state.recentQuestionIds, id, state.questions.length);
   saveRecentQuestionIds(state.recentQuestionIds);
-  const difficulty = DIFFICULTY_LABELS[question.difficulty] || { emoji: "", label: question.difficulty };
+  const difficulty = DIFFICULTY_LABELS[question.difficulty] || { label: question.difficulty };
   // The same order on this device every time it's drawn, but different from other devices.
   const order = shuffled([0, 1, 2, 3], createSeededRandom(`${M.code}|${game.q.r}|${game.q.i}|${M.backend.uid}`));
   body().innerHTML = `
@@ -455,8 +464,8 @@ function buildQuestion(game) {
       <div class="mp-qtop"><span class="mp-qnum">Question ${game.q.n + 1} of ${game.set.n}</span><span id="mp-timer" class="mp-timer">${MODES[game.set.m].seconds}</span></div>
       <div class="mp-timerbar" aria-hidden="true"><div id="mp-timer-fill"></div></div>
       <div class="question-meta mp-meta">
-        <span class="tag difficulty ${escapeHtml(question.difficulty)}">${difficulty.emoji} ${escapeHtml(difficulty.label)}</span>
-        <span class="tag category">${CATEGORY_EMOJIS[question.category] || ""} ${escapeHtml(question.category)}</span>
+        <span class="tag difficulty ${escapeHtml(question.difficulty)}">${modeDot(escapeHtml(question.difficulty))}${escapeHtml(difficulty.label)}</span>
+        <span class="tag category">${categoryIcon(question.category)}${escapeHtml(question.category)}</span>
       </div>
       <div id="mp-question" class="mp-question">${questionTextHtml(question.q)}</div>
       <div id="mp-options" class="mp-options is-reading" role="group" aria-label="Answer options">
@@ -547,11 +556,11 @@ function renderReveal(game, fresh) {
       <ul class="mp-reveal-options">
         ${[0, 1, 2, 3].filter((choice) => choice === question.ans || pickers(choice).length).sort((a, b) => (b === question.ans) - (a === question.ans)).map((choice) => `
           <li class="option ${choice === question.ans ? "correct" : mine?.choice === choice ? "incorrect" : "grayed"}">
-            <span>${choice === question.ans ? "✅ " : ""}${escapeHtml(question.opts[choice])}</span>
+            <span>${choice === question.ans ? `${icon("check")} ` : ""}${escapeHtml(question.opts[choice])}</span>
             <span class="mp-pickers">${pickers(choice).map((seat) => `<span class="mp-picker" title="${seatName(seat)}">${seatAvatar(game, seat)}</span>`).join("")}</span>
           </li>`).join("")}
       </ul>
-      ${hasScriptureReference(ref) ? `<p class="mp-ref"><a href="${escapeHtml(bibleGatewayUrl(ref))}" target="_blank" rel="noopener">📖 ${escapeHtml(ref)}</a></p>` : ""}
+      ${hasScriptureReference(ref) ? `<p class="mp-ref"><a href="${escapeHtml(bibleGatewayUrl(ref))}" target="_blank" rel="noopener">${icon("book")} ${escapeHtml(ref)}</a></p>` : ""}
     </section>
     <section class="mp-card">
       <h3 class="mp-subhead">Scores</h3>
@@ -723,7 +732,12 @@ export function initMultiplayer() {
     else if (target.id === "mp-share") shareInvite();
     else if (target.id === "mp-leave") { leaveGame({ forget: true }); renderSetup(); }
     else if (target.id === "mp-back-setup") renderSetup();
+    else if (target.id === "mp-retry") renderSetup();
   });
+  // Coming back online (or dropping off) before a game starts updates the page by itself.
+  for (const type of ["online", "offline"]) {
+    addEventListener(type, () => { if (!M && isOverlayOpen("mp-page")) renderSetup(); });
+  }
   page.addEventListener("keydown", (event) => {
     if (event.target.id === "mp-code-input" && event.key === "Enter") { event.preventDefault(); joinGame(event.target.value); return; }
     if (event.ctrlKey || event.metaKey || event.altKey || event.target instanceof HTMLInputElement) return;

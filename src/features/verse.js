@@ -17,7 +17,7 @@ export function renderVerse(date = new Date()) {
   byId("home-sub").hidden = Boolean(verse);
   byId("home-verse").hidden = !verse;
   if (!verse) return;
-  byId("home-verse-ref").textContent = `📖 ${verse.ref}`;
+  byId("home-verse-ref").textContent = verse.ref;
   byId("home-verse-text").textContent = verse.text;
   byId("home-verse").setAttribute("aria-label", `Verse of the day, ${verse.ref}: ${verse.text}`);
 }

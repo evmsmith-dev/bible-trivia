@@ -41,7 +41,7 @@ test("Scores shows the overview, top scores per mode, recent games and categorie
   await expect(page.locator('.mode-switch-btn[data-mode="medium"]')).toHaveAttribute("aria-pressed", "true");
   await expect(page.locator(".score-row")).toHaveCount(2);
   await expect(page.locator(".score-row").first()).toContainText("9/10");
-  await expect(page.locator(".score-row").first()).toContainText("🥇");
+  await expect(page.locator(".score-row").first().locator(".rank-badge.is-1")).toBeVisible();
 
   // Recent games: newest first.
   const games = page.locator("#scores-recent-title").locator("..").locator(".game-row");

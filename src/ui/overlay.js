@@ -47,9 +47,34 @@ export function openOverlay(id, { onClose, dismissible = true, initialFocus } = 
   if (dismissible) pushGuard();
   if (onClose) closeHandlers.set(id, onClose);
   else closeHandlers.delete(id);
+  finishClosing(overlay);
   overlay.style.display = "flex";
   const target = (initialFocus && overlay.querySelector(initialFocus)) || focusables(overlay)[0];
   target?.focus({ preventScroll: true });
+}
+
+// Pages slide back out to the right, sheets drop away and popups shrink and fade, so going
+// back looks like the reverse of opening. With Reduce Motion on they just close.
+const CLOSE_MS = 260;
+const closing = new Map();
+
+function finishClosing(overlay) {
+  const pending = closing.get(overlay);
+  if (!pending) return;
+  clearTimeout(pending);
+  closing.delete(overlay);
+  overlay.classList.remove("is-closing");
+  overlay.style.display = "none";
+}
+
+function animateClose(overlay) {
+  const calm = window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
+  if (calm || overlay.style.display === "none") {
+    overlay.style.display = "none";
+    return;
+  }
+  overlay.classList.add("is-closing");
+  closing.set(overlay, setTimeout(() => finishClosing(overlay), CLOSE_MS));
 }
 
 export function closeOverlay(id) {
@@ -57,7 +82,7 @@ export function closeOverlay(id) {
   if (index === -1) return;
   const [entry] = stack.splice(index, 1);
   const overlay = byId(id);
-  if (overlay) overlay.style.display = "none";
+  if (overlay) animateClose(overlay);
   closeHandlers.get(id)?.();
   if (entry.returnFocus && document.contains(entry.returnFocus)) entry.returnFocus.focus({ preventScroll: true });
 }

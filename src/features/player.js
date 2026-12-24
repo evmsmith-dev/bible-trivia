@@ -13,6 +13,7 @@ import { CLEAR_PRACTICE_CONFIRM, clearPractice, isPracticeOn } from "./practice.
 import { askConfirm } from "../ui/confirm.js";
 import { maybeShowBackupReminder } from "./backup.js";
 import { byId, isWelcomeVisible, replayAnimation } from "../ui/dom.js";
+import { icon } from "../ui/icons.js";
 import { closeOverlay, isOverlayOpen, openOverlay } from "../ui/overlay.js";
 
 export const getPlayerLevel = () => getLevel(state.profile.levelPoints);
@@ -91,7 +92,7 @@ function renderPlayerChooser() {
           <span class="player-tile-name">${name}</span>
           <span class="player-tile-level">Level ${getLevel(profile.levelPoints)}</span>
         </button>
-        <button type="button" class="player-edit" data-edit-id="${id}" aria-label="Edit ${name}" title="Edit">✏️</button>
+        <button type="button" class="player-edit" data-edit-id="${id}" aria-label="Edit ${name}" title="Edit">${icon("pencil")}</button>
       </div>`;
   });
   if (canAddPlayer()) {

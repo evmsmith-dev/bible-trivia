@@ -57,7 +57,7 @@ test("the difficulty picker lists every mode from the config; Settings has no di
   await expect(page.locator('.difficulty-option[data-mode="superHard"]')).toContainText("250 pts · 18 sec");
   await page.locator('.difficulty-option[data-mode="superHard"]').click();
   await expect(page.locator("#difficulty-sheet")).toBeHidden();
-  await expect(page.locator("#mode-chip")).toHaveText("⚫ Super Hard ▾");
+  await expect(page.locator("#mode-chip")).toHaveText("Super Hard");
 
   await h.openSettings(page);
   await expect(page.locator("#settings-overlay")).not.toContainText(/difficulty/i);

@@ -9,7 +9,7 @@ test("Home shows the day's verse, and tapping it shows the whole verse with a li
   const verse = page.locator("#home-verse");
   await expect(verse).toBeVisible();
   await expect(page.locator("#home-sub")).toBeHidden();
-  await expect(page.locator("#home-verse-ref")).toHaveText("📖 Luke 2:14");
+  await expect(page.locator("#home-verse-ref")).toHaveText("Luke 2:14");
   await expect(page.locator("#home-verse-text")).toHaveText("“Glory to God in the highest, on earth peace, good will toward men.”");
 
   await verse.click();
@@ -27,9 +27,9 @@ test("the verse changes at midnight while the app stays open", async ({ page }) 
   await page.clock.install({ time: new Date("2026-12-24T23:59:00") });
   await page.goto("index.html");
   await h.waitForReady(page);
-  await expect(page.locator("#home-verse-ref")).toHaveText("📖 Luke 2:11");
+  await expect(page.locator("#home-verse-ref")).toHaveText("Luke 2:11");
   await page.clock.runFor(2 * 60_000);
-  await expect(page.locator("#home-verse-ref")).toHaveText("📖 Luke 2:14");
+  await expect(page.locator("#home-verse-ref")).toHaveText("Luke 2:14");
 });
 
 test("if the verses can't load, Home keeps its usual line", async ({ page }) => {

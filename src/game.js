@@ -4,9 +4,9 @@
 import { playSound } from "./ui/sound.js";
 import { countUp, replayEntrance } from "./ui/motion.js";
 import { optionContent } from "./ui/option.js";
-import { icon } from "./ui/icons.js";
+import { categoryIcon, icon, modeDot } from "./ui/icons.js";
 import {
-  CATEGORIES, CATEGORY_EMOJIS, DAILY, DIFFICULTY_LABELS, GAME_MODE_DAILY, GAME_MODE_NORMAL, GAME_MODE_PRACTICE,
+  CATEGORIES, DAILY, DIFFICULTY_LABELS, GAME_MODE_DAILY, GAME_MODE_NORMAL, GAME_MODE_PRACTICE,
   INCORRECT_MESSAGES, MODES, PRACTICE, QUESTIONS_PER_GAME, TIMING,
 } from "./config.js";
 import { buildDailyShareText } from "./lib/share.js";
@@ -44,16 +44,19 @@ const activeMode = () => (state.game.mode === GAME_MODE_DAILY ? DAILY.difficulty
 const isPractice = () => state.game.mode === GAME_MODE_PRACTICE;
 // What a review entry records when the timer ran out before an answer was picked.
 const TIMED_OUT_ANSWER = "No answer selected (timed out)";
+
+/** A green check or red cross in a circle: one answered question in the progress dots and on the summary. */
+const resultDot = (isCorrect) => `<span class="pdot ${isCorrect ? "done" : "missed"}">${icon(isCorrect ? "check" : "x")}</span>`;
 const roundLength = () => state.game.questions.length || QUESTIONS_PER_GAME;
 
 // ---------- streak HUD ----------
 
-/** The streak chip in the top bar: hidden until 2 in a row, then "🔥 3 · +25" (its bonus). */
+/** The streak chip in the top bar: hidden until 2 in a row, then a flame with "3 · +25" (its bonus). */
 function updateStreakHud({ animate = false } = {}) {
   const streak = state.bonusStreak;
   const bonus = getStreakBonus(streak);
   const showing = streak >= 2;
-  el.streakCount.textContent = showing ? `🔥 ${streak}${bonus ? ` · +${bonus}` : ""}` : "";
+  el.streakCount.innerHTML = showing ? `${icon("flame")} ${streak}${bonus ? ` · +${bonus}` : ""}` : "";
   el.streakCount.setAttribute("aria-label", showing ? `${streak} right in a row${bonus ? `, +${bonus} bonus points` : ""}` : "");
   el.streakHud.classList.toggle("is-showing", showing);
   if (animate && showing) replayAnimation(el.streakHud, "bump");
@@ -102,6 +105,8 @@ function runCountdown(onDone, { detail = "" } = {}) {
 
 function showQuestionLayout(visible) {
   el.header.style.display = visible ? "" : "none";
+  // The panel around the tags and question (an empty box on its own) goes with them.
+  document.querySelector("#question-container .question-card").style.display = visible ? "" : "none";
   setVisible(el.question, visible);
   setVisible(el.questionMeta, visible, "flex");
   setVisible(el.options, visible, "grid");
@@ -161,7 +166,7 @@ export function startDailyGame() {
         : "Could not load today's challenge. Please try again.");
       goHome();
     }
-  }, { detail: `🎯 Daily Challenge · get ${Math.ceil((DAILY.successPercent / 100) * QUESTIONS_PER_GAME)} of ${QUESTIONS_PER_GAME} right` });
+  }, { detail: `Daily Challenge · get ${Math.ceil((DAILY.successPercent / 100) * QUESTIONS_PER_GAME)} of ${QUESTIONS_PER_GAME} right` });
 }
 
 /** Practice: the questions this player most recently got wrong (up to 10). Nothing is timed,
@@ -185,14 +190,15 @@ function renderProgress() {
   const total = roundLength();
   const prefix = game.mode === GAME_MODE_DAILY ? "Daily | " : isPractice() ? "Practice | " : "";
   el.progress.textContent = `${prefix}Question ${Math.min(game.index + 1, total)} of ${total} | Correct: ${game.correct} | Score: ${game.score}`;
-  el.scoreDisplay.textContent = `⭐ ${game.score.toLocaleString()}`;
+  el.scoreDisplay.innerHTML = `${icon("star")} ${game.score.toLocaleString()}`;
   setVisible(el.dailyTag, game.mode === GAME_MODE_DAILY, "inline-flex");
   setVisible(el.practiceTag, isPractice(), "inline-flex");
-  // Answered questions show ✅ (correct) or ❌ (wrong or timed out) as soon as they're answered.
+  // Answered questions show a green check (right) or a red cross (wrong or timed out) as soon
+  // as they're answered; the current one is a blue ring.
   el.progressDots.innerHTML = Array.from({ length: total }, (_, i) => {
     const answered = game.review[i];
-    if (answered) return answered.isCorrect ? '<span class="done">✅</span>' : '<span class="missed">❌</span>';
-    return i === game.index ? '<span class="current">🔵</span>' : '<span class="pending">⚪</span>';
+    if (answered) return resultDot(answered.isCorrect);
+    return `<span class="pdot ${i === game.index ? "current" : "pending"}"></span>`;
   }).join("");
   const wrong = game.review.filter((entry) => !entry.isCorrect).length;
   el.progressDots.setAttribute("aria-label", `Question ${Math.min(game.index + 1, total)} of ${total}: ${game.correct} correct, ${wrong} wrong`);
@@ -234,7 +240,11 @@ function fitQuestion() {
   // browsers report a taller screen than the app really gets, so this is what has to fit.
   const measured = parseFloat(root.style.getPropertyValue("--app-vh")) * 100;
   const height = Number.isFinite(measured) && measured > 0 ? Math.min(measured, window.innerHeight) : window.innerHeight;
-  const overflows = () => root.scrollHeight > height;
+  // Measured from the page's layout box, not its scroll height: a screen still sliding in
+  // (e.g. a Practice round, which has no countdown) is shifted down, and the scroll height
+  // would count that shift as overflow and shrink the question for no reason.
+  const bodyStyle = getComputedStyle(document.body);
+  const overflows = () => document.body.offsetHeight + parseFloat(bodyStyle.marginTop) + parseFloat(bodyStyle.marginBottom) > height;
   // A long question first gives up the question panel's padding, then its text shrinks.
   const container = byId("question-container");
   container.classList.remove("is-tight");
@@ -269,10 +279,10 @@ function showQuestion() {
 
   renderQuestionText(question.q);
   replayEntrance(el.question);
-  const difficulty = DIFFICULTY_LABELS[question.difficulty] || { emoji: "", label: question.difficulty };
-  el.difficultyTag.textContent = `${difficulty.emoji} ${difficulty.label}`;
+  const difficulty = DIFFICULTY_LABELS[question.difficulty] || { label: question.difficulty };
+  el.difficultyTag.innerHTML = `${modeDot(escapeHtml(question.difficulty))}${escapeHtml(difficulty.label)}`;
   el.difficultyTag.className = `tag difficulty ${question.difficulty}`;
-  el.categoryTag.textContent = `${CATEGORY_EMOJIS[question.category] || ""} ${question.category}`;
+  el.categoryTag.innerHTML = `${categoryIcon(question.category)}${escapeHtml(question.category)}`;
 
   el.options.innerHTML = "";
   shuffled(question.opts).forEach((option, i) => {
@@ -595,7 +605,7 @@ function answerPractice(question, selectedButton, isCorrect) {
   if (isCorrect) {
     game.correct += 1;
     state.playerStats.practiceCorrect += 1; // for the 📖 Learner badge
-    showFeedback("✅ Right!", "correct", "Off your practice list");
+    showFeedback("Right!", "correct", "Off your practice list");
     vibrate(VIBRATION.correct);
     playSound("correct");
     fireConfetti({ particleCount: 50, spread: 60, origin: { y: 0.6 } });
@@ -617,7 +627,7 @@ function answerPractice(question, selectedButton, isCorrect) {
 
   const ref = String(question.ref || "").trim();
   el.practiceRef.innerHTML = hasScriptureReference(ref)
-    ? `📖 Read about it: <a href="${escapeHtml(bibleGatewayUrl(ref))}" target="_blank" rel="noopener noreferrer">${escapeHtml(ref)}</a>`
+    ? `${icon("book")} Read about it: <a href="${escapeHtml(bibleGatewayUrl(ref))}" target="_blank" rel="noopener noreferrer">${escapeHtml(ref)}</a>`
     : "";
   setVisible(el.practiceRef, Boolean(el.practiceRef.innerHTML));
   byId("practice-next-btn").innerHTML = `${game.index + 1 >= game.questions.length ? "See results" : "Next"} ${icon("next")}`;
@@ -722,13 +732,13 @@ function renderPracticeSummary(newBadges = []) {
   const { game } = state;
   const total = game.questions.length;
   const left = practiceCount();
-  const dots = game.review.map((entry) => (entry.isCorrect ? "✅" : "❌")).join("");
+  const dots = game.review.map((entry) => resultDot(entry.isCorrect)).join("");
   const status = left
     ? `${game.correct} off your list · ${left} still to practise`
-    : "🎉 Your practice list is clear!";
+    : `${icon("sparkles")} Your practice list is clear!`;
   el.summary.innerHTML = `
     <header class="summary-head">
-      <p class="summary-eyebrow is-practice">📖 Practice</p>
+      <p class="summary-eyebrow is-practice">${icon("book")} Practice</p>
       <h2 class="summary-headline">${escapeHtml(left ? `Well done, ${state.profile.name}!` : `All clear, ${state.profile.name}!`)}</h2>
       <p class="summary-score" aria-label="${game.correct} of ${total} right">
         ${scoreRingHtml(game.correct, total)}
@@ -740,11 +750,11 @@ function renderPracticeSummary(newBadges = []) {
       <p class="summary-daily-status">${status}</p>
       <p class="summary-daily-meta">Practice rounds don't change your scores or level.${left ? ' <button type="button" id="practice-clear-btn" class="link-button">Clear list</button>' : ""}</p>
     </div>
-    <button type="button" id="summary-review-btn">${icon("book")} Review Answers</button>
+    <button type="button" id="summary-review-btn">${icon("book")} Review answers</button>
     <div class="summary-spacer"></div>
     <div class="summary-actions is-daily">
-      ${left ? '<button type="button" id="practice-again-btn">📖 Practice Again</button>' : ""}
-      <button type="button" id="restart-change">${icon("home")} Back to Home</button>
+      ${left ? `<button type="button" id="practice-again-btn">${icon("retry")} Practice again</button>` : ""}
+      <button type="button" id="restart-change">${icon("home")} Home</button>
     </div>`;
   byId("practice-again-btn")?.addEventListener("click", () => startPracticeGame());
   byId("practice-clear-btn")?.addEventListener("click", async () => {
@@ -785,10 +795,10 @@ function showReview() {
     : "All right! Tap a verse to read more.";
 
   el.review.innerHTML = `
-    <h2>Round Review</h2>
+    <h2>Your answers</h2>
     <p id="round-review-subtitle">${subtitle}</p>
     <section id="review-questions-list">${cards}</section>
-    <div id="round-review-actions"><button type="button" id="review-continue">Back to Results</button></div>`;
+    <div id="round-review-actions"><button type="button" id="review-continue">Back to results</button></div>`;
   byId("review-continue").addEventListener("click", () => {
     showSummary(null);
     byId("summary-review-btn")?.focus({ preventScroll: true });
@@ -801,17 +811,17 @@ function showReview() {
 
 // The buttons at the bottom of the summary.
 // Normal round: one large Play, with Home as a smaller text button underneath.
-// Daily Challenge: leaving is the usual next step, so "Back to Home" is a full-size button.
+// Daily Challenge: leaving is the usual next step, so "Home" is a full-size button.
 // Not complete yet: Try Again comes first and Share is a small extra.
 function summaryActionsHtml(isDaily, passed) {
   const home = (label) => `<button type="button" id="restart-change">${icon("home")} ${label}</button>`;
-  if (!isDaily) return `<button type="button" id="restart-same">${icon("play")} Play</button>` + home("Home");
+  if (!isDaily) return `<button type="button" id="restart-same">${icon("play")} Play again</button>` + home("Home");
   const shareStatus = '<p id="share-status" class="share-status" role="status"></p>';
   if (passed) {
-    return `<button type="button" id="share-daily-btn">${icon("share")} Share Result</button>` + home("Back to Home") + shareStatus;
+    return `<button type="button" id="share-daily-btn">${icon("share")} Share result</button>` + home("Home") + shareStatus;
   }
-  return `<button type="button" id="daily-retry-btn">${icon("retry")} Try Again</button>`
-    + home("Back to Home")
+  return `<button type="button" id="daily-retry-btn">${icon("retry")} Try again</button>`
+    + home("Home")
     + `<button type="button" id="share-daily-btn" class="is-small">${icon("share")} Share result</button>`
     + shareStatus;
 }
@@ -821,7 +831,7 @@ function summaryActionsHtml(isDaily, passed) {
 function renderSummary({ percent, isDaily, dailyResult, newBadges = [] }) {
   const { game } = state;
   const wrong = QUESTIONS_PER_GAME - game.correct;
-  const dots = game.review.map((entry) => (entry.isCorrect ? "✅" : "❌")).join("");
+  const dots = game.review.map((entry) => resultDot(entry.isCorrect)).join("");
   let dailyHtml = "";
   if (isDaily) {
     const record = dailyResult.record;
@@ -829,22 +839,22 @@ function renderSummary({ percent, isDaily, dailyResult, newBadges = [] }) {
     dailyHtml = `
       <div class="summary-daily${dailyResult.passed ? " is-complete" : ""}">
         <p class="summary-daily-status">${dailyResult.passed
-          ? `✅ Daily Challenge complete (${DAILY.successPercent}%+)`
+          ? `${icon("check")} Daily Challenge complete (${DAILY.successPercent}%+)`
           : `Not complete yet: ${DAILY.successPercent}% needed`}</p>
-        <p class="summary-daily-meta">Best today: ${record.bestScore.toLocaleString()} · Tries: ${record.attempts} · 🔥 Streak: ${streak}</p>
+        <p class="summary-daily-meta">Best today: ${record.bestScore.toLocaleString()} · Tries: ${record.attempts} · ${icon("flame")} Streak: ${streak}</p>
       </div>`;
   }
   const carryBonus = getStreakBonus(state.bonusStreak);
   const carryBanner = !isDaily && carryBonus > 0
     ? `<div class="streak-carryover-banner" role="status">
-         <span class="streak-carryover-badge">Hot Streak</span>
-         <span><strong>Current Bonus: +${carryBonus}.</strong> Keep playing now to keep your streak bonus active.</span>
+         <span class="streak-carryover-badge">${icon("flame")} Hot streak</span>
+         <span>Play again now to keep your <strong>+${carryBonus}</strong> bonus</span>
        </div>`
     : "";
 
   el.summary.innerHTML = `
     <header class="summary-head">
-      ${isDaily ? '<p class="summary-eyebrow">🎯 Daily Challenge</p>' : ""}
+      ${isDaily ? `<p class="summary-eyebrow">${icon("target")} Daily Challenge</p>` : ""}
       <h2 class="summary-headline">${escapeHtml(summaryHeadline(game.correct, state.profile.name))}</h2>
       <p class="summary-score" aria-label="${game.correct} of ${QUESTIONS_PER_GAME} right, ${percent}%">
         ${scoreRingHtml(game.correct, QUESTIONS_PER_GAME)}
@@ -854,7 +864,7 @@ function renderSummary({ percent, isDaily, dailyResult, newBadges = [] }) {
       ${newBadgesHtml(newBadges)}
     </header>
     ${dailyHtml}
-    <button type="button" id="summary-review-btn">${icon("book")} Review Answers</button>
+    <button type="button" id="summary-review-btn">${icon("book")} Review answers</button>
     ${carryBanner}
     <div class="summary-spacer"></div>
     ${isDaily ? "" : '<button type="button" id="summary-mode-chip" class="mode-chip"></button>'}
@@ -916,10 +926,9 @@ function showSummary(celebrations) {
   setVisible(el.summary, true, ""); // "" lets the stylesheet choose block or grid (landscape)
   ensureBackGuard(); // so Android's Back gesture goes Home instead of closing the app
   pendingCelebrations = null;
-  if (celebrations?.highScore !== null && celebrations?.highScore !== undefined) celebrateHighScore(celebrations.highScore);
-  if (celebrations?.level) {
-    setTimeout(() => celebrateLevel(celebrations.level), celebrations.highScore ? 3800 : 0);
-  }
+  const highScore = celebrations?.highScore ?? null;
+  if (highScore !== null) celebrateHighScore(highScore, celebrations.level); // one card for both
+  else if (celebrations?.level) celebrateLevel(celebrations.level);
   if (celebrations?.dailyCompleted) celebrateDailyCompletion();
 }
 

@@ -11,6 +11,7 @@ import { isPracticeOn, setPracticeOn } from "./practice.js";
 import { lastBackupText, prepareBackup } from "./backup.js";
 import { getThemePreference, setThemePreference } from "../ui/theme.js";
 import { closeOverlay, openOverlay } from "../ui/overlay.js";
+import { icon, modeDot } from "../ui/icons.js";
 
 /** An on/off switch in Settings shows its state through aria-checked (the CSS reads it). */
 function setSwitch(id, on) {
@@ -32,11 +33,11 @@ function renderSettings() {
   byId("backup-last").textContent = lastBackupText();
 }
 
-/** The "🟠 Medium ▾" buttons (under Start on Home, above Play on the summary): show the current mode and open the picker. */
+/** The difficulty buttons ("● Medium ⌄") (under Start on Home, above Play on the summary): show the current mode and open the picker. */
 export function renderModeChip() {
   const m = MODES[normalizeMode(state.difficultyMode)];
   document.querySelectorAll(".mode-chip").forEach((chip) => {
-    chip.textContent = `${m.emoji} ${m.label} ▾`;
+    chip.innerHTML = `${modeDot(normalizeMode(state.difficultyMode))}<span>${m.label}</span>${icon("chevron-down")}`;
     chip.setAttribute("aria-label", `Difficulty mode: ${m.label}. Change difficulty`);
   });
 }
@@ -57,7 +58,7 @@ function renderDifficultyOptions() {
     return `
       <button type="button" class="difficulty-option${selected ? " is-selected" : ""}" data-mode="${mode}"
               role="radio" aria-checked="${selected}">
-        <span class="difficulty-option-emoji" aria-hidden="true">${m.emoji}</span>
+        <span class="difficulty-option-emoji" aria-hidden="true">${modeDot(mode)}</span>
         <span class="difficulty-option-text">
           <span class="difficulty-option-name">${m.label}${m.tagline ? ` <span class="difficulty-option-tagline">${m.tagline}</span>` : ""}</span>
           <span class="difficulty-option-detail">${m.questionsText} · ${m.basePoints} pts · ${m.seconds} sec${m.levelWeight > 1 ? ` · ${m.levelWeight}× level` : ""}</span>
@@ -91,7 +92,7 @@ export function openHowToPlay({ firstSection = false } = {}) {
 function renderHowToPlay() {
   byId("howto-mode-list").innerHTML = MODE_KEYS.map((mode) => {
     const m = MODES[mode];
-    return `<li>${m.emoji} ${m.label}: ${m.basePoints} pts/question, ${m.seconds} seconds${m.tagline ? ` - ${m.tagline}` : "."}</li>`;
+    return `<li>${modeDot(mode)} ${m.label}: ${m.basePoints} pts/question, ${m.seconds} seconds${m.tagline ? ` - ${m.tagline}` : "."}</li>`;
   }).join("");
 }
 
