@@ -1,5 +1,5 @@
 // Scoring, streak and level rules. Pure functions; values come from config.js.
-import { LEVEL_THRESHOLDS, MODES, QUESTIONS_PER_GAME, STREAK_BONUS_CAP, STREAK_BONUS_TABLE } from "../config.js";
+import { LEVEL_THRESHOLDS, MODES, QUESTIONS_PER_GAME, STREAK_BONUS_CAP, STREAK_BONUS_TABLE, TIMING } from "../config.js";
 import { toCount } from "./utils.js";
 
 export function getStreakBonus(streak) {
@@ -67,4 +67,11 @@ export function summaryHeadline(correct, name) {
         : percent >= 40 ? "Good effort"
           : "Nice try";
   return `${words}, ${name}!`;
+}
+
+/** The timer's color and its bar's class, from the share of time left (0 to 1). */
+export function timerLook(share) {
+  if (share <= TIMING.timerDangerShare) return { color: "red", bar: "danger" };
+  if (share <= TIMING.timerWarningShare) return { color: "yellow", bar: "warning" };
+  return { color: "green", bar: "" };
 }

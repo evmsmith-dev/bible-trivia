@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { calculatePoints, getLevel, getLevelProgress, getNextStreakBonusLabel, getStreakBonus } from "../../src/lib/scoring.js";
+import { calculatePoints, getLevel, getLevelProgress, getNextStreakBonusLabel, getStreakBonus, timerLook } from "../../src/lib/scoring.js";
 
 test("streak bonus starts at 3 and caps at 10", () => {
   assert.equal(getStreakBonus(0), 0);
@@ -45,4 +45,12 @@ test("levels follow the thresholds", () => {
 test("level progress", () => {
   assert.deepEqual(getLevelProgress(35), { level: 2, percent: (10 / 35) * 100, remaining: 25, isMaxLevel: false });
   assert.equal(getLevelProgress(6759).isMaxLevel, false);
+});
+
+test("the timer's colors go by the share of time left", () => {
+  assert.deepEqual(timerLook(1), { color: "green", bar: "" });
+  assert.equal(timerLook(8 / 14).color, "green"); // Super Hard with 8 seconds left isn't running low
+  assert.deepEqual(timerLook(0.35), { color: "yellow", bar: "warning" });
+  assert.deepEqual(timerLook(0.18), { color: "red", bar: "danger" });
+  assert.equal(timerLook(0).color, "red");
 });

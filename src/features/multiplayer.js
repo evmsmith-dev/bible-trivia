@@ -12,6 +12,7 @@ import { playSound } from "../ui/sound.js";
 import { categoryIcon, icon, modeDot } from "../ui/icons.js";
 import { AVATARS, DIFFICULTY_LABELS, MODES, MODE_KEYS } from "../config.js";
 import { questionResult, resultOf, roundWinners, standings, usedIds, roundsWon } from "../lib/race.js";
+import { timerLook } from "../lib/scoring.js";
 import { rememberQuestion, selectQuestionsForMode } from "../lib/selection.js";
 import { splitBlank } from "../lib/blank.js";
 import { normalizeMode } from "../lib/records.js";
@@ -493,10 +494,11 @@ function updateQuestion(game) {
   const timer = byId("mp-timer");
   timer.textContent = String(seconds);
   const fraction = left / t.answerMs;
-  timer.className = `mp-timer ${fraction <= 0.18 ? "red" : fraction <= 0.35 ? "yellow" : "green"}`;
+  const look = timerLook(fraction);
+  timer.className = `mp-timer ${look.color}`;
   const fill = byId("mp-timer-fill");
   fill.style.width = `${fraction * 100}%`;
-  fill.className = fraction <= 0.18 ? "danger" : fraction <= 0.35 ? "warning" : "";
+  fill.className = look.bar;
 
   const answers = answersFor(game, game.q.r, game.q.i);
   const answered = new Set(Object.keys(answers));

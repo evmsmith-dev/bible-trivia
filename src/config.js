@@ -168,8 +168,9 @@ export const TIMING = {
   autoAdvanceCorrectMs: 2200,
   autoAdvanceWrongMs: 2800,
   feedbackShowMs: 2200,
-  timerWarningSeconds: 8,
-  timerDangerSeconds: 4,
+  // The timer turns yellow, then red, when this share of its time is left.
+  timerWarningShare: 0.35,
+  timerDangerShare: 0.18,
 };
 
 export const MAX_HIGH_SCORES_PER_MODE = 5;
