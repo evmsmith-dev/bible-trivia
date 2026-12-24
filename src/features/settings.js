@@ -12,6 +12,12 @@ import { lastBackupText, prepareBackup } from "./backup.js";
 import { getThemePreference, setThemePreference } from "../ui/theme.js";
 import { closeOverlay, openOverlay } from "../ui/overlay.js";
 
+/** An on/off switch in Settings shows its state through aria-checked (the CSS reads it). */
+function setSwitch(id, on) {
+  byId(id).setAttribute("aria-checked", String(on));
+}
+const switchedOn = (id) => byId(id).getAttribute("aria-checked") !== "true"; // the new value after a tap
+
 function renderSettings() {
   const theme = getThemePreference();
   document.querySelectorAll(".theme-btn").forEach((button) => {
@@ -19,25 +25,10 @@ function renderSettings() {
     button.classList.toggle("active", active);
     button.setAttribute("aria-pressed", String(active));
   });
-  const soundValue = isSoundOn() ? "on" : "off";
-  document.querySelectorAll(".sound-btn").forEach((button) => {
-    const active = button.dataset.value === soundValue;
-    button.classList.toggle("active", active);
-    button.setAttribute("aria-pressed", String(active));
-  });
-  setVisible(byId("vibration-setting"), canVibrate());
-  const vibrationValue = isVibrationOn() ? "on" : "off";
-  document.querySelectorAll(".vibration-btn").forEach((button) => {
-    const active = button.dataset.value === vibrationValue;
-    button.classList.toggle("active", active);
-    button.setAttribute("aria-pressed", String(active));
-  });
-  const practiceValue = isPracticeOn() ? "on" : "off";
-  document.querySelectorAll(".practice-btn").forEach((button) => {
-    const active = button.dataset.value === practiceValue;
-    button.classList.toggle("active", active);
-    button.setAttribute("aria-pressed", String(active));
-  });
+  setSwitch("sound-switch", isSoundOn());
+  setVisible(byId("vibration-setting"), canVibrate(), "grid");
+  setSwitch("vibration-switch", isVibrationOn());
+  setSwitch("practice-switch", isPracticeOn());
   byId("backup-last").textContent = lastBackupText();
 }
 
@@ -117,27 +108,21 @@ export function initSettings() {
     });
   });
 
-  document.querySelectorAll(".practice-btn").forEach((button) => {
-    button.addEventListener("click", () => {
-      setPracticeOn(button.dataset.value === "on");
-      renderSettings();
-    });
+  byId("practice-switch").addEventListener("click", () => {
+    setPracticeOn(switchedOn("practice-switch"));
+    renderSettings();
   });
 
-  document.querySelectorAll(".sound-btn").forEach((button) => {
-    button.addEventListener("click", () => {
-      setSoundOn(button.dataset.value === "on");
-      renderSettings();
-      playSound("correct"); // a sample when turned on
-    });
+  byId("sound-switch").addEventListener("click", () => {
+    setSoundOn(switchedOn("sound-switch"));
+    renderSettings();
+    playSound("correct"); // a sample when turned on
   });
 
-  document.querySelectorAll(".vibration-btn").forEach((button) => {
-    button.addEventListener("click", () => {
-      setVibrationOn(button.dataset.value === "on");
-      renderSettings();
-      vibrate(VIBRATION.correct); // a sample buzz when turned on
-    });
+  byId("vibration-switch").addEventListener("click", () => {
+    setVibrationOn(switchedOn("vibration-switch"));
+    renderSettings();
+    vibrate(VIBRATION.correct); // a sample buzz when turned on
   });
 
   byId("mode-chip").addEventListener("click", openDifficultyPicker);

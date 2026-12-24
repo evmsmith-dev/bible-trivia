@@ -658,8 +658,6 @@ button {
   flex-wrap: wrap;
 }
 
-.vibration-btn,
-.practice-btn,
 .theme-btn,
 #backup-save-btn,
 #backup-load-btn {
@@ -675,8 +673,6 @@ button {
   font-size: 1rem;
 }
 
-.vibration-btn.active,
-.practice-btn.active,
 .theme-btn.active {
   background: var(--primary);
   border-color: var(--primary);
@@ -1039,6 +1035,8 @@ button, input, select, textarea { font-family: inherit; }
   #quit-btn { min-height: 36px; padding: 4px 12px 4px 10px; font-size: 0.95rem; }
   /* The progress dots share this row when sideways, so the streak sits beside the score. */
   #streak-hud { flex: 0 0 auto; margin-left: auto; }
+  /* End Round is taller than the dots row it shares, so the timer row starts below it. */
+  .timer-row { margin-top: 16px; }
 }
 
 /* Close (✕) on the Daily Challenge, Settings and How to Play pop-ups and on the sheets:
@@ -2832,3 +2830,43 @@ button, input, select, textarea { font-family: inherit; }
   background: radial-gradient(circle, rgba(102, 187, 106, 0.45) 0%, rgba(102, 187, 106, 0.12) 55%, rgba(102, 187, 106, 0) 72%);
   text-shadow: 0 6px 24px rgba(0, 0, 0, 0.35);
 }
+
+/* ---------- On/off switches in Settings (Sound, Vibration, Practice) ---------- */
+.setting-item.is-switch {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  align-items: center;
+  column-gap: 16px;
+}
+.setting-item.is-switch .setting-label { margin: 0; }
+.setting-item.is-switch .setting-description { grid-column: 1 / -1; }
+.switch {
+  position: relative;
+  width: 60px;
+  height: 34px;
+  min-height: 0;
+  margin: 0;
+  padding: 0;
+  flex: none;
+  border: 0;
+  border-radius: 999px;
+  background: var(--bd-bdbdbd, #bdbdbd);
+  box-shadow: inset 0 1px 3px rgba(0, 0, 0, 0.2);
+  cursor: pointer;
+  transition: background-color 0.2s ease;
+}
+.switch[aria-checked="true"] { background: var(--primary); }
+.switch-thumb {
+  position: absolute;
+  top: 3px;
+  left: 3px;
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  background: #ffffff;
+  box-shadow: 0 2px 5px rgba(0, 0, 0, 0.3);
+  transition: transform 0.2s ease;
+}
+.switch[aria-checked="true"] .switch-thumb { transform: translateX(26px); }
+/* A 44px tap target around the 34px switch. */
+.switch::before { content: ""; position: absolute; inset: -5px -4px; }

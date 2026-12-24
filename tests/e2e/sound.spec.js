@@ -52,9 +52,10 @@ test("the Sound setting turns every sound off, and is remembered", async ({ page
   await recordSounds(page);
   await h.openApp(page);
   await h.openSettings(page);
-  await expect(page.locator('.sound-btn[data-value="on"]')).toHaveAttribute("aria-pressed", "true");
-  await page.locator('.sound-btn[data-value="off"]').click();
-  await expect(page.locator('.sound-btn[data-value="off"]')).toHaveAttribute("aria-pressed", "true");
+  const soundSwitch = page.getByRole("switch", { name: "Sound" });
+  await expect(soundSwitch).toHaveAttribute("aria-checked", "true");
+  await soundSwitch.click();
+  await expect(soundSwitch).toHaveAttribute("aria-checked", "false");
   await h.backToHome(page);
   await notes(page);
 
@@ -66,8 +67,22 @@ test("the Sound setting turns every sound off, and is remembered", async ({ page
   await page.reload();
   await h.waitForReady(page);
   await h.openSettings(page);
-  await expect(page.locator('.sound-btn[data-value="off"]')).toHaveAttribute("aria-pressed", "true");
+  await expect(page.getByRole("switch", { name: "Sound" })).toHaveAttribute("aria-checked", "false");
   // Turning it back on plays a sample.
-  await page.locator('.sound-btn[data-value="on"]').click();
+  await page.getByRole("switch", { name: "Sound" }).click();
   expect(await notes(page)).toEqual(expect.arrayContaining([659, 1047]));
+});
+
+test("Settings' on/off choices are compact switches on the same row as their label", async ({ page }) => {
+  await h.openApp(page);
+  await h.openSettings(page);
+  for (const name of ["Sound", "Vibration", "Practice"]) {
+    const toggle = page.getByRole("switch", { name });
+    await expect(toggle).toBeVisible();
+    const box = await toggle.boundingBox();
+    expect(box.width, name).toBeLessThanOrEqual(64);
+    expect(box.height, name).toBeLessThanOrEqual(40);
+    const label = await page.locator(`#${name.toLowerCase()}-label`).boundingBox();
+    expect(Math.abs(box.y + box.height / 2 - (label.y + label.height / 2)), `${name} switch beside its label`).toBeLessThan(12);
+  }
 });

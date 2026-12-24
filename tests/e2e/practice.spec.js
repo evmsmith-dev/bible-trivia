@@ -166,8 +166,10 @@ test("Clear list empties the practice list (from the results or Edit player)", a
 test("Practice can be turned off in Settings", async ({ page }) => {
   await h.openApp(page);
   await h.openSettings(page);
-  await expect(page.locator('.practice-btn[data-value="on"]')).toHaveAttribute("aria-pressed", "true");
-  await page.locator('.practice-btn[data-value="off"]').click();
+  const practiceSwitch = page.getByRole("switch", { name: "Practice" });
+  await expect(practiceSwitch).toHaveAttribute("aria-checked", "true");
+  await practiceSwitch.click();
+  await expect(practiceSwitch).toHaveAttribute("aria-checked", "false");
   await h.backToHome(page);
   await expect(page.locator("#practice-link")).toBeHidden();
 
@@ -179,7 +181,7 @@ test("Practice can be turned off in Settings", async ({ page }) => {
   await page.locator("#quit-confirm-btn").click();
 
   await h.openSettings(page);
-  await page.locator('.practice-btn[data-value="on"]').click();
+  await page.getByRole("switch", { name: "Practice" }).click();
   await h.backToHome(page);
   await expect(page.locator("#practice-link")).toBeVisible();
   await page.reload();

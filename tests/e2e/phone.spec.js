@@ -94,8 +94,10 @@ test.describe("vibration", () => {
   test("can be turned off in Settings", async ({ page }) => {
     await h.openSettings(page);
     await expect(page.locator("#vibration-setting")).toBeVisible();
-    await page.locator('.vibration-btn[data-value="off"]').click();
-    await expect(page.locator('.vibration-btn[data-value="off"]')).toHaveAttribute("aria-pressed", "true");
+    const vibrationSwitch = page.getByRole("switch", { name: "Vibration" });
+    await expect(vibrationSwitch).toHaveAttribute("aria-checked", "true");
+    await vibrationSwitch.click();
+    await expect(vibrationSwitch).toHaveAttribute("aria-checked", "false");
     await page.keyboard.press("Escape");
     await page.evaluate(() => { window.__vibrations = []; });
 
