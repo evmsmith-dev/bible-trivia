@@ -125,7 +125,8 @@ export const TOPICS = {
   nt: { label: "New Testament", detail: "Matthew to Revelation", category: "New Testament", testament: "new" },
   gospels: { label: "Gospels", detail: "Matthew to John", books: ["Matthew", "John"], testament: "new" },
   acts: { label: "Acts", detail: "The early church", books: ["Acts", "Acts"], testament: "new" },
-  letters: { label: "Letters & Revelation", short: "Letters", detail: "Romans to Revelation", books: ["Romans", "Revelation"], testament: "new" },
+  paul: { label: "Paul's Letters", detail: "Romans to Philemon", books: ["Romans", "Philemon"], testament: "new" },
+  otherLetters: { label: "Other Letters & Revelation", short: "Other letters", detail: "Hebrews to Revelation", books: ["Hebrews", "Revelation"], testament: "new" },
   books: { label: "Books of the Bible", short: "Bible books", detail: "Order, stories and writers", tag: "books" },
 };
 

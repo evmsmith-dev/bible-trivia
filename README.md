@@ -15,7 +15,7 @@ A Bible trivia game that runs in the browser and installs as an app (PWA) on pho
 
   Each round has 10 questions, balanced 4 Old Testament / 4 New Testament / 2 General.
 - Speed bonus (up to double the base points) and a streak bonus (from 3 in a row, capped at 10) that carries across "Play" rounds.
-- **Topics:** play the whole Bible or one part of it (Old or New Testament, The Law, History, Poetry & Wisdom, Prophets, Gospels, Acts, Letters & Revelation, Books of the Bible). Topics come from each question's reference (`src/lib/topics.js`); only Books of the Bible needs a tag in the data (`"tags":["books"]`).
+- **Topics:** play the whole Bible or one part of it (Old or New Testament, The Law, History, Poetry & Wisdom, Prophets, Gospels, Acts, Paul's Letters, Other Letters & Revelation, Books of the Bible). Topics come from each question's reference (`src/lib/topics.js`); only Books of the Bible needs a tag in the data (`"tags":["books"]`).
 - **Ways to play:** Classic (10 questions), Survival (until the first miss, getting harder), Blitz (10 seconds a question) and Party (2 to 6 people take turns on one device). High scores, history and Daily results come from Classic and Daily rounds; Survival and Blitz keep their own best; Party saves nothing.
 - Rounds prefer questions the player hasn't seen recently (each player's memory can hold the whole question bank, so a question isn't forgotten and repeated early).
 - Daily Challenge: the same 10 questions for everyone on a given day, and a different set on each retry. Scoring 70%+ completes it and adds +5% base points for the rest of the day. Completed days build a daily streak, and results can be shared as an emoji grid.

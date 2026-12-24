@@ -210,13 +210,22 @@ test("the topic list puts Old Testament topics down the left and New Testament d
   await h.openApp(page);
   await h.openSetup(page);
   await page.locator("#setup-topic").click();
-  const box = (topic) => page.locator(`[data-topic="${topic}"]`).boundingBox();
-  const [ot, nt] = [await box("ot"), await box("nt")];
-  expect(nt.x).toBeGreaterThan(ot.x + ot.width);
-  expect(Math.abs(nt.y - ot.y)).toBeLessThan(2);
-  for (const topic of ["law", "history", "wisdom", "prophets"]) expect(Math.abs((await box(topic)).x - ot.x)).toBeLessThan(2);
-  for (const topic of ["gospels", "acts", "letters"]) expect(Math.abs((await box(topic)).x - nt.x)).toBeLessThan(2);
-  const [prophets, letters, books] = [await box("prophets"), await box("letters"), await box("books")];
-  expect(Math.abs((prophets.y + prophets.height) - (letters.y + letters.height))).toBeLessThan(2); // both end level
-  expect(books.width).toBeGreaterThan(ot.width * 1.9);
+  await expect(page.locator("#topic-sheet")).toBeVisible();
+  // All measured in one go, so a sheet that's still sliding in can't shift some and not others.
+  const box = await page.evaluate(async () => {
+    await document.fonts.ready;
+    return Object.fromEntries([...document.querySelectorAll("[data-topic]")].map((tile) => {
+      const { left, right, top, bottom, width } = tile.getBoundingClientRect();
+      return [tile.dataset.topic, { left, right, top, bottom, width }];
+    }));
+  });
+  expect(box.nt.left).toBeGreaterThan(box.ot.right);
+  const pairs = [["ot", "nt"], ["law", "gospels"], ["history", "acts"], ["wisdom", "paul"], ["prophets", "otherLetters"]];
+  for (const [left, right] of pairs) { // the two columns line up row by row
+    expect(Math.abs(box[left].left - box.ot.left), left).toBeLessThan(2);
+    expect(Math.abs(box[right].left - box.nt.left), right).toBeLessThan(2);
+    expect(Math.abs(box[left].top - box[right].top), left).toBeLessThan(2);
+    expect(Math.abs(box[left].bottom - box[right].bottom), left).toBeLessThan(2);
+  }
+  expect(box.books.width).toBeGreaterThan(box.ot.width * 1.9);
 });
