@@ -1,4 +1,4 @@
-// Settings overlay (appearance, vibration), the difficulty picker behind the "🟠 Medium ▾"
+// Settings overlay (appearance, sound, vibration), the difficulty picker behind the "🟠 Medium ▾"
 // buttons, and the How to Play overlay. Difficulty options are generated from config.MODES.
 import { MODES, MODE_KEYS } from "../config.js";
 import { normalizeMode } from "../lib/records.js";
@@ -6,6 +6,7 @@ import { state } from "../state.js";
 import { save } from "../storage/store.js";
 import { byId, setVisible } from "../ui/dom.js";
 import { canVibrate, isVibrationOn, setVibrationOn, vibrate, VIBRATION } from "../ui/haptics.js";
+import { isSoundOn, playSound, setSoundOn } from "../ui/sound.js";
 import { isPracticeOn, setPracticeOn } from "./practice.js";
 import { lastBackupText, prepareBackup } from "./backup.js";
 import { getThemePreference, setThemePreference } from "../ui/theme.js";
@@ -15,6 +16,12 @@ function renderSettings() {
   const theme = getThemePreference();
   document.querySelectorAll(".theme-btn").forEach((button) => {
     const active = button.dataset.value === theme;
+    button.classList.toggle("active", active);
+    button.setAttribute("aria-pressed", String(active));
+  });
+  const soundValue = isSoundOn() ? "on" : "off";
+  document.querySelectorAll(".sound-btn").forEach((button) => {
+    const active = button.dataset.value === soundValue;
     button.classList.toggle("active", active);
     button.setAttribute("aria-pressed", String(active));
   });
@@ -114,6 +121,14 @@ export function initSettings() {
     button.addEventListener("click", () => {
       setPracticeOn(button.dataset.value === "on");
       renderSettings();
+    });
+  });
+
+  document.querySelectorAll(".sound-btn").forEach((button) => {
+    button.addEventListener("click", () => {
+      setSoundOn(button.dataset.value === "on");
+      renderSettings();
+      playSound("correct"); // a sample when turned on
     });
   });
 

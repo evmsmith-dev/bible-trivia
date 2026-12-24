@@ -15,6 +15,7 @@ import { initPractice, renderPracticeCard } from "./features/practice.js";
 import { initVerse } from "./features/verse.js";
 import { initSettings, openHowToPlay, renderModeChip } from "./features/settings.js";
 import { initTheme } from "./ui/theme.js";
+import { initSound } from "./ui/sound.js";
 import { initStats } from "./features/stats.js";
 import { initGame, startDailyGame, startPracticeGame } from "./game.js";
 import { initMultiplayer } from "./features/multiplayer.js";
@@ -61,6 +62,7 @@ function activatePlayer(snapshot, { welcome = true } = {}) {
 async function start() {
   moveDeviceSettings();
   initTheme();
+  initSound();
   initOverlays();
   initGame();
   initSettings();

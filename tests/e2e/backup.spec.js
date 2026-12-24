@@ -25,6 +25,7 @@ test("a backup saves every player and loading it restores them", async ({ page }
   await playAndGoHome(page, 8);
   await h.openSettings(page);
   await page.locator('.theme-btn[data-value="dark"]').click();
+  await page.locator('.sound-btn[data-value="off"]').click();
   await h.backToHome(page);
 
   const file = await saveBackup(page);
@@ -34,6 +35,7 @@ test("a backup saves every player and loading it restores them", async ({ page }
   expect(data.players.map((player) => player.history.length)).toEqual([1, 1]);
   expect(data.activeId).toBe(data.players[1].id);
   expect(data.device.theme).toBe("dark");
+  expect(data.device.sound).toBe("off");
   expect(Object.keys(data.players[1].badges)).toContain("first-steps"); // badges travel with the backup
   expect(Object.keys(data.players[1].practice)).toHaveLength(2); // so does the practice list (Mom missed 2)
   await h.backToHome(page);
@@ -43,6 +45,7 @@ test("a backup saves every player and loading it restores them", async ({ page }
   await h.addPlayer(page, "Sam");
   await h.openSettings(page);
   await page.locator('.theme-btn[data-value="light"]').click();
+  await page.locator('.sound-btn[data-value="on"]').click();
 
   // Loading the backup asks first, then puts everything back as it was.
   await page.locator("#backup-file").setInputFiles(file);
@@ -59,6 +62,7 @@ test("a backup saves every player and loading it restores them", async ({ page }
   await expect(page.locator("#players-page")).toBeHidden();
   await expect(page.locator("#player-entry-name")).toHaveText("Mom");
   await expect(page.locator("html")).toHaveAttribute("data-theme", "dark");
+  expect(await page.evaluate(() => localStorage.getItem("bibleTrivia_sound"))).toBe("off");
   await expect(page.locator("#how-to-play-overlay")).toBeHidden();
   await h.openScores(page);
   await expect(page.locator(".stat-card").first()).toContainText("1"); // Mom's one game, not two

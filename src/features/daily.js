@@ -1,6 +1,7 @@
 // Daily Challenge: one question set per player per day, completion at 70%+, a daily streak,
 // and a +5% base-point bonus for normal games after passing. Each player's set skips the
 // questions they've seen recently, so the daily doesn't repeat what they just played.
+import { icon } from "../ui/icons.js";
 import { DAILY, QUESTIONS_PER_GAME } from "../config.js";
 import { applyDailyCompletion, createDailySeed, sanitizeDailyRecord } from "../lib/records.js";
 import { selectQuestionsForMode } from "../lib/selection.js";
@@ -124,7 +125,7 @@ export function renderDailyCard() {
   }
   byId("daily-card-status").textContent = status;
   card.setAttribute("aria-label", label);
-  card.querySelector(".daily-card-go").textContent = record?.completed ? "✓" : "›";
+  card.querySelector(".daily-card-go").innerHTML = icon(record?.completed ? "check" : "next");
 }
 
 function scheduleMidnightRefresh() {

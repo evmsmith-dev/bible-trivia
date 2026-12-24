@@ -1,6 +1,9 @@
 // The game loop: countdown → questions (timer, answers, scoring) → review → summary.
 // Three kinds of round share it: normal, the Daily Challenge, and Practice (questions the player
 // got wrong, with no timer, points, streak or levels, and a Next button instead of auto-advance).
+import { playSound } from "./ui/sound.js";
+import { countUp, replayEntrance } from "./ui/motion.js";
+import { icon } from "./ui/icons.js";
 import {
   CATEGORIES, CATEGORY_EMOJIS, DAILY, DIFFICULTY_LABELS, GAME_MODE_DAILY, GAME_MODE_NORMAL, GAME_MODE_PRACTICE,
   INCORRECT_MESSAGES, MODES, PRACTICE, QUESTIONS_PER_GAME, TIMING,
@@ -64,18 +67,21 @@ function runCountdown(onDone, { detail = "" } = {}) {
   let finished = false;
   el.countdownNumber.textContent = count;
   setVisible(el.countdownOverlay, true, "flex");
+  playSound("tick");
   const finish = () => {
     if (finished) return;
     finished = true;
     clearInterval(interval);
     el.countdownOverlay.onclick = null;
     setVisible(el.countdownOverlay, false);
+    playSound("go");
     onDone();
   };
   el.countdownOverlay.onclick = finish;
   const interval = setInterval(() => {
     count -= 1;
     if (count > 0) {
+      playSound("tick");
       el.countdownNumber.textContent = count;
       el.countdownNumber.style.animation = "none";
       void el.countdownNumber.offsetWidth; // restart the pop-in animation
@@ -249,6 +255,7 @@ function showQuestion() {
   setVisible(el.practiceNext, false);
 
   renderQuestionText(question.q);
+  replayEntrance(el.question);
   const difficulty = DIFFICULTY_LABELS[question.difficulty] || { emoji: "", label: question.difficulty };
   el.difficultyTag.textContent = `${difficulty.emoji} ${difficulty.label}`;
   el.difficultyTag.className = `tag difficulty ${question.difficulty}`;
@@ -403,6 +410,33 @@ function clearPause() {
   setVisible(el.pauseOverlay, false);
 }
 
+/**
+ * Puts the points / answer message in the gap between the question and the answers, so it
+ * never covers the top bar or the answer buttons. If a long question leaves too little room,
+ * it sits just above the answers, over the end of the question (already answered, and the
+ * message soon fades).
+ */
+function placeFeedback() {
+  const parent = el.feedback.offsetParent;
+  if (!parent) return;
+  const box = parent.getBoundingClientRect();
+  // The question's box can stretch to fill the screen, so measure its text instead.
+  const range = document.createRange();
+  range.selectNodeContents(el.question);
+  const text = range.getBoundingClientRect();
+  const question = text.height ? text : el.question.getBoundingClientRect();
+  const options = el.options.getBoundingClientRect();
+  const height = el.feedback.offsetHeight;
+  const gapTop = question.bottom;
+  const gapBottom = options.top;
+  // In the middle of the gap if it fits; otherwise just above the answers, so at most the
+  // question's last line is covered.
+  const top = gapBottom - gapTop >= height + 8
+    ? (gapTop + gapBottom) / 2 - height / 2
+    : Math.max(question.top, gapBottom - height - 6);
+  el.feedback.style.top = `${Math.round(top - box.top + parent.scrollTop)}px`;
+}
+
 function showFeedback(message, type, detail = "") {
   el.feedback.innerHTML = "";
   const line = document.createElement("div");
@@ -416,6 +450,7 @@ function showFeedback(message, type, detail = "") {
     el.feedback.appendChild(detailLine);
   }
   el.feedback.className = type;
+  placeFeedback();
   void el.feedback.offsetHeight;
   el.feedback.classList.add("visible");
   setTimeout(() => {
@@ -508,10 +543,12 @@ function handleAnswer(selectedButton) {
     showFeedback(`+${points.total} pts`, "correct", parts.join(" · "));
     updateStreakHud({ animate: true });
     vibrate(VIBRATION.correct);
+    playSound("correct");
     fireConfetti({ particleCount: 80, spread: 70, origin: { y: 0.6 } });
   } else {
     recordIncorrectAnswer();
     vibrate(VIBRATION.wrong);
+    playSound("wrong");
     if (selectedButton) {
       selectedButton.classList.remove("grayed");
       selectedButton.classList.add("incorrect");
@@ -547,9 +584,11 @@ function answerPractice(question, selectedButton, isCorrect) {
     state.playerStats.practiceCorrect += 1; // for the 📖 Learner badge
     showFeedback("✅ Right!", "correct", "Off your practice list");
     vibrate(VIBRATION.correct);
+    playSound("correct");
     fireConfetti({ particleCount: 50, spread: 60, origin: { y: 0.6 } });
   } else {
     vibrate(VIBRATION.wrong);
+    playSound("wrong");
     selectedButton.classList.remove("grayed");
     selectedButton.classList.add("incorrect");
     showFeedback(pickRandom(INCORRECT_MESSAGES), "incorrect", `Answer: ${question.opts[question.ans]}`);
@@ -568,7 +607,7 @@ function answerPractice(question, selectedButton, isCorrect) {
     ? `📖 Read about it: <a href="${escapeHtml(bibleGatewayUrl(ref))}" target="_blank" rel="noopener noreferrer">${escapeHtml(ref)}</a>`
     : "";
   setVisible(el.practiceRef, Boolean(el.practiceRef.innerHTML));
-  byId("practice-next-btn").textContent = game.index + 1 >= game.questions.length ? "See results ›" : "Next ›";
+  byId("practice-next-btn").innerHTML = `${game.index + 1 >= game.questions.length ? "See results" : "Next"} ${icon("next")}`;
   setVisible(el.practiceNext, true, "flex");
   fitQuestion(); // the reference and Next sit under the answers and must stay on screen
   byId("practice-next-btn").focus({ preventScroll: true });
@@ -593,6 +632,7 @@ async function endGame() {
     if (practiceStartSize >= PRACTICE.cleanSlateMin && practiceCount() === 0) state.playerStats.practiceCleared += 1;
     await save({ playerStats: state.playerStats });
     renderPracticeSummary(checkNewBadges());
+    playSound("finish");
     showSummary(null);
     return;
   }
@@ -642,6 +682,7 @@ async function endGame() {
     level: !isDaily && getPlayerLevel() > game.startLevel ? getPlayerLevel() : null,
     dailyCompleted: Boolean(dailyResult?.passed),
   };
+  playSound("finish");
   showSummary(pendingCelebrations);
 }
 
@@ -668,11 +709,11 @@ function renderPracticeSummary(newBadges = []) {
       <p class="summary-daily-status">${status}</p>
       <p class="summary-daily-meta">Practice rounds don't change your scores or level.${left ? ' <button type="button" id="practice-clear-btn" class="link-button">Clear list</button>' : ""}</p>
     </div>
-    <button type="button" id="summary-review-btn">📖 Review Answers</button>
+    <button type="button" id="summary-review-btn">${icon("book")} Review Answers</button>
     <div class="summary-spacer"></div>
     <div class="summary-actions is-daily">
       ${left ? '<button type="button" id="practice-again-btn">📖 Practice Again</button>' : ""}
-      <button type="button" id="restart-change">&#x1F3E0; Back to Home</button>
+      <button type="button" id="restart-change">${icon("home")} Back to Home</button>
     </div>`;
   byId("practice-again-btn")?.addEventListener("click", () => startPracticeGame());
   byId("practice-clear-btn")?.addEventListener("click", async () => {
@@ -683,6 +724,7 @@ function renderPracticeSummary(newBadges = []) {
   byId("summary-badges-btn")?.addEventListener("click", () => openStats({ section: "badges" }));
   byId("restart-change").addEventListener("click", () => goHome());
   byId("summary-review-btn").addEventListener("click", () => showReview());
+  countUp(el.summary.querySelector(".summary-score-big"), game.correct, { duration: 500 });
 }
 
 function showReview() {
@@ -720,15 +762,15 @@ function showReview() {
 // Daily Challenge: leaving is the usual next step, so "Back to Home" is a full-size button.
 // Not complete yet: Try Again comes first and Share is a small extra.
 function summaryActionsHtml(isDaily, passed) {
-  const home = (label) => `<button type="button" id="restart-change">&#x1F3E0; ${label}</button>`;
-  if (!isDaily) return '<button type="button" id="restart-same">&#9654; Play</button>' + home("Home");
+  const home = (label) => `<button type="button" id="restart-change">${icon("home")} ${label}</button>`;
+  if (!isDaily) return `<button type="button" id="restart-same">${icon("play")} Play</button>` + home("Home");
   const shareStatus = '<p id="share-status" class="share-status" role="status"></p>';
   if (passed) {
-    return '<button type="button" id="share-daily-btn">📤 Share Result</button>' + home("Back to Home") + shareStatus;
+    return `<button type="button" id="share-daily-btn">${icon("share")} Share Result</button>` + home("Back to Home") + shareStatus;
   }
-  return '<button type="button" id="daily-retry-btn">🔁 Try Again</button>'
+  return `<button type="button" id="daily-retry-btn">${icon("retry")} Try Again</button>`
     + home("Back to Home")
-    + '<button type="button" id="share-daily-btn" class="is-small">📤 Share result</button>'
+    + `<button type="button" id="share-daily-btn" class="is-small">${icon("share")} Share result</button>`
     + shareStatus;
 }
 
@@ -770,7 +812,7 @@ function renderSummary({ percent, isDaily, dailyResult, newBadges = [] }) {
       ${newBadgesHtml(newBadges)}
     </header>
     ${dailyHtml}
-    <button type="button" id="summary-review-btn">📖 Review Answers</button>
+    <button type="button" id="summary-review-btn">${icon("book")} Review Answers</button>
     ${carryBanner}
     <div class="summary-spacer"></div>
     ${isDaily ? "" : '<button type="button" id="summary-mode-chip" class="mode-chip"></button>'}
@@ -782,6 +824,8 @@ function renderSummary({ percent, isDaily, dailyResult, newBadges = [] }) {
   byId("daily-retry-btn")?.addEventListener("click", () => {
     if (!state.celebrationActive) startDailyGame();
   });
+  countUp(el.summary.querySelector(".summary-score-big"), game.correct, { duration: 500 });
+  countUp(byId("summary-points"), game.score, { duration: 900 });
   byId("restart-change").addEventListener("click", () => {
     if (!state.celebrationActive) goHome();
   });

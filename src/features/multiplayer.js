@@ -7,6 +7,8 @@
 // device picks the questions and moves the game on; every device works out the scores itself from
 // the answers stored on the server (src/lib/race.js), so they always agree. If the host's device
 // goes offline, the next player takes over. Only avatars and answers are shared: no names, no chat.
+import { playSound } from "../ui/sound.js";
+import { icon } from "../ui/icons.js";
 import { AVATARS, CATEGORY_EMOJIS, DIFFICULTY_LABELS, MODES, MODE_KEYS } from "../config.js";
 import { questionResult, resultOf, roundWinners, standings, usedIds, roundsWon } from "../lib/race.js";
 import { rememberQuestion, selectQuestionsForMode } from "../lib/selection.js";
@@ -401,7 +403,7 @@ function renderLobby(game) {
     <section class="mp-card mp-lobby">
       <p class="mp-hint">Friends join with this code:</p>
       <p class="mp-big-code" aria-label="Game code ${[...M.code].join(" ")}">${escapeHtml(M.code)}</p>
-      <button type="button" id="mp-share" class="mp-secondary">📤 Share invite</button>
+      <button type="button" id="mp-share" class="mp-secondary">${icon("share")} Share invite</button>
       <h3 class="mp-subhead">Players (${count} of ${MAX_SEATS})</h3>
       ${playersHtml(game)}
     </section>
@@ -553,7 +555,7 @@ function renderReveal(game, fresh) {
     <section class="mp-card">
       <h3 class="mp-subhead">Scores</h3>
       ${scoreboardHtml(game, standings(game, state.questionsById))}
-      ${host ? `<button type="button" id="mp-next" class="mp-primary">${last ? "See results ›" : "Next question ›"}</button>`
+      ${host ? `<button type="button" id="mp-next" class="mp-primary">${last ? "See results" : "Next question"} ${icon("next")}</button>`
         : `<p class="mp-status">${last ? "Results in a moment…" : "Next question in a moment…"}</p>`}
     </section>
     ${reactionsHtml()}`;
@@ -571,9 +573,11 @@ function creditMe(game, mine, result) {
   }
   if (result.firsts.includes(M.seat)) {
     vibrate(VIBRATION.correct);
+    playSound("correct");
     fireConfetti({ particleCount: 70, spread: 70, origin: { y: 0.5 } });
   } else if (!mine.correct) {
     vibrate(VIBRATION.wrong);
+    playSound("wrong");
   }
 }
 

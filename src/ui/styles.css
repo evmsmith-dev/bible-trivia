@@ -834,7 +834,8 @@ button, input, select, textarea { font-family: inherit; }
 .timer-row #timer-display { min-width: 2.2ch; text-align: right; }
 .timer-row #timer-bar { flex: 1; margin-top: 0; }
 
-/* Points / answer pop-up: sits over the header, never over the question or answers. */
+/* Points / answer pop-up: between the question and the answers (placed by placeFeedback in
+   game.js), never over the top bar or the answer buttons. */
 #feedback {
   position: absolute;
   left: 50%;
@@ -849,8 +850,8 @@ button, input, select, textarea { font-family: inherit; }
   align-items: center;
   gap: 6px;
   overflow-wrap: anywhere;
-  top: 10px;
-  transform: translate(-50%, -6px);
+  top: 10px; /* replaced by placeFeedback() with a spot between the question and the answers */
+  transform: translate(-50%, 8px) scale(0.96);
   font-size: 2.4rem;
   padding: 12px 28px;
   border-radius: 20px;
@@ -859,7 +860,7 @@ button, input, select, textarea { font-family: inherit; }
   max-width: calc(100% - 24px);
   box-shadow: 0 10px 30px rgba(0, 0, 0, 0.25);
 }
-#feedback.visible { opacity: 1; transform: translate(-50%, 0); }
+#feedback.visible { opacity: 1; transform: translate(-50%, 0) scale(1); }
 #feedback .feedback-detail { line-height: 1.15; opacity: 0.95; display: block; font-size: 1.05rem; font-weight: 600; }
 
 .share-status {
@@ -964,8 +965,8 @@ button, input, select, textarea { font-family: inherit; }
     font-size: clamp(1.1rem, min(5.6vw, 3 * var(--app-vh, 1dvh)), 1.55rem);
     line-height: 1.2;
   }
-  #feedback { font-size: 1.9rem; padding: 10px 20px; }
-  #feedback .feedback-detail { display: block; font-size: 0.95rem; }
+  #feedback { font-size: 1.6rem; padding: 7px 20px; gap: 2px; border-radius: 16px; }
+  #feedback .feedback-detail { display: block; font-size: 0.85rem; }
 }
 
 /* ---------- Difficulty button (Home under the greeting, and the summary above Play) ---------- */
@@ -1032,7 +1033,7 @@ button, input, select, textarea { font-family: inherit; }
   box-shadow: none;
   cursor: pointer;
 }
-#quit-btn span { font-size: 1.05em; color: var(--fg-c62828, #c62828); }
+#quit-btn .icon { width: 1.1em; height: 1.1em; color: var(--fg-c62828, #c62828); stroke-width: 2.8; }
 /* Phones held sideways: no row of its own. End Round and the score sit either side of the
    streak chips, where there's room to spare, so the question and answers keep the height. */
 @media (orientation: landscape) and (max-height: 520px) {
@@ -1249,7 +1250,8 @@ button, input, select, textarea { font-family: inherit; }
 .daily-card-icon { font-size: 2rem; line-height: 1; }
 .daily-card-title { font-size: 1.15rem; font-weight: 700; }
 .daily-card-status { font-size: 0.98rem; }
-.daily-card-go { font-size: 1.7rem; font-weight: 700; line-height: 1; }
+.daily-card-go { display: flex; line-height: 1; }
+.daily-card-go .icon { width: 1.6rem; height: 1.6rem; stroke-width: 2.6; }
 .daily-card-text { display: flex; flex-direction: column; gap: 2px; min-width: 0; flex: 1; }
 .daily-new-badge {
   display: none;
@@ -1315,7 +1317,7 @@ button, input, select, textarea { font-family: inherit; }
   box-shadow: none;
   cursor: pointer;
 }
-.home-link-icon { font-size: 1.5rem; line-height: 1.1; }
+#home-links .home-link-icon { width: 1.7rem; height: 1.7rem; stroke-width: 2; color: var(--fg-2e7d32, #2e7d32); }
 #welcome .load-error { margin: 16px 0; text-align: center; }
 
 /* Phones held upright: the card fills the screen and sizes follow its height. */
@@ -2198,7 +2200,7 @@ button, input, select, textarea { font-family: inherit; }
   #start-btn { font-size: 2.6rem; padding: 24px 16px; margin-bottom: 28px; }
   #home-links { margin: 0 -32px; padding-top: 12px; padding-bottom: calc(14px + env(safe-area-inset-bottom, 0px)); }
   #home-links button { font-size: 1.1rem; min-width: 110px; }
-  .home-link-icon { font-size: 2rem; }
+  #home-links .home-link-icon { width: 2rem; height: 2rem; }
 
   /* Game */
   #question-container { padding: 22px 28px; }
@@ -2676,4 +2678,101 @@ button, input, select, textarea { font-family: inherit; }
 }
 @media (prefers-reduced-motion: reduce) {
   .mp-burst { animation: none; opacity: 1; bottom: 120px; }
+}
+
+/* ---------- Line icons (index.html sprite; src/ui/icons.js) ---------- */
+.icon-sprite { position: absolute; width: 0; height: 0; overflow: hidden; }
+.icon {
+  width: 1.15em;
+  height: 1.15em;
+  flex: none;
+  vertical-align: -0.2em;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2.25;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+/* Buttons that pair an icon with words keep them centered together. */
+#summary-review-btn, #restart-same, #restart-change, #share-daily-btn, #daily-retry-btn,
+#practice-next-btn, #backup-save-btn, #backup-load-btn, #mp-next, #mp-share {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.4em;
+}
+#restart-same .icon { width: 0.9em; height: 0.9em; }
+#practice-next-btn .icon, #mp-next .icon { stroke-width: 2.8; }
+/* Icon-only buttons: close (✕) and back. */
+.overlay-close-button .icon, .sheet .sheet-close .icon { width: 22px; height: 22px; stroke-width: 2.6; }
+.page-back { display: inline-flex; align-items: center; justify-content: center; }
+.page-back .icon { width: 26px; height: 26px; stroke-width: 2.6; }
+
+/* ---------- Answer marks: ✓ on the right answer, ✗ on a wrong pick ---------- */
+.option { position: relative; }
+.option.correct, .option.incorrect { padding-left: 46px; padding-right: 46px; }
+.option.correct { box-shadow: 0 0 0 3px rgba(102, 187, 106, 0.35), 0 5px 16px rgba(102, 187, 106, 0.3); }
+.option.incorrect { box-shadow: 0 0 0 3px rgba(239, 83, 80, 0.3), 0 5px 16px rgba(239, 83, 80, 0.25); }
+.option.correct::after, .option.incorrect::after {
+  content: "";
+  position: absolute;
+  right: 14px;
+  top: 50%;
+  width: 26px;
+  height: 26px;
+  margin-top: -13px;
+  background-color: currentColor;
+  -webkit-mask: var(--mark) center / 100% 100% no-repeat;
+  mask: var(--mark) center / 100% 100% no-repeat;
+}
+.option.correct {
+  --mark: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='3.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M20 6 9 17l-5-5'/%3E%3C/svg%3E");
+}
+.option.incorrect {
+  --mark: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='3.4' stroke-linecap='round'%3E%3Cpath d='M18 6 6 18'/%3E%3Cpath d='m6 6 12 12'/%3E%3C/svg%3E");
+}
+
+/* ---------- Motion (all of it is cut short by the reduced-motion rule above) ---------- */
+/* Screens and the summary ease in whenever they appear (a CSS animation replays each time an
+   element goes from hidden to shown). */
+@keyframes screen-in {
+  from { opacity: 0; transform: translateY(10px); }
+  to { opacity: 1; transform: none; }
+}
+#welcome, #question-container, #summary, #round-review { animation: screen-in 0.28s ease-out; }
+/* Each question slides in, and its answers follow one after another. */
+@keyframes question-in {
+  from { opacity: 0; transform: translateX(14px); }
+  to { opacity: 1; transform: none; }
+}
+@keyframes option-in {
+  from { opacity: 0; transform: translateY(12px); }
+  to { opacity: 1; transform: none; }
+}
+#question.is-entering { animation: question-in 0.3s ease-out; }
+/* "backwards" so the starting look applies only during the delay; afterwards the buttons'
+   own hover, press and answer styles are free to change them. */
+#options .option { animation: option-in 0.3s ease-out backwards; }
+#options .option:nth-child(2) { animation-delay: 0.05s; }
+#options .option:nth-child(3) { animation-delay: 0.1s; }
+#options .option:nth-child(4) { animation-delay: 0.15s; }
+/* The right answer gives a little bounce. */
+@keyframes answer-pop {
+  0% { transform: scale(1); }
+  40% { transform: scale(1.04); }
+  100% { transform: scale(1); }
+}
+#options .option.correct { animation: answer-pop 0.35s ease-out; }
+/* Buttons press in slightly when tapped. */
+.option:not(:disabled):active, #start-btn:active, #restart-same:active, #share-daily-btn:active,
+#daily-retry-btn:active, #practice-again-btn:active, #summary-review-btn:active, #restart-change:active,
+#practice-next-btn:active, #home-links button:active, .daily-card:active, .practice-card:active,
+.mode-chip:active, .page-back:active, .overlay-close-button:active, .sheet .sheet-close:active,
+.pref-selector button:active, #quit-btn:active {
+  transform: scale(0.97);
+}
+#start-btn, #restart-same, #share-daily-btn, #daily-retry-btn, #practice-again-btn, #summary-review-btn,
+#restart-change, #practice-next-btn, #home-links button, .daily-card, .practice-card, .mode-chip,
+.page-back, .pref-selector button, #quit-btn {
+  transition: transform 0.12s ease, background-color 0.2s ease, box-shadow 0.2s ease;
 }
