@@ -40,10 +40,9 @@ test("levels follow the thresholds", () => {
   assert.equal(getLevel(99999), 20);
   assert.equal(getLevelProgress(1640).remaining, 430); // Level 12 is no longer the top
   assert.ok(getLevelProgress(6760).isMaxLevel);
-  assert.equal(getLevel(99999), 12);
 });
 
 test("level progress", () => {
   assert.deepEqual(getLevelProgress(35), { level: 2, percent: (10 / 35) * 100, remaining: 25, isMaxLevel: false });
-  assert.equal(getLevelProgress(2000).isMaxLevel, true);
+  assert.equal(getLevelProgress(6759).isMaxLevel, false);
 });
