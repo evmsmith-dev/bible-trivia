@@ -1265,6 +1265,8 @@ button, input, select, textarea { font-family: inherit; }
 }
 
 .home-spacer { flex: 1 1 auto; min-height: 24px; }
+/* The spacer above the cards takes a little less, keeping them closer to the greeting. */
+.home-spacer.is-upper { flex-grow: 0.7; min-height: 0; }
 
 #welcome .mode-chip { margin: 0 auto 12px; }
 #start-btn {
@@ -1384,6 +1386,7 @@ button, input, select, textarea { font-family: inherit; }
 }
 .summary-score { margin: 14px 0 0; line-height: 1; color: var(--fg-2f5f34, #2f5f34); font-weight: 700; }
 .summary-score-big { font-size: 4.6rem; color: var(--primary); }
+.score-ring { font-size: 4.6rem; }
 .summary-score-of { font-size: 1.5rem; }
 .summary-points { margin: 8px 0 0; font-size: 1.3rem; font-weight: 700; color: var(--fg-f57f17, #f57f17); }
 .summary-dots { margin: 12px 0 0; font-size: 1.35rem; letter-spacing: 2px; line-height: 1; }
@@ -1483,7 +1486,7 @@ button, input, select, textarea { font-family: inherit; }
   }
   .summary-headline { font-size: clamp(1.9rem, min(9.4vw, 5 * var(--app-vh, 1dvh)), 2.7rem); }
   .summary-score { margin-top: clamp(10px, 2.4 * var(--app-vh, 1dvh), 22px); }
-  .summary-score-big { font-size: clamp(3.4rem, min(18vw, 9.5 * var(--app-vh, 1dvh)), 5.4rem); }
+  .summary-score-big, .score-ring { font-size: clamp(2.8rem, min(17vw, 8.5 * var(--app-vh, 1dvh)), 4.8rem); }
   .summary-score-of { font-size: clamp(1.2rem, min(5.6vw, 3 * var(--app-vh, 1dvh)), 1.6rem); }
   .summary-points { font-size: clamp(1.1rem, min(5.2vw, 2.8 * var(--app-vh, 1dvh)), 1.45rem); }
   .summary-dots { margin-top: clamp(8px, 1.8 * var(--app-vh, 1dvh), 16px); font-size: clamp(1.05rem, min(5.6vw, 2.8 * var(--app-vh, 1dvh)), 1.5rem); letter-spacing: 1px; }
@@ -1532,7 +1535,7 @@ button, input, select, textarea { font-family: inherit; }
   .summary-actions { grid-column: 2; grid-row: 5; }
   .summary-headline { font-size: clamp(1.5rem, 7 * var(--app-vh, 1dvh), 2rem); }
   .summary-score { margin-top: 8px; }
-  .summary-score-big { font-size: clamp(2.6rem, 14 * var(--app-vh, 1dvh), 3.6rem); }
+  .summary-score-big, .score-ring { font-size: clamp(2.2rem, 11 * var(--app-vh, 1dvh), 3rem); }
   .summary-score-of { font-size: 1.2rem; }
   .summary-points { margin-top: 4px; font-size: 1.1rem; }
   .summary-dots { margin-top: 8px; font-size: 1.1rem; }
@@ -2208,7 +2211,8 @@ button, input, select, textarea { font-family: inherit; }
 
   /* Summary */
   .summary-headline { font-size: 3.2rem; }
-  .summary-score-big { font-size: 6.5rem; }
+  .summary-score-big, .score-ring { font-size: clamp(3.4rem, 8.5 * var(--app-vh, 1dvh), 5.6rem); }
+  .summary-score .summary-score-of { font-size: 1.5rem; }
   .summary-score-of { font-size: 1.9rem; }
   .summary-points { font-size: 1.7rem; }
   .summary-dots { font-size: 2rem; margin-top: 18px; }
@@ -2870,3 +2874,78 @@ button, input, select, textarea { font-family: inherit; }
 .switch[aria-checked="true"] .switch-thumb { transform: translateX(26px); }
 /* A 44px tap target around the 34px switch. */
 .switch::before { content: ""; position: absolute; inset: -5px -4px; }
+
+/* ---------- Summary centerpiece: the score inside a ring that fills to the result ---------- */
+.summary-score { display: flex; flex-direction: column; align-items: center; gap: 4px; }
+.score-ring {
+  --ring: var(--primary);
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 1.85em;
+  height: 1.85em;
+}
+.score-ring.is-perfect { --ring: #f9a825; }
+.score-ring.is-fair { --ring: #fb8c00; }
+.score-ring.is-low { --ring: #78909c; }
+.score-ring-art { position: absolute; inset: 0; width: 100%; height: 100%; transform: rotate(-90deg); overflow: visible; }
+.score-ring-art circle { fill: none; stroke-width: 9; stroke-linecap: round; }
+.score-ring-track { stroke: var(--bd-e0e0e0, #e0e0e0); }
+.score-ring-fill {
+  stroke: var(--ring);
+  stroke-dasharray: 100;
+  stroke-dashoffset: calc(100 - var(--share) * 100);
+  animation: ring-fill 0.9s cubic-bezier(0.22, 1, 0.36, 1) 0.15s backwards;
+}
+@keyframes ring-fill { from { stroke-dashoffset: 100; } }
+.score-ring .summary-score-big { position: relative; font-size: 0.72em; line-height: 1; color: var(--ring); }
+.score-ring.is-perfect .score-ring-art { filter: drop-shadow(0 0 6px rgba(249, 168, 37, 0.55)); }
+.summary-score .summary-score-of { font-size: 1.05rem; letter-spacing: 0.02em; }
+
+/* ---------- Review Answers: marked cards, compact right answers ---------- */
+#review-questions-list { gap: 10px; }
+.review-card { border-left-width: 5px; padding: 12px 14px; }
+.review-card.is-correct { border-left-color: var(--bd-66bb6a, #66bb6a); }
+.review-card.is-wrong { border-left-color: var(--bd-ef5350, #ef5350); background: var(--bg-ffffff, #ffffff); }
+.review-header { justify-content: flex-start; align-items: flex-start; flex-wrap: nowrap; gap: 10px; margin-bottom: 6px; }
+.review-question-title { flex: 1; font-size: 1.12rem; }
+.review-number { color: var(--fg-616161, #616161); font-weight: 600; }
+.review-result-badge {
+  flex: none;
+  width: 28px;
+  height: 28px;
+  padding: 0;
+  justify-content: center;
+  border-radius: 50%;
+  border: 0;
+}
+.review-result-badge.correct { background: var(--bd-66bb6a, #66bb6a); color: #fff; }
+.review-result-badge.incorrect { background: var(--bd-ef5350, #ef5350); color: #fff; }
+.review-result-badge .icon { width: 17px; height: 17px; stroke-width: 3; }
+.review-answer { margin: 4px 0 0 38px; font-size: 1.05rem; line-height: 1.35; }
+.review-answer.is-right { color: var(--fg-1b5e20, #1b5e20); font-weight: 700; }
+.review-answer.is-yours { color: var(--fg-b71c1c, #b71c1c); }
+.review-answer.is-yours s { text-decoration-thickness: 2px; }
+.review-answer-label {
+  display: inline-block;
+  min-width: 4.6em;
+  font-size: 0.8rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  opacity: 0.75;
+}
+.review-link { display: block; margin: 8px 0 0 38px; font-size: 0.98rem; line-height: 1.35; }
+.review-link .icon { width: 1.05em; height: 1.05em; margin-right: 4px; }
+.review-link-ref { white-space: nowrap; }
+.review-link-site { font-weight: 500; opacity: 0.75; }
+@media (prefers-reduced-motion: reduce) {
+  .score-ring-fill { animation: none; }
+}
+/* iPad held sideways: the ring and its "of 10 right" line take no more height than the old
+   big number did, so the summary still fits without scrolling. */
+@media (hover: none) and (pointer: coarse) and (min-width: 641px) and (min-height: 761px) and (orientation: landscape) {
+  .summary-score-big, .score-ring { font-size: clamp(2.6rem, 6.2 * var(--app-vh, 1dvh), 4rem); }
+  .summary-score .summary-score-of { font-size: 1.2rem; }
+}

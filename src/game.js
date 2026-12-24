@@ -42,6 +42,8 @@ let pendingCelebrations = null;
 
 const activeMode = () => (state.game.mode === GAME_MODE_DAILY ? DAILY.difficultyMode : normalizeMode(state.difficultyMode));
 const isPractice = () => state.game.mode === GAME_MODE_PRACTICE;
+// What a review entry records when the timer ran out before an answer was picked.
+const TIMED_OUT_ANSWER = "No answer selected (timed out)";
 const roundLength = () => state.game.questions.length || QUESTIONS_PER_GAME;
 
 // ---------- streak HUD ----------
@@ -567,7 +569,7 @@ function handleAnswer(selectedButton) {
 
   game.review.push({
     question: question.q,
-    selectedAnswer: selectedButton ? selectedButton.dataset.answer : "No answer selected (timed out)",
+    selectedAnswer: selectedButton ? selectedButton.dataset.answer : TIMED_OUT_ANSWER,
     isCorrect,
     correctAnswer: question.opts[question.ans],
     scriptureRef: String(question.ref || "").trim(),
@@ -691,6 +693,24 @@ async function endGame() {
   showSummary(pendingCelebrations);
 }
 
+/**
+ * The summary's centerpiece: the score inside a ring that fills to the share answered right.
+ * Its color says how it went: gold for a perfect round, green for 6 or more of 10, orange for
+ * 4 or 5, and a calm blue-grey below that.
+ */
+function scoreRingHtml(correct, total) {
+  const share = total ? correct / total : 0;
+  const tier = share === 1 ? "perfect" : share >= 0.6 ? "good" : share >= 0.4 ? "fair" : "low";
+  return `<span class="score-ring is-${tier}" style="--share:${share.toFixed(3)}">
+      <svg class="score-ring-art" viewBox="0 0 120 120" aria-hidden="true">
+        <circle class="score-ring-track" cx="60" cy="60" r="52" pathLength="100"/>
+        <circle class="score-ring-fill" cx="60" cy="60" r="52" pathLength="100"/>
+      </svg>
+      <span class="summary-score-big">${correct}</span>
+    </span>
+    <span class="summary-score-of">of ${total} right</span>`;
+}
+
 /** The end of a practice round: how it went and what's left on the list. */
 function renderPracticeSummary(newBadges = []) {
   const { game } = state;
@@ -705,7 +725,7 @@ function renderPracticeSummary(newBadges = []) {
       <p class="summary-eyebrow is-practice">📖 Practice</p>
       <h2 class="summary-headline">${escapeHtml(left ? `Well done, ${state.profile.name}!` : `All clear, ${state.profile.name}!`)}</h2>
       <p class="summary-score" aria-label="${game.correct} of ${total} right">
-        <span class="summary-score-big">${game.correct}</span><span class="summary-score-of"> / ${total} right</span>
+        ${scoreRingHtml(game.correct, total)}
       </p>
       <p class="summary-dots" role="img" aria-label="${game.correct} right, ${total - game.correct} wrong">${dots}</p>
       ${newBadgesHtml(newBadges)}
@@ -733,23 +753,34 @@ function renderPracticeSummary(newBadges = []) {
 }
 
 function showReview() {
-  const cards = state.game.review.map((entry, index) => `
-    <article class="review-card">
+  const review = state.game.review;
+  const missed = review.filter((entry) => !entry.isCorrect).length;
+  const verseLink = (ref) => (hasScriptureReference(ref)
+    ? `<a class="review-link" href="${escapeHtml(bibleGatewayUrl(ref))}" target="_blank" rel="noopener noreferrer">${icon("book")} <span class="review-link-ref">${escapeHtml(ref)}</span> <span class="review-link-site">· Bible Gateway (NIV)</span></a>`
+    : "");
+  const cards = review.map((entry, index) => {
+    const timedOut = entry.selectedAnswer === TIMED_OUT_ANSWER;
+    const answers = entry.isCorrect
+      ? `<p class="review-answer is-right">${escapeHtml(entry.correctAnswer)}</p>`
+      : `<p class="review-answer is-yours">${timedOut ? "Ran out of time" : `<span class="review-answer-label">You said</span> <s>${escapeHtml(entry.selectedAnswer)}</s>`}</p>
+         <p class="review-answer is-right"><span class="review-answer-label">Answer</span> ${escapeHtml(entry.correctAnswer)}</p>`;
+    return `
+    <article class="review-card ${entry.isCorrect ? "is-correct" : "is-wrong"}">
       <div class="review-header">
-        <h3 class="review-question-title">Q${index + 1}. ${reviewQuestionHtml(entry.question, entry.correctAnswer)}</h3>
-        <span class="review-result-badge ${entry.isCorrect ? "correct" : "incorrect"}">${entry.isCorrect ? "Correct" : "Incorrect"}</span>
+        <span class="review-result-badge ${entry.isCorrect ? "correct" : "incorrect"}" role="img" aria-label="${entry.isCorrect ? "Correct" : "Incorrect"}">${icon(entry.isCorrect ? "check" : "x")}</span>
+        <h3 class="review-question-title"><span class="review-number">${index + 1}.</span> ${reviewQuestionHtml(entry.question, entry.correctAnswer)}</h3>
       </div>
-      <p class="review-row"><strong>Your answer:</strong> ${escapeHtml(entry.selectedAnswer)}</p>
-      <p class="review-row"><strong>Correct answer:</strong> ${escapeHtml(entry.correctAnswer)}</p>
-      <p class="review-row"><strong>Verse(s):</strong> ${escapeHtml(entry.scriptureRef || "No scripture reference provided")}</p>
-      ${hasScriptureReference(entry.scriptureRef)
-        ? `<a class="review-link" href="${escapeHtml(bibleGatewayUrl(entry.scriptureRef))}" target="_blank" rel="noopener noreferrer">Open in Bible Gateway (NIV)</a>`
-        : ""}
-    </article>`).join("");
+      ${answers}
+      ${verseLink(entry.scriptureRef)}
+    </article>`;
+  }).join("");
+  const subtitle = missed
+    ? `${review.length - missed} right · ${missed} to look over, marked in red.`
+    : "All right! Tap a verse to read more.";
 
   el.review.innerHTML = `
     <h2>Round Review</h2>
-    <p id="round-review-subtitle">Review the questions from your last completed round.</p>
+    <p id="round-review-subtitle">${subtitle}</p>
     <section id="review-questions-list">${cards}</section>
     <div id="round-review-actions"><button type="button" id="review-continue">Back to Results</button></div>`;
   byId("review-continue").addEventListener("click", () => {
@@ -810,7 +841,7 @@ function renderSummary({ percent, isDaily, dailyResult, newBadges = [] }) {
       ${isDaily ? '<p class="summary-eyebrow">🎯 Daily Challenge</p>' : ""}
       <h2 class="summary-headline">${escapeHtml(summaryHeadline(game.correct, state.profile.name))}</h2>
       <p class="summary-score" aria-label="${game.correct} of ${QUESTIONS_PER_GAME} right, ${percent}%">
-        <span class="summary-score-big">${game.correct}</span><span class="summary-score-of"> / ${QUESTIONS_PER_GAME} right</span>
+        ${scoreRingHtml(game.correct, QUESTIONS_PER_GAME)}
       </p>
       <p class="summary-points"><span id="summary-points">${game.score.toLocaleString()}</span> points</p>
       <p class="summary-dots" role="img" aria-label="${game.correct} right, ${wrong} wrong">${dots}</p>

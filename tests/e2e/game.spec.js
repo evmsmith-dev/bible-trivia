@@ -17,6 +17,7 @@ test.describe("normal game", () => {
     await expect(page.locator(".summary-headline")).toHaveText(/^Perfect round, .+!$/);
     await expect(page.locator(".summary-score")).toHaveAttribute("aria-label", "10 of 10 right, 100%");
     await expect(page.locator(".summary-score-big")).toHaveText("10");
+    await expect(page.locator(".score-ring")).toHaveClass(/is-perfect/); // a gold ring for a perfect round
     await expect(page.locator(".summary-dots")).toHaveText("✅".repeat(10));
     const score = Number((await page.locator("#summary-points").textContent()).replace(/,/g, ""));
     expect(score).toBeGreaterThan(1000);
@@ -179,3 +180,31 @@ test.describe("normal game", () => {
     await expect(page.locator("#streak-hud")).not.toHaveClass(/is-showing/);
   });
 });
+
+test("the summary ring and Review Answers mark how each question went", async ({ page }) => {
+  await h.openApp(page);
+  await h.startNormalGame(page);
+  // Q1 right, Q2 wrong, Q3 runs out of time, the rest right: 8 of 10.
+  await h.answer(page, { correct: true });
+  await h.answer(page, { correct: false });
+  await h.waitForAnswers(page);
+  await page.clock.runFor(30_000);
+  await page.clock.runFor(3_000);
+  for (let i = 3; i < 10; i++) await h.answer(page, { correct: true });
+  await h.expectSummary(page);
+  await expect(page.locator(".score-ring")).toHaveClass(/is-good/);
+  await expect(page.locator(".score-ring")).toHaveAttribute("style", /--share:0\.800/);
+  await page.clock.runFor(16_000);
+
+  await page.locator("#summary-review-btn").click();
+  await expect(page.locator("#round-review-subtitle")).toHaveText("8 right · 2 to look over, marked in red.");
+  const cards = page.locator("#round-review .review-card");
+  await expect(cards.nth(0)).toHaveClass(/is-correct/);
+  await expect(cards.nth(0).locator(".review-answer")).toHaveCount(1); // right answers stay compact
+  await expect(cards.nth(1)).toHaveClass(/is-wrong/);
+  await expect(cards.nth(1).locator(".review-answer.is-yours s")).toHaveCount(1); // your answer, struck through
+  await expect(cards.nth(1).locator(".review-answer.is-right")).toContainText("Answer");
+  await expect(cards.nth(2).locator(".review-answer.is-yours")).toHaveText("Ran out of time");
+  await expect(cards.nth(1).locator(".review-result-badge")).toHaveAttribute("aria-label", "Incorrect");
+});
+
