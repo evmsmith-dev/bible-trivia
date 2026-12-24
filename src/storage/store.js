@@ -4,7 +4,7 @@
 // localStorage keys (bibleTriviaPlayer_<id>_...). The player who existed before multiple
 // players were added has the id "primary", so their names are unchanged and their progress
 // simply becomes the first player. The list of players and the active one live under
-// DEVICE_KEYS.players. Light/dark and vibration are device settings, shared by everyone.
+// DEVICE_KEYS.players. Light/dark, sound and vibration are device settings, shared by everyone.
 import { DAILY } from "../config.js";
 import {
   createDefaultProfile, normalizeMode, sanitizeDailyMap, sanitizeDailyStats,
@@ -55,6 +55,7 @@ export const DEVICE_KEYS = {
   players: "bibleTrivia_players",
   theme: "bibleTrivia_theme",
   vibration: "bibleTrivia_vibration",
+  sound: "bibleTrivia_sound",
   practice: "bibleTrivia_practice", // "off" turns Practice off on this device (on by default)
   lastBackup: "bibleTrivia_lastBackup", // when a backup was last saved (ISO time)
   backupSnooze: "bibleTrivia_backupSnooze", // "Not now" on the reminder: hidden until this time
@@ -512,7 +513,7 @@ export async function createBackup() {
     version: BACKUP_VERSION,
     saved: new Date().toISOString(),
     activeId,
-    device: { theme: readLocal(DEVICE_KEYS.theme), vibration: readLocal(DEVICE_KEYS.vibration) },
+    device: { theme: readLocal(DEVICE_KEYS.theme), vibration: readLocal(DEVICE_KEYS.vibration), sound: readLocal(DEVICE_KEYS.sound) },
     players,
   };
 }
@@ -550,6 +551,7 @@ export function readBackup(data) {
     device: {
       theme: pick(data.device?.theme, ["auto", "light", "dark"]),
       vibration: pick(data.device?.vibration, ["on", "off"]),
+      sound: pick(data.device?.sound, ["on", "off"]),
     },
     players,
   };
@@ -581,6 +583,7 @@ export async function restoreBackup(backup) {
   writePlayers({ ids: backup.players.map((player) => player.id), activeId: backup.activeId });
   if (backup.device.theme) writeLocal(DEVICE_KEYS.theme, backup.device.theme);
   if (backup.device.vibration) writeLocal(DEVICE_KEYS.vibration, backup.device.vibration);
+  if (backup.device.sound) writeLocal(DEVICE_KEYS.sound, backup.device.sound);
 }
 
 // ---------- the active player's data ----------

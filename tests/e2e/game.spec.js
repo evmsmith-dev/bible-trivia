@@ -99,7 +99,7 @@ test.describe("normal game", () => {
     await expect(page.locator("#daily-tag")).toBeHidden();
   });
 
-  test("the points pop-up shows the breakdown and doesn't cover the answers", async ({ page }) => {
+  test("the points pop-up shows the breakdown between the question and the answers", async ({ page }) => {
     await h.startNormalGame(page);
     await h.waitForAnswers(page);
     await page.locator('#options .option[data-correct="true"]').click();
@@ -108,8 +108,20 @@ test.describe("normal game", () => {
     await expect(feedback).toContainText("+100 base");
     await expect(feedback).toContainText("speed");
     const popup = await feedback.boundingBox();
-    const question = await page.locator("#question").boundingBox();
-    expect(popup.y + popup.height).toBeLessThanOrEqual(question.y + 1);
+    const options = await page.locator("#options").boundingBox();
+    const timer = await page.locator(".timer-row").boundingBox();
+    // Never over the answers, and never over the top bar (score, streak and timer).
+    expect(popup.y + popup.height).toBeLessThanOrEqual(options.y + 1);
+    expect(popup.y).toBeGreaterThanOrEqual(timer.y + timer.height - 1);
+  });
+
+  test("answered buttons show a ✓ on the right answer and a ✗ on a wrong pick", async ({ page }) => {
+    await h.startNormalGame(page);
+    await h.waitForAnswers(page);
+    await page.locator('#options .option[data-correct="false"]').first().click();
+    const mark = (selector) => page.locator(selector).evaluate((button) => getComputedStyle(button, "::after").maskImage || getComputedStyle(button, "::after").webkitMaskImage);
+    expect(await mark("#options .option.correct")).toContain("M20 6");
+    expect(await mark("#options .option.incorrect")).toContain("M18 6");
   });
 
   test("new rounds avoid questions seen recently", async ({ page }) => {

@@ -120,7 +120,7 @@ test("Back from the review returns to the results, and Back from the results goe
 test("the way out of a round is a labelled End Round button", async ({ page }) => {
   await h.openApp(page);
   await h.startNormalGame(page);
-  await expect(page.locator("#quit-btn")).toHaveText("✕ End Round");
+  await expect(page.locator("#quit-btn")).toHaveText("End Round");
   await expect(page.locator("#quit-btn")).toHaveAccessibleName("End this round");
   const quit = await page.locator("#quit-btn").boundingBox();
   const score = await page.locator("#score-display").boundingBox();
@@ -136,7 +136,7 @@ for (const [opener, overlay] of [
     await h.openApp(page);
     await page.locator(opener).click();
     const close = page.locator(`${overlay} .overlay-close-button`);
-    await expect(close).toHaveText("✕");
+    await expect(close.locator("use")).toHaveAttribute("href", "#i-x");
     const box = await close.boundingBox();
     expect(box.width).toBeGreaterThanOrEqual(44);
     const titleRight = await page.locator(`${overlay} h2`).evaluate((h2) => {

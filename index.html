@@ -43,6 +43,25 @@
   <script type="module" src="src/main.js"></script>
 </head>
 <body>
+  <!-- Line icons for buttons (Lucide, ISC license: vendor/lucide.LICENSE). Each is used with
+       <svg class="icon"><use href="#i-name"/></svg> and takes the button's text color. -->
+  <svg class="icon-sprite" aria-hidden="true" focusable="false">
+    <symbol id="i-users" viewBox="0 0 24 24"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></symbol>
+    <symbol id="i-trophy" viewBox="0 0 24 24"><path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6"/><path d="M18 9h1.5a2.5 2.5 0 0 0 0-5H18"/><path d="M4 22h16"/><path d="M10 14.66V17c0 .55-.47.98-.97 1.21C7.85 18.75 7 20.24 7 22"/><path d="M14 14.66V17c0 .55.47.98.97 1.21C16.15 18.75 17 20.24 17 22"/><path d="M18 2H6v7a6 6 0 0 0 12 0V2Z"/></symbol>
+    <symbol id="i-settings" viewBox="0 0 24 24"><path d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z"/><circle cx="12" cy="12" r="3"/></symbol>
+    <symbol id="i-help" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/><path d="M12 17h.01"/></symbol>
+    <symbol id="i-x" viewBox="0 0 24 24"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></symbol>
+    <symbol id="i-back" viewBox="0 0 24 24"><path d="m12 19-7-7 7-7"/><path d="M19 12H5"/></symbol>
+    <symbol id="i-next" viewBox="0 0 24 24"><path d="m9 18 6-6-6-6"/></symbol>
+    <symbol id="i-check" viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5"/></symbol>
+    <symbol id="i-play" viewBox="0 0 24 24"><path d="M7 4.5v15a1 1 0 0 0 1.53.85l12-7.5a1 1 0 0 0 0-1.7l-12-7.5A1 1 0 0 0 7 4.5z" fill="currentColor"/></symbol>
+    <symbol id="i-home" viewBox="0 0 24 24"><path d="M15 21v-8a1 1 0 0 0-1-1h-4a1 1 0 0 0-1 1v8"/><path d="M3 10a2 2 0 0 1 .709-1.528l7-5.999a2 2 0 0 1 2.582 0l7 5.999A2 2 0 0 1 21 10v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></symbol>
+    <symbol id="i-book" viewBox="0 0 24 24"><path d="M12 7v14"/><path d="M3 18a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h5a4 4 0 0 1 4 4 4 4 0 0 1 4-4h5a1 1 0 0 1 1 1v13a1 1 0 0 1-1 1h-6a3 3 0 0 0-3 3 3 3 0 0 0-3-3z"/></symbol>
+    <symbol id="i-retry" viewBox="0 0 24 24"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/></symbol>
+    <symbol id="i-share" viewBox="0 0 24 24"><path d="M4 12v8a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8"/><path d="m16 6-4-4-4 4"/><path d="M12 2v13"/></symbol>
+    <symbol id="i-download" viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="m7 10 5 5 5-5"/><path d="M12 15V3"/></symbol>
+    <symbol id="i-upload" viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="m17 8-5-5-5 5"/><path d="M12 3v12"/></symbol>
+  </svg>
 
   <!-- ==================== Home screen ==================== -->
   <!-- Reading at the top (who's playing, level, today's challenge); tapping at the bottom
@@ -80,7 +99,7 @@
         <span id="daily-card-status" class="daily-card-status">Not started</span>
       </span>
       <span id="daily-challenge-new-badge" class="daily-new-badge" aria-hidden="true">New</span>
-      <span class="daily-card-go" aria-hidden="true">›</span>
+      <span class="daily-card-go" aria-hidden="true"><svg class="icon" aria-hidden="true"><use href="#i-next"/></svg></span>
     </button>
 
     <!-- Practice: replays the questions this player got wrong (no timer or points). -->
@@ -99,10 +118,10 @@
     <button type="button" id="start-btn">Start</button>
 
     <nav id="home-links" aria-label="More">
-      <button type="button" id="home-online-btn"><span class="home-link-icon" aria-hidden="true">👥</span><span>Online</span></button>
-      <button type="button" id="home-scores-btn"><span class="home-link-icon" aria-hidden="true">🏆</span><span>Scores</span></button>
-      <button type="button" id="home-settings-btn"><span class="home-link-icon" aria-hidden="true">⚙️</span><span>Settings</span></button>
-      <button type="button" id="how-to-play-link"><span class="home-link-icon" aria-hidden="true">❓</span><span>Help</span></button>
+      <button type="button" id="home-online-btn"><svg class="icon home-link-icon" aria-hidden="true"><use href="#i-users"/></svg><span>Online</span></button>
+      <button type="button" id="home-scores-btn"><svg class="icon home-link-icon" aria-hidden="true"><use href="#i-trophy"/></svg><span>Scores</span></button>
+      <button type="button" id="home-settings-btn"><svg class="icon home-link-icon" aria-hidden="true"><use href="#i-settings"/></svg><span>Settings</span></button>
+      <button type="button" id="how-to-play-link"><svg class="icon home-link-icon" aria-hidden="true"><use href="#i-help"/></svg><span>Help</span></button>
     </nav>
     <noscript><p>Bible Trivia needs JavaScript turned on.</p></noscript>
   </main>
@@ -112,7 +131,7 @@
     <header>
       <!-- Top bar: a labelled way out on the left, the running score on the right. -->
       <div class="game-topbar">
-        <button type="button" id="quit-btn" aria-label="End this round"><span aria-hidden="true">✕</span> End Round</button>
+        <button type="button" id="quit-btn" aria-label="End this round"><svg class="icon" aria-hidden="true"><use href="#i-x"/></svg> End Round</button>
         <div id="score-display" aria-hidden="true">⭐ 0</div>
       </div>
       <h1 class="game-title">Bible Trivia</h1>
@@ -141,7 +160,7 @@
     <!-- Practice only: after each answer, where to read about it and a Next button (no auto-advance). -->
     <div id="practice-next" class="practice-next" style="display:none;">
       <p id="practice-ref" class="practice-ref"></p>
-      <button type="button" id="practice-next-btn">Next ›</button>
+      <button type="button" id="practice-next-btn">Next <svg class="icon" aria-hidden="true"><use href="#i-next"/></svg></button>
     </div>
     <!-- Covers the question when the app comes back from the background; the timer waits. -->
     <div id="pause-overlay" style="display:none;" role="dialog" aria-modal="true" aria-labelledby="pause-title">
@@ -178,7 +197,7 @@
   <div id="players-page" class="page-overlay" style="display:none;">
     <div class="page" role="dialog" aria-modal="true" aria-labelledby="players-title">
       <header class="page-header">
-        <button type="button" class="page-back" data-overlay-close aria-label="Back">←</button>
+        <button type="button" class="page-back" data-overlay-close aria-label="Back"><svg class="icon" aria-hidden="true"><use href="#i-back"/></svg></button>
         <h2 id="players-title">Who's playing?</h2>
       </header>
       <div class="page-body">
@@ -193,7 +212,7 @@
     <div class="sheet-backdrop" data-overlay-close></div>
     <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="difficulty-title">
       <div class="sheet-handle" aria-hidden="true"></div>
-      <button type="button" class="sheet-close" data-overlay-close aria-label="Close">✕</button>
+      <button type="button" class="sheet-close" data-overlay-close aria-label="Close"><svg class="icon" aria-hidden="true"><use href="#i-x"/></svg></button>
       <h2 id="difficulty-title" tabindex="-1">Choose difficulty</h2>
       <!-- Options generated from config.MODES -->
       <div id="difficulty-options" class="difficulty-options" role="radiogroup" aria-labelledby="difficulty-title"></div>
@@ -205,7 +224,7 @@
     <div class="sheet-backdrop" data-overlay-close></div>
     <form class="sheet" id="player-form" role="dialog" aria-modal="true" aria-labelledby="player-sheet-title" novalidate>
       <div class="sheet-handle" aria-hidden="true"></div>
-      <button type="button" class="sheet-close" data-overlay-close aria-label="Close without saving">✕</button>
+      <button type="button" class="sheet-close" data-overlay-close aria-label="Close without saving"><svg class="icon" aria-hidden="true"><use href="#i-x"/></svg></button>
       <h2 id="player-sheet-title" tabindex="-1">Edit player</h2>
 
       <div class="player-level-card" id="player-level-card">
@@ -242,7 +261,7 @@
   <div id="how-to-play-overlay" style="display:none;">
     <div class="overlay-backdrop" data-overlay-close></div>
     <div class="overlay-card" role="dialog" aria-modal="true" aria-labelledby="how-to-play-title">
-      <button type="button" class="overlay-close-button" data-overlay-close aria-label="Close">✕</button>
+      <button type="button" class="overlay-close-button" data-overlay-close aria-label="Close"><svg class="icon" aria-hidden="true"><use href="#i-x"/></svg></button>
       <h2 id="how-to-play-title">How to Play</h2>
 
       <div class="overlay-content">
@@ -266,7 +285,7 @@
             <li>Practice has no timer, points or streak. After each answer, tap the Bible reference to read about it, then <b>Next</b>.</li>
             <li>Get a question right, in Practice or in any round, and it comes off your list. <b>Clear list</b> on the Practice results (or in your player's settings) starts it fresh.</li>
             <li>Practice rounds don't change your scores or level. They do count toward the 📖 Learner and 🧹 Clean Slate badges.</li>
-            <li>Don't want it? Turn Practice off in <b>⚙️ Settings</b>.</li>
+            <li>Don't want it? Turn Practice off in <b>Settings</b>.</li>
           </ul>
         </details>
 
@@ -275,7 +294,7 @@
           <ul>
             <li>Earn badges for playing, perfect rounds, streaks, Old and New Testament knowledge, levels and the Daily Challenge.</li>
             <li>Some badges have three levels (bronze, silver and gold), shown as dots.</li>
-            <li>When a round earns one, a <b>🏅 New badge</b> button appears on the results. See all of them, and how close you are, in <b>🏆 Scores</b>.</li>
+            <li>When a round earns one, a <b>🏅 New badge</b> button appears on the results. See all of them, and how close you are, in <b>Scores</b>.</li>
             <li><b>Faithful Reader</b> counts rounds with at least 5 right, so tapping through rounds at random won't earn it.</li>
           </ul>
         </details>
@@ -295,9 +314,9 @@
           <ul>
             <li>Tap your picture in the top corner of Home to see <b>Who's playing?</b> Pick your name, tap <b>✏️</b> to change a name or picture, or <b>Add player</b> for someone new (up to 8 on one device).</li>
             <li>Each player has their own level, scores, difficulty and Daily Challenge streak. When more than one person plays, the app asks who's playing when it opens.</li>
-            <li><b>🏆 Scores</b> shows your level, top scores for each mode, recent games, right answers by category, and Daily Challenge results. <b>Everyone</b> ranks the players on this device.</li>
-            <li><b>⚙️ Settings</b> changes light or dark appearance, and vibration (on phones that support it).</li>
-            <li>Scores are saved only on this device. In <b>⚙️ Settings → Backup</b>, <b>Save backup</b> puts everyone's progress in a file in your downloads. On a new phone or tablet, <b>Load backup</b> and choose that file to carry on where you left off (it replaces what's on that device).</li>
+            <li><b>Scores</b> shows your level, top scores for each mode, recent games, right answers by category, and Daily Challenge results. <b>Everyone</b> ranks the players on this device.</li>
+            <li><b>Settings</b> changes light or dark appearance, sound, and vibration (on phones that support it).</li>
+            <li>Scores are saved only on this device. In <b>Settings → Backup</b>, <b>Save backup</b> puts everyone's progress in a file in your downloads. On a new phone or tablet, <b>Load backup</b> and choose that file to carry on where you left off (it replaces what's on that device).</li>
             <li><b>Delete player</b> (or <b>Reset player</b> when you're the only one) is at the bottom of the player screen, and asks you to confirm first.</li>
             <li>Your level goes up with right answers in normal games: each counts 1 level point on Easy and Medium, 2 on Hard and 3 on Super Hard (Daily Challenge answers don't count).</li>
           </ul>
@@ -324,7 +343,7 @@
         <details class="howto-section">
           <summary>Play Online with Friends</summary>
           <ul>
-            <li>Tap <b>👥 Online</b> on Home. One person taps <b>Create game</b> and shares the code or invite link. Up to 8 players join on their own phone, tablet or computer.</li>
+            <li>Tap <b>Online</b> on Home. One person taps <b>Create game</b> and shares the code or invite link. Up to 8 players join on their own phone, tablet or computer.</li>
             <li>Everyone gets the same question at the same moment. Answers unlock after a couple of seconds, so everyone has time to read.</li>
             <li><b>One try per question:</b> a wrong tap locks you out of that question, but you never lose points.</li>
             <li><b>First correct</b> (the usual scoring): the first right answer gets the point, and anyone right within a quarter of a second shares it. <b>Everyone scores</b>: 2 points for first and 1 for any other right answer.</li>
@@ -349,7 +368,7 @@
   <div id="scores-page" class="page-overlay" style="display:none;">
     <div class="page" role="dialog" aria-modal="true" aria-labelledby="scores-title">
       <header class="page-header">
-        <button type="button" class="page-back" data-overlay-close aria-label="Back">←</button>
+        <button type="button" class="page-back" data-overlay-close aria-label="Back"><svg class="icon" aria-hidden="true"><use href="#i-back"/></svg></button>
         <h2 id="scores-title">Scores</h2>
       </header>
       <div class="page-body" id="scores-content"></div>
@@ -360,7 +379,7 @@
   <div id="settings-overlay" style="display:none;">
     <div class="settings-backdrop" data-overlay-close></div>
     <div class="settings-card" role="dialog" aria-modal="true" aria-labelledby="settings-title">
-      <button type="button" class="overlay-close-button" data-overlay-close aria-label="Close settings">✕</button>
+      <button type="button" class="overlay-close-button" data-overlay-close aria-label="Close settings"><svg class="icon" aria-hidden="true"><use href="#i-x"/></svg></button>
       <h2 id="settings-title">Settings</h2>
 
       <div class="settings-content">
@@ -372,6 +391,15 @@
             <button type="button" class="theme-btn" data-value="dark" aria-pressed="false">Dark</button>
           </div>
           <p class="setting-description">Auto follows your device's light or dark setting.</p>
+        </div>
+
+        <div class="setting-item" id="sound-setting">
+          <span class="setting-label" id="sound-label">Sound</span>
+          <div class="pref-selector" role="group" aria-labelledby="sound-label">
+            <button type="button" class="sound-btn" data-value="on" aria-pressed="true">On</button>
+            <button type="button" class="sound-btn" data-value="off" aria-pressed="false">Off</button>
+          </div>
+          <p class="setting-description">Soft sounds for right and wrong answers, the countdown and the end of a round. Quiet when your phone is on silent where supported.</p>
         </div>
 
         <!-- Shown only on devices that can vibrate (not iPhone or iPad). -->
@@ -396,8 +424,8 @@
         <div class="setting-item">
           <span class="setting-label" id="backup-label">Backup</span>
           <div class="pref-selector" role="group" aria-labelledby="backup-label">
-            <button type="button" id="backup-save-btn">💾 Save backup</button>
-            <button type="button" id="backup-load-btn">📂 Load backup</button>
+            <button type="button" id="backup-save-btn"><svg class="icon" aria-hidden="true"><use href="#i-download"/></svg> Save backup</button>
+            <button type="button" id="backup-load-btn"><svg class="icon" aria-hidden="true"><use href="#i-upload"/></svg> Load backup</button>
           </div>
           <p id="backup-status" class="backup-status" role="status"></p>
           <p id="backup-last" class="setting-description backup-last"></p>
@@ -412,7 +440,7 @@
   <div id="verse-overlay" class="confirm-overlay" style="display:none;">
     <div class="overlay-backdrop" data-overlay-close></div>
     <div class="overlay-card verse-card" role="dialog" aria-modal="true" aria-labelledby="verse-title">
-      <button type="button" class="overlay-close-button" data-overlay-close aria-label="Close">✕</button>
+      <button type="button" class="overlay-close-button" data-overlay-close aria-label="Close"><svg class="icon" aria-hidden="true"><use href="#i-x"/></svg></button>
       <h2 id="verse-title">📖 Verse of the day</h2>
       <blockquote id="verse-full-text" class="verse-full-text"></blockquote>
       <p id="verse-full-ref" class="verse-full-ref"></p>
@@ -451,7 +479,7 @@
   <div id="mp-page" class="page-overlay" style="display:none;">
     <div class="page" role="dialog" aria-modal="true" aria-labelledby="mp-title">
       <header class="page-header">
-        <button type="button" class="page-back" data-overlay-close aria-label="Leave online play">←</button>
+        <button type="button" class="page-back" data-overlay-close aria-label="Leave online play"><svg class="icon" aria-hidden="true"><use href="#i-back"/></svg></button>
         <h2 id="mp-title">Play online</h2>
         <span id="mp-code-chip" class="mp-code-chip" hidden></span>
       </header>

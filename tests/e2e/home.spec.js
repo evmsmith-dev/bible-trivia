@@ -45,7 +45,7 @@ test("the Daily Challenge card shows today's status and the streak", async ({ pa
   await h.goHomeFromSummary(page);
 
   await expect(page.locator("#daily-card-status")).toHaveText("Done for today · +5% points on today's rounds");
-  await expect(card.locator(".daily-card-go")).toHaveText("✓");
+  await expect(card.locator(".daily-card-go use")).toHaveAttribute("href", "#i-check");
   await expect(card).toHaveClass(/is-complete/);
   await expect(page.locator("#daily-challenge-new-badge")).toBeHidden();
 });

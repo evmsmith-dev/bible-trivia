@@ -45,7 +45,7 @@ src/
   online/                online play's backends: Firebase, and a local one for the browser tests
   lib/race.js            online scoring: who got each question first, the scoreboard, round winners
   ui/                    overlays, celebrations, update banner, styles.css
-vendor/                  self-hosted confetti library and Fredoka font, so the app works offline
+vendor/                  self-hosted confetti library, Fredoka font and the Lucide icon licence (the icons are inline in index.html), so the app works offline
 service-worker.js        offline caching. The build fills in the file list and version
 scripts/                 build, local server, question validator
 tests/unit/              Node unit tests for src/lib

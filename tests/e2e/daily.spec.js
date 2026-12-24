@@ -59,7 +59,7 @@ test.describe("daily challenge", () => {
     await h.playRound(page, { correctAnswers: 3 });
     await h.expectSummary(page);
     const buttons = page.locator(".summary-actions button");
-    await expect(buttons).toHaveText(["🔁 Try Again", "🏠 Back to Home", "📤 Share result"]);
+    await expect(buttons).toHaveText(["Try Again", "Back to Home", "Share result"]);
     const retry = await page.locator("#daily-retry-btn").boundingBox();
     const home = await page.locator("#restart-change").boundingBox();
     expect(home.width).toBeGreaterThan(retry.width * 0.95); // a full-size button, not a text link
@@ -70,7 +70,7 @@ test.describe("daily challenge", () => {
     await h.playRound(page, { correctAnswers: 8 });
     await h.expectSummary(page);
     await page.clock.runFor(5000);
-    await expect(buttons).toHaveText(["📤 Share Result", "🏠 Back to Home"]);
+    await expect(buttons).toHaveText(["Share Result", "Back to Home"]);
     await expect(page.locator("#daily-retry-btn")).toHaveCount(0);
     await page.locator("#restart-change").click();
     await expect(page.locator("#start-btn")).toBeVisible();

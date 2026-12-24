@@ -57,7 +57,7 @@ test("missed questions can be practised without a timer, points or streak", asyn
   await practiseAnswer(page, { correct: false });
   await h.waitForAnswers(page);
   await page.locator('#options .option[data-correct="true"]').click();
-  await expect(page.locator("#practice-next-btn")).toHaveText("See results ›");
+  await expect(page.locator("#practice-next-btn")).toHaveText("See results");
   await page.locator("#practice-next-btn").click();
 
   await expect(page.locator(".summary-eyebrow")).toHaveText("📖 Practice");

@@ -1,5 +1,6 @@
 // Full-screen celebration cards and confetti. Purely decorative: never throws.
 import { state } from "../state.js";
+import { playSound } from "./sound.js";
 
 const reducedMotion = () => window.matchMedia?.("(prefers-reduced-motion: reduce)").matches === true;
 
@@ -33,6 +34,7 @@ export function showCelebration({ id, icon, title, subtitle, highlight, duration
   overlay.querySelector(".celebration-subtitle").textContent = subtitle;
   if (highlight) overlay.querySelector(".celebration-highlight").textContent = highlight;
   document.body.appendChild(overlay);
+  playSound("celebrate");
 
   if (blocking) state.celebrationActive = true;
   requestAnimationFrame(() => overlay.classList.add("is-visible"));
