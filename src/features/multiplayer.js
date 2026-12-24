@@ -7,6 +7,7 @@
 // device picks the questions and moves the game on; every device works out the scores itself from
 // the answers stored on the server (src/lib/race.js), so they always agree. If the host's device
 // goes offline, the next player takes over. Only avatars and answers are shared: no names, no chat.
+import { optionContent } from "../ui/option.js";
 import { playSound } from "../ui/sound.js";
 import { icon } from "../ui/icons.js";
 import { AVATARS, CATEGORY_EMOJIS, DIFFICULTY_LABELS, MODES, MODE_KEYS } from "../config.js";
@@ -459,7 +460,7 @@ function buildQuestion(game) {
       </div>
       <div id="mp-question" class="mp-question">${questionTextHtml(question.q)}</div>
       <div id="mp-options" class="mp-options is-reading" role="group" aria-label="Answer options">
-        ${order.map((choice, place) => `<button type="button" class="option" data-choice="${choice}" disabled>${"ABCD"[place]}) ${escapeHtml(question.opts[choice])}</button>`).join("")}
+        ${order.map((choice, place) => `<button type="button" class="option" data-choice="${choice}" disabled>${optionContent("ABCD"[place], question.opts[choice])}</button>`).join("")}
       </div>
       <p id="mp-status" class="mp-status" aria-live="polite"></p>
       <div id="mp-seats"></div>

@@ -129,19 +129,16 @@
   <!-- ==================== Game screen ==================== -->
   <main id="question-container" style="display:none;">
     <header>
-      <!-- Top bar: a labelled way out on the left, the running score on the right. -->
+      <!-- Top bar: a labelled way out on the left, the streak (once it's going) in the middle, the running score on the right. -->
       <div class="game-topbar">
         <button type="button" id="quit-btn" aria-label="End this round"><svg class="icon" aria-hidden="true"><use href="#i-x"/></svg> End Round</button>
+        <!-- The streak appears here once it's going (2 or more right in a row), with its bonus. -->
+        <div id="streak-hud" aria-live="polite"><span id="streak-hud-count" class="streak-chip"></span></div>
         <div id="score-display" aria-hidden="true">⭐ 0</div>
       </div>
       <h1 class="game-title">Bible Trivia</h1>
       <!-- Read out to screen readers; the dots and score below show the same thing visually. -->
       <div id="progress" class="visually-hidden">Question 1 of 10 | Correct: 0 | Score: 0</div>
-      <div id="streak-hud" aria-live="polite">
-        <span id="streak-hud-count" class="streak-chip">Streak: 0</span>
-        <span id="streak-hud-bonus" class="streak-chip is-bonus">Bonus: +0</span>
-        <span id="streak-hud-next" class="streak-chip is-next">Next bonus at 3</span>
-      </div>
       <div id="progress-dots" role="img" aria-label="Question progress"></div>
       <div class="timer-row" aria-hidden="true">
         <div id="timer-display" class="green">25</div>
@@ -174,7 +171,7 @@
   </main>
 
   <div id="countdown-overlay" style="display:none;">
-    <div id="game-start-text"><h1>Round starts in: </h1></div>
+    <div id="game-start-text"><h1>Get ready…</h1></div>
     <p id="countdown-detail" class="countdown-detail"></p>
     <div id="countdown-number">3</div>
     <p id="countdown-skip-hint">Tap to start now</p>

@@ -3,6 +3,7 @@
 // got wrong, with no timer, points, streak or levels, and a Next button instead of auto-advance).
 import { playSound } from "./ui/sound.js";
 import { countUp, replayEntrance } from "./ui/motion.js";
+import { optionContent } from "./ui/option.js";
 import { icon } from "./ui/icons.js";
 import {
   CATEGORIES, CATEGORY_EMOJIS, DAILY, DIFFICULTY_LABELS, GAME_MODE_DAILY, GAME_MODE_NORMAL, GAME_MODE_PRACTICE,
@@ -10,7 +11,7 @@ import {
 } from "./config.js";
 import { buildDailyShareText } from "./lib/share.js";
 import { getTopScores, normalizeMode, trimHighScores } from "./lib/records.js";
-import { calculatePoints, getNextStreakBonusLabel, getStreakBonus, summaryHeadline } from "./lib/scoring.js";
+import { calculatePoints, getStreakBonus, summaryHeadline } from "./lib/scoring.js";
 import { rememberQuestion, selectQuestionsForMode } from "./lib/selection.js";
 import { pickPracticeRound, recordMiss, recordRight } from "./lib/practice.js";
 import { splitBlank } from "./lib/blank.js";
@@ -45,11 +46,15 @@ const roundLength = () => state.game.questions.length || QUESTIONS_PER_GAME;
 
 // ---------- streak HUD ----------
 
+/** The streak chip in the top bar: hidden until 2 in a row, then "🔥 3 · +25" (its bonus). */
 function updateStreakHud({ animate = false } = {}) {
-  el.streakCount.textContent = `Streak: ${state.bonusStreak}`;
-  el.streakBonus.textContent = `Bonus: +${getStreakBonus(state.bonusStreak)}`;
-  el.streakNext.textContent = getNextStreakBonusLabel(state.bonusStreak);
-  if (animate) replayAnimation(el.streakHud, "bump");
+  const streak = state.bonusStreak;
+  const bonus = getStreakBonus(streak);
+  const showing = streak >= 2;
+  el.streakCount.textContent = showing ? `🔥 ${streak}${bonus ? ` · +${bonus}` : ""}` : "";
+  el.streakCount.setAttribute("aria-label", showing ? `${streak} right in a row${bonus ? `, +${bonus} bonus points` : ""}` : "");
+  el.streakHud.classList.toggle("is-showing", showing);
+  if (animate && showing) replayAnimation(el.streakHud, "bump");
 }
 
 function resetBonusStreak() {
@@ -266,7 +271,7 @@ function showQuestion() {
     const button = document.createElement("button");
     button.type = "button";
     button.className = "option";
-    button.textContent = `${"ABCD"[i]}) ${option}`;
+    button.innerHTML = optionContent("ABCD"[i], option);
     button.dataset.correct = String(option === correctText);
     button.dataset.answer = option;
     button.disabled = true;
@@ -907,8 +912,6 @@ export function initGame() {
     progressDots: byId("progress-dots"),
     streakHud: byId("streak-hud"),
     streakCount: byId("streak-hud-count"),
-    streakBonus: byId("streak-hud-bonus"),
-    streakNext: byId("streak-hud-next"),
     timerDisplay: byId("timer-display"),
     timerFill: byId("timer-fill"),
     question: byId("question"),

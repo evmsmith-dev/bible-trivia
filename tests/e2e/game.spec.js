@@ -43,15 +43,22 @@ test.describe("normal game", () => {
 
   test("a wrong answer highlights exactly one correct option and breaks the streak", async ({ page }) => {
     await h.startNormalGame(page);
+    // The streak chip in the top bar appears once a streak is going (2 in a row).
+    await expect(page.locator("#streak-hud")).not.toHaveClass(/is-showing/);
     await h.answer(page, { correct: true });
-    await expect(page.locator("#streak-hud-count")).toHaveText("Streak: 1");
+    await expect(page.locator("#streak-hud")).not.toHaveClass(/is-showing/);
+    await h.answer(page, { correct: true });
+    await expect(page.locator("#streak-hud")).toHaveClass(/is-showing/);
+    await expect(page.locator("#streak-hud-count")).toHaveText("🔥 2");
+    await h.answer(page, { correct: true });
+    await expect(page.locator("#streak-hud-count")).toHaveText("🔥 3 · +25"); // the bonus starts at 3
 
     await h.waitForAnswers(page);
     await page.locator('#options .option[data-correct="false"]').first().click();
     await expect(page.locator("#options .option.correct")).toHaveCount(1);
     await expect(page.locator('#options .option.correct')).toHaveAttribute("data-correct", "true");
     await expect(page.locator("#options .option.incorrect")).toHaveCount(1);
-    await expect(page.locator("#streak-hud-count")).toHaveText("Streak: 0");
+    await expect(page.locator("#streak-hud")).not.toHaveClass(/is-showing/);
   });
 
   test("progress dots show a check for right answers and a cross for wrong ones", async ({ page }) => {
@@ -162,13 +169,13 @@ test.describe("normal game", () => {
 
     await page.locator("#restart-same").click();
     await h.finishCountdown(page);
-    await expect(page.locator("#streak-hud-count")).toHaveText("Streak: 10");
+    await expect(page.locator("#streak-hud-count")).toHaveText("🔥 10 · +260");
 
     await h.playRound(page, { correctAnswers: 0 });
     await h.expectSummary(page);
     await page.clock.runFor(5000);
     await h.goHomeFromSummary(page);
     await h.startNormalGame(page);
-    await expect(page.locator("#streak-hud-count")).toHaveText("Streak: 0");
+    await expect(page.locator("#streak-hud")).not.toHaveClass(/is-showing/);
   });
 });

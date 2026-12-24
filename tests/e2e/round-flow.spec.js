@@ -55,11 +55,12 @@ test.describe("round flow", () => {
 
   test("keys A–D and 1–4 pick the matching answer", async ({ page }) => {
     await h.startNormalGame(page);
-    const second = await page.locator("#options .option").nth(1).textContent();
+    // The letter is shown in a badge on each answer, and read out to screen readers ("B, …").
+    await expect(page.locator("#options .option").nth(1).locator(".option-letter")).toHaveText("B");
+    await expect(page.locator("#options .option").nth(1)).toHaveAccessibleName(/^B, /);
     await h.waitForAnswers(page);
     await page.keyboard.press("b");
     await expect(page.locator("#options .option").nth(1)).toHaveClass(/correct|incorrect/);
-    expect(second.startsWith("B)")).toBe(true);
     await page.clock.runFor(3000);
 
     await h.waitForAnswers(page);
