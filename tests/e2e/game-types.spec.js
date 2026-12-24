@@ -205,3 +205,18 @@ test("with Party set up, Play on Home goes to picking players", async ({ page })
   await page.locator("#start-btn").click();
   await expect(page.locator("#party-page")).toBeVisible();
 });
+
+test("the topic list puts Old Testament topics down the left and New Testament down the right", async ({ page }) => {
+  await h.openApp(page);
+  await h.openSetup(page);
+  await page.locator("#setup-topic").click();
+  const box = (topic) => page.locator(`[data-topic="${topic}"]`).boundingBox();
+  const [ot, nt] = [await box("ot"), await box("nt")];
+  expect(nt.x).toBeGreaterThan(ot.x + ot.width);
+  expect(Math.abs(nt.y - ot.y)).toBeLessThan(2);
+  for (const topic of ["law", "history", "wisdom", "prophets"]) expect(Math.abs((await box(topic)).x - ot.x)).toBeLessThan(2);
+  for (const topic of ["gospels", "acts", "letters"]) expect(Math.abs((await box(topic)).x - nt.x)).toBeLessThan(2);
+  const [prophets, letters, books] = [await box("prophets"), await box("letters"), await box("books")];
+  expect(Math.abs((prophets.y + prophets.height) - (letters.y + letters.height))).toBeLessThan(2); // both end level
+  expect(books.width).toBeGreaterThan(ot.width * 1.9);
+});

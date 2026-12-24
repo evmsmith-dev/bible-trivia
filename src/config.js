@@ -114,18 +114,18 @@ export const BLITZ = { seconds: 10, answerLockMs: 500, autoAdvanceCorrectMs: 120
 export const PARTY = { minPlayers: 2, maxPlayers: 6, lengths: [3, 5, 10], defaultLength: 5 };
 
 /** What a round can be about. `short` fits the button on Home;
- *  `books` is the first and last book of a run; see lib/topics.js. */
+ *  `testament` is its column in the topic list; `books` is the first and last book of a run; see lib/topics.js. */
 export const TOPICS = {
   all: { label: "Whole Bible", detail: "Everything" },
-  ot: { label: "Old Testament", detail: "Genesis to Malachi", category: "Old Testament" },
-  nt: { label: "New Testament", detail: "Matthew to Revelation", category: "New Testament" },
-  law: { label: "The Law", detail: "Genesis to Deuteronomy", books: ["Genesis", "Deuteronomy"] },
-  history: { label: "History", detail: "Joshua to Esther", books: ["Joshua", "Esther"] },
-  wisdom: { label: "Poetry & Wisdom", short: "Wisdom", detail: "Job to Song of Solomon", books: ["Job", "Song of Solomon"] },
-  prophets: { label: "Prophets", detail: "Isaiah to Malachi", books: ["Isaiah", "Malachi"] },
-  gospels: { label: "Gospels", detail: "Matthew to John", books: ["Matthew", "John"] },
-  acts: { label: "Acts", detail: "The early church", books: ["Acts", "Acts"] },
-  letters: { label: "Letters & Revelation", short: "Letters", detail: "Romans to Revelation", books: ["Romans", "Revelation"] },
+  ot: { label: "Old Testament", detail: "Genesis to Malachi", category: "Old Testament", testament: "old" },
+  law: { label: "The Law", detail: "Genesis to Deuteronomy", books: ["Genesis", "Deuteronomy"], testament: "old" },
+  history: { label: "History", detail: "Joshua to Esther", books: ["Joshua", "Esther"], testament: "old" },
+  wisdom: { label: "Poetry & Wisdom", short: "Wisdom", detail: "Job to Song of Solomon", books: ["Job", "Song of Solomon"], testament: "old" },
+  prophets: { label: "Prophets", detail: "Isaiah to Malachi", books: ["Isaiah", "Malachi"], testament: "old" },
+  nt: { label: "New Testament", detail: "Matthew to Revelation", category: "New Testament", testament: "new" },
+  gospels: { label: "Gospels", detail: "Matthew to John", books: ["Matthew", "John"], testament: "new" },
+  acts: { label: "Acts", detail: "The early church", books: ["Acts", "Acts"], testament: "new" },
+  letters: { label: "Letters & Revelation", short: "Letters", detail: "Romans to Revelation", books: ["Romans", "Revelation"], testament: "new" },
   books: { label: "Books of the Bible", short: "Bible books", detail: "Order, stories and writers", tag: "books" },
 };
 

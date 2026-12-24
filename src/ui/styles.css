@@ -3279,11 +3279,16 @@ button:not(:disabled):active, [role="button"]:active, .is-pressed, .option.is-pr
   color: var(--fg-333333, #333);
   box-shadow: none;
 }
-.topic-option:first-child { grid-column: 1 / -1; }
+/* Old Testament topics down the left, New Testament down the right; the rest go across both. */
+.topic-options { grid-auto-flow: row dense; }
+.topic-option { grid-column: 1 / -1; }
+.topic-option.is-old { grid-column: 1; }
+.topic-option.is-new { grid-column: 2; }
+.topic-option[data-topic="letters"] { grid-row: span 2; } /* there's one fewer New Testament topic */
+.topic-option.is-testament:not(.is-selected) { background: var(--bg-f1f8e9, #f1f8e9); }
 .topic-option.is-selected { border-color: var(--primary); box-shadow: 0 0 0 3px rgba(76, 175, 80, 0.25); }
 .topic-option-name { font-size: var(--text-base); font-weight: 700; }
 .topic-option-detail { font-size: var(--text-xs); font-weight: 400; color: var(--fg-616161, #616161); }
-@media (orientation: landscape) and (max-height: 520px) { .topic-options { grid-template-columns: repeat(3, 1fr); } }
 
 /* Party: picking players */
 .party-people { display: flex; flex-direction: column; gap: 8px; margin: 10px 0; }
