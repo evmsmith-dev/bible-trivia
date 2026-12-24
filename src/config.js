@@ -151,8 +151,12 @@ export const DAILY = {
 export const STREAK_BONUS_CAP = 10;
 export const STREAK_BONUS_TABLE = { 3: 25, 4: 50, 5: 80, 6: 115, 7: 150, 8: 185, 9: 220, 10: 260 };
 
-// Lifetime correct answers (normal games only) needed to reach each level.
-export const LEVEL_THRESHOLDS = [0, 25, 60, 110, 180, 270, 390, 540, 730, 970, 1270, 1640];
+// Level points needed to reach each level (20 levels). Add new ones at the end: changing the
+// numbers already here would move players' current levels.
+export const LEVEL_THRESHOLDS = [
+  0, 25, 60, 110, 180, 270, 390, 540, 730, 970,
+  1270, 1640, 2070, 2560, 3110, 3720, 4390, 5120, 5910, 6760,
+];
 
 export const TIMING = {
   countdownSeconds: 3,

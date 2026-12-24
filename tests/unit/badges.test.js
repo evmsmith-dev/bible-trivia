@@ -97,3 +97,10 @@ test("saved topics are cleaned: unknown ones, the Testaments and repeats don't c
   assert.deepEqual(sanitizePlayerStats({ topicsPassed: ["acts", "acts", "ot", "all", "nonsense", "law"] }).topicsPassed, ["law", "acts"]);
   assert.deepEqual(sanitizePlayerStats({ topicsPassed: "acts" }).topicsPassed, []);
 });
+
+test("Climbing Higher's gold is the top level; players who earned it at Level 12 keep it", () => {
+  const at = (levelPoints) => data({ profile: { levelPoints } });
+  assert.equal(tierOf(at(1640), "level"), 2);
+  assert.equal(tierOf(at(1640), "level", { level: { tier: 3 } }), 3);
+  assert.equal(tierOf(at(6760), "level"), 3);
+});
