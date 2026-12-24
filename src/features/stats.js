@@ -71,6 +71,8 @@ function overviewHtml() {
         ${card("Games played", number(history.length))}
         ${card("Accuracy", accuracy, asked ? `${number(right)} of ${number(asked)} right` : "")}
         ${card("Best streak", number(playerStats.allTimeBestStreak), "right answers in a row")}
+        ${playerStats.bestSurvival ? card("Best Survival run", number(playerStats.bestSurvival), "right before a miss") : ""}
+        ${playerStats.bestBlitz ? card("Best Blitz", number(playerStats.bestBlitz), "points") : ""}
         ${card("Daily streak", `${number(dailyStats.currentDailyStreak)} ${icon("flame")}`, `Best: ${number(dailyStats.bestDailyStreak)} days`)}
       </div>
     </section>`;

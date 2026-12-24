@@ -94,6 +94,40 @@ export const DEFAULT_MODE = "medium";
 export const GAME_MODE_NORMAL = "normal";
 export const GAME_MODE_DAILY = "daily";
 export const GAME_MODE_PRACTICE = "practice";
+export const GAME_MODE_SURVIVAL = "survival";
+export const GAME_MODE_BLITZ = "blitz";
+export const GAME_MODE_PARTY = "party";
+
+/** The ways to play behind the game button on Home. Party opens its own page to pick players. */
+export const GAME_TYPES = {
+  [GAME_MODE_NORMAL]: { label: "Classic", icon: "play", detail: "10 questions. Beat your high score." },
+  [GAME_MODE_SURVIVAL]: { label: "Survival", icon: "flame", detail: "Keep going until you miss one. It gets harder as you go." },
+  [GAME_MODE_BLITZ]: { label: "Blitz", icon: "zap", detail: "10 questions, 10 seconds each." },
+  [GAME_MODE_PARTY]: { label: "Party", icon: "users", detail: "2 to 6 players take turns on this device." },
+};
+
+/** Survival: easy questions first, then medium, then hard until the first miss. */
+export const SURVIVAL = { easyCount: 5, mediumCount: 7 };
+
+export const BLITZ = { seconds: 10, answerLockMs: 500, autoAdvanceCorrectMs: 1200, autoAdvanceWrongMs: 1900 };
+
+export const PARTY = { minPlayers: 2, maxPlayers: 6, lengths: [3, 5, 10], defaultLength: 5 };
+
+/** What a round can be about. `short` fits the button on Home;
+ *  `books` is the first and last book of a run; see lib/topics.js. */
+export const TOPICS = {
+  all: { label: "Whole Bible", detail: "Everything" },
+  ot: { label: "Old Testament", detail: "Genesis to Malachi", category: "Old Testament" },
+  nt: { label: "New Testament", detail: "Matthew to Revelation", category: "New Testament" },
+  law: { label: "The Law", detail: "Genesis to Deuteronomy", books: ["Genesis", "Deuteronomy"] },
+  history: { label: "History", detail: "Joshua to Esther", books: ["Joshua", "Esther"] },
+  wisdom: { label: "Poetry & Wisdom", short: "Wisdom", detail: "Job to Song of Solomon", books: ["Job", "Song of Solomon"] },
+  prophets: { label: "Prophets", detail: "Isaiah to Malachi", books: ["Isaiah", "Malachi"] },
+  gospels: { label: "Gospels", detail: "Matthew to John", books: ["Matthew", "John"] },
+  acts: { label: "Acts", detail: "The early church", books: ["Acts", "Acts"] },
+  letters: { label: "Letters & Revelation", short: "Letters", detail: "Romans to Revelation", books: ["Romans", "Revelation"] },
+  books: { label: "Books of the Bible", short: "Bible books", detail: "Order, stories and writers", tag: "books" },
+};
 
 /** Practice: replays questions the player got wrong. No timer, points, streak or levels. */
 export const PRACTICE = {

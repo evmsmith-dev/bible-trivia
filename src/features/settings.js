@@ -11,7 +11,8 @@ import { isPracticeOn, setPracticeOn } from "./practice.js";
 import { lastBackupText, prepareBackup } from "./backup.js";
 import { getThemePreference, setThemePreference } from "../ui/theme.js";
 import { closeOverlay, openOverlay } from "../ui/overlay.js";
-import { icon, modeDot } from "../ui/icons.js";
+import { modeDot } from "../ui/icons.js";
+import { renderRoundChips } from "./round-setup.js";
 
 /** An on/off switch in Settings shows its state through aria-checked (the CSS reads it). */
 function setSwitch(id, on) {
@@ -31,15 +32,6 @@ function renderSettings() {
   setSwitch("vibration-switch", isVibrationOn());
   setSwitch("practice-switch", isPracticeOn());
   byId("backup-last").textContent = lastBackupText();
-}
-
-/** The difficulty buttons ("● Medium ⌄") (under Start on Home, above Play on the summary): show the current mode and open the picker. */
-export function renderModeChip() {
-  const m = MODES[normalizeMode(state.difficultyMode)];
-  document.querySelectorAll(".mode-chip").forEach((chip) => {
-    chip.innerHTML = `${modeDot(normalizeMode(state.difficultyMode))}<span>${m.label}</span>${icon("chevron-down")}`;
-    chip.setAttribute("aria-label", `Difficulty mode: ${m.label}. Change difficulty`);
-  });
 }
 
 export function openSettings() {
@@ -77,7 +69,7 @@ export function openDifficultyPicker() {
 function chooseDifficulty(mode) {
   state.difficultyMode = normalizeMode(mode);
   save({ settings: { difficultyMode: state.difficultyMode } });
-  renderModeChip();
+  renderRoundChips();
   closeOverlay("difficulty-sheet");
 }
 
@@ -128,7 +120,7 @@ export function initSettings() {
 
   byId("mode-chip").addEventListener("click", openDifficultyPicker);
   byId("home-settings-btn").addEventListener("click", openSettings);
-  renderModeChip();
+  renderRoundChips();
 
   renderHowToPlay();
   byId("how-to-play-link").addEventListener("click", () => openHowToPlay());

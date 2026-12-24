@@ -44,6 +44,7 @@ function playerKeys(id) {
     howToPlaySeen: `${prefix}howToPlaySeen`,
     badges: `${prefix}badges`,
     practice: `${prefix}practice`,
+    roundSetup: `${prefix}roundSetup`,
   };
 }
 
@@ -178,6 +179,10 @@ export const readPractice = (id = backend.id) => sanitizePractice(readLocalJson(
 export function writePractice(list, id = backend.id) {
   writeLocal(playerKeys(id).practice, JSON.stringify(list));
 }
+
+/** The active player's last choice of game type and topic ({ type, topic }). */
+export const readRoundSetup = () => readLocalJson(KEYS.roundSetup, {}) || {};
+export const writeRoundSetup = (setup) => writeLocal(KEYS.roundSetup, JSON.stringify(setup));
 
 /** Any player's profile (name, picture, level counter), straight from localStorage. */
 export function readProfile(id) {
@@ -617,6 +622,7 @@ export async function resetAll() {
     localStorage.removeItem(KEYS.recentQuestions);
     localStorage.removeItem(KEYS.badges);
     localStorage.removeItem(KEYS.practice);
+    localStorage.removeItem(KEYS.roundSetup);
   } catch {
     // ignore
   }

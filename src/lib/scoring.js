@@ -18,8 +18,8 @@ export function getNextStreakBonusLabel(streak) {
  * Points for a correct answer: base + daily bonus + speed bonus + streak bonus.
  * The speed bonus is up to +100% of base for an instant answer (0.75s grace for reaction time).
  */
-export function calculatePoints({ mode, secondsLeft, dailyBonusActive = false, streak = 0, dailyBonusMultiplier = 0.05 }) {
-  const { basePoints, seconds } = MODES[mode];
+export function calculatePoints({ mode, secondsLeft, dailyBonusActive = false, streak = 0, dailyBonusMultiplier = 0.05, seconds = MODES[mode].seconds }) {
+  const { basePoints } = MODES[mode];
   const dailyBonus = dailyBonusActive ? Math.round(basePoints * dailyBonusMultiplier) : 0;
   const speedBonus = Math.round(Math.min(basePoints, Math.max(0, basePoints * ((Math.max(0, secondsLeft) + 0.75) / seconds))));
   const streakBonus = getStreakBonus(streak);

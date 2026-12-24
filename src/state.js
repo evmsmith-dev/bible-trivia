@@ -11,6 +11,8 @@ export const state = {
   history: [],
   highScores: [],
   difficultyMode: "medium",
+  gameType: GAME_MODE_NORMAL, // what Play starts: classic, Survival or Blitz
+  topic: "all", // key of config.TOPICS
   playerStats: sanitizePlayerStats(null),
   dailyStats: sanitizeDailyStats(null),
   dailyChallenges: {},
@@ -20,7 +22,8 @@ export const state = {
 
   // Current round
   game: {
-    mode: GAME_MODE_NORMAL, // "normal" | "daily"
+    mode: GAME_MODE_NORMAL, // one of config.GAME_MODE_*
+    party: null, // Party only: { players: [{ name, avatar, score, correct }], perPlayer }
     dailyRecord: null,
     questions: [],
     index: 0,
