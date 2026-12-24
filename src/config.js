@@ -30,7 +30,7 @@ export const MODES = {
     emoji: "🟢",
     basePoints: 50,
     seconds: 30, // a little longer for younger and newer players
-    questionsText: "🟢 questions",
+    questionsText: "Easy questions",
     mix: {
       difficulties: ["easy"],
       difficultyTargets: { easy: 10, medium: 0, hard: 0 },
@@ -44,7 +44,7 @@ export const MODES = {
     emoji: "🟠",
     basePoints: 100,
     seconds: 25,
-    questionsText: "🟢 & 🟠 questions",
+    questionsText: "Easy & medium questions",
     mix: {
       difficulties: ["easy", "medium"],
       difficultyTargets: { easy: 5, medium: 5, hard: 0 },
@@ -61,7 +61,7 @@ export const MODES = {
     emoji: "🔴",
     basePoints: 150,
     seconds: 21,
-    questionsText: "🟠 & 🔴 questions",
+    questionsText: "Medium & hard questions",
     mix: {
       difficulties: ["medium", "hard"],
       difficultyTargets: { easy: 0, medium: 5, hard: 5 },
@@ -78,7 +78,7 @@ export const MODES = {
     emoji: "⚫",
     basePoints: 250,
     seconds: 18,
-    questionsText: "🔴 questions only",
+    questionsText: "Hard questions only",
     tagline: "Elite Challenge!",
     mix: {
       difficulties: ["hard"],
