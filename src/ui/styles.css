@@ -2949,3 +2949,52 @@ button, input, select, textarea { font-family: inherit; }
   .summary-score-big, .score-ring { font-size: clamp(2.6rem, 6.2 * var(--app-vh, 1dvh), 4rem); }
   .summary-score .summary-score-of { font-size: 1.2rem; }
 }
+
+/* ---------- Card glow: a faint warm light in the top corner and a green one at the bottom ---------- */
+#welcome, #question-container {
+  --glow-warm: rgba(255, 224, 130, 0.28);
+  --glow-green: rgba(129, 199, 132, 0.26);
+  background:
+    radial-gradient(120% 60% at 100% 0%, var(--glow-warm), transparent 55%),
+    radial-gradient(90% 50% at 0% 100%, var(--glow-green), transparent 60%),
+    var(--card);
+}
+#question-container { background-color: var(--bg-ffffff, white); }
+:root[data-theme="dark"] #welcome, :root[data-theme="dark"] #question-container {
+  --glow-warm: rgba(255, 202, 40, 0.17);
+  --glow-green: rgba(102, 187, 106, 0.22);
+}
+
+/* ---------- Stronger motion ---------- */
+/* Screens rise and settle a little more noticeably. */
+@keyframes screen-in {
+  from { opacity: 0; transform: translateY(18px) scale(0.985); }
+  to { opacity: 1; transform: none; }
+}
+#welcome, #question-container, #summary, #round-review { animation: screen-in 0.34s cubic-bezier(0.2, 0.8, 0.2, 1); }
+/* Buttons press in visibly when tapped. */
+.option:not(:disabled):active, #start-btn:active, #restart-same:active, #share-daily-btn:active,
+#daily-retry-btn:active, #practice-again-btn:active, #summary-review-btn:active, #restart-change:active,
+#practice-next-btn:active, #home-links button:active, .daily-card:active, .practice-card:active,
+.mode-chip:active, .page-back:active, .overlay-close-button:active, .sheet .sheet-close:active,
+.pref-selector button:active, #quit-btn:active, .switch:active {
+  transform: scale(0.95);
+  filter: brightness(0.94);
+}
+.option { transition: transform 0.12s ease, filter 0.12s ease, background-color 0.2s ease, box-shadow 0.2s ease; }
+/* With Reduce Motion on (iPad: Settings > Accessibility > Motion; Android: Remove animations),
+   screens still fade in and buttons still darken when pressed — just without movement. */
+@keyframes screen-fade { from { opacity: 0; } to { opacity: 1; } }
+@media (prefers-reduced-motion: reduce) {
+  #welcome, #question-container, #summary, #round-review {
+    animation: screen-fade 0.2s ease-out !important;
+  }
+  .option:not(:disabled):active, #start-btn:active, #restart-same:active, #share-daily-btn:active,
+  #daily-retry-btn:active, #practice-again-btn:active, #summary-review-btn:active, #restart-change:active,
+  #practice-next-btn:active, #home-links button:active, .daily-card:active, .practice-card:active,
+  .mode-chip:active, .page-back:active, .overlay-close-button:active, .sheet .sheet-close:active,
+  .pref-selector button:active, #quit-btn:active, .switch:active {
+    transform: none;
+    filter: brightness(0.88);
+  }
+}
