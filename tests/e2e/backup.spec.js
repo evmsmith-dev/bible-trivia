@@ -25,7 +25,7 @@ test("a backup saves every player and loading it restores them", async ({ page }
   await playAndGoHome(page, 8);
   await h.openSettings(page);
   await page.locator('.theme-btn[data-value="dark"]').click();
-  await page.locator('.sound-btn[data-value="off"]').click();
+  await page.getByRole("switch", { name: "Sound" }).click(); // off
   await h.backToHome(page);
 
   const file = await saveBackup(page);
@@ -45,7 +45,7 @@ test("a backup saves every player and loading it restores them", async ({ page }
   await h.addPlayer(page, "Sam");
   await h.openSettings(page);
   await page.locator('.theme-btn[data-value="light"]').click();
-  await page.locator('.sound-btn[data-value="on"]').click();
+  await page.getByRole("switch", { name: "Sound" }).click(); // back on
 
   // Loading the backup asks first, then puts everything back as it was.
   await page.locator("#backup-file").setInputFiles(file);
