@@ -74,6 +74,8 @@ export function sanitizePlayerStats(raw) {
     lastGameMaxStreak: toCount(value.lastGameMaxStreak),
     practiceCorrect: toCount(value.practiceCorrect), // right answers in Practice (📖 Learner)
     practiceCleared: toCount(value.practiceCleared), // practice rounds that emptied the list (🧹 Clean Slate)
+    bestSurvival: toCount(value.bestSurvival), // longest Survival run
+    bestBlitz: toCount(value.bestBlitz), // best Blitz score
   };
   for (const mode of MODE_KEYS) {
     stats.correctSecondsByMode[mode] = toCount(value.correctSecondsByMode?.[mode]);

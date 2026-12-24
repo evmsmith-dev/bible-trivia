@@ -77,6 +77,7 @@
     <symbol id="i-pencil" viewBox="0 0 24 24"><path d="M21.174 6.812a1 1 0 0 0-3.986-3.987L3.842 16.174a2 2 0 0 0-.5.83l-1.321 4.352a.5.5 0 0 0 .623.622l4.353-1.32a2 2 0 0 0 .83-.497z"/><path d="m15 5 4 4"/></symbol>
     <symbol id="i-sparkles" viewBox="0 0 24 24"><path d="M11.017 2.814a1 1 0 0 1 1.966 0l1.051 5.558a2 2 0 0 0 1.594 1.594l5.558 1.051a1 1 0 0 1 0 1.966l-5.558 1.051a2 2 0 0 0-1.594 1.594l-1.051 5.558a1 1 0 0 1-1.966 0l-1.051-5.558a2 2 0 0 0-1.594-1.594l-5.558-1.051a1 1 0 0 1 0-1.966l5.558-1.051a2 2 0 0 0 1.594-1.594z"/><path d="M20 2v4"/><path d="M22 4h-4"/><circle cx="4" cy="20" r="2"/></symbol>
     <symbol id="i-wifi-off" viewBox="0 0 24 24"><path d="M12 20h.01"/><path d="M8.5 16.429a5 5 0 0 1 7 0"/><path d="M5 12.859a10 10 0 0 1 5.17-2.69"/><path d="M19 12.859a10 10 0 0 0-2.007-1.523"/><path d="M2 8.82a15 15 0 0 1 4.177-2.643"/><path d="M22 8.82a15 15 0 0 0-11.288-3.764"/><path d="m2 2 20 20"/></symbol>
+    <symbol id="i-zap" viewBox="0 0 24 24"><path d="M15.914 4a1.5 1.5 0 0 0-2.474-1.561l-9 9A1.5 1.5 0 0 0 5.5 14h4.002a.5.5 0 0 1 .471.666L8.086 20a1.5 1.5 0 0 0 2.475 1.56l9-9A1.5 1.5 0 0 0 18.5 10h-3.997a.5.5 0 0 1-.472-.667z"/></symbol>
     <symbol id="i-award" viewBox="0 0 24 24"><path d="m15.477 12.89 1.515 8.526a.5.5 0 0 1-.81.47l-3.58-2.687a1 1 0 0 0-1.197 0l-3.586 2.686a.5.5 0 0 1-.81-.469l1.514-8.526"/><circle cx="12" cy="8" r="6"/></symbol>
     <symbol id="i-sprout" viewBox="0 0 24 24"><path d="M14 9.536V7a4 4 0 0 1 4-4h1.5a.5.5 0 0 1 .5.5V5a4 4 0 0 1-4 4 4 4 0 0 0-4 4c0 2 1 3 1 5a5 5 0 0 1-1 3"/><path d="M4 9a5 5 0 0 1 8 4 5 5 0 0 1-8-4"/><path d="M5 21h14"/></symbol>
     <symbol id="i-alert" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><line x1="12" x2="12" y1="8" y2="12"/><line x1="12" x2="12.01" y1="16" y2="16"/></symbol>
@@ -137,7 +138,12 @@
 
     <div class="home-spacer"></div>
 
-    <button type="button" id="mode-chip" class="mode-chip" aria-label="Difficulty mode: Medium. Change difficulty"><span class="mode-dot is-medium" aria-hidden="true"></span><span>Medium</span><svg class="icon" aria-hidden="true"><use href="#i-chevron-down"/></svg></button>
+    <!-- What Play starts: the kind of game, the difficulty and the topic. -->
+    <div class="round-chips">
+      <button type="button" class="mode-chip" data-chip="type"></button>
+      <button type="button" id="mode-chip" class="mode-chip" data-chip="mode" aria-label="Difficulty mode: Medium. Change difficulty"><span class="mode-dot is-medium" aria-hidden="true"></span><span>Medium</span><svg class="icon" aria-hidden="true"><use href="#i-chevron-down"/></svg></button>
+      <button type="button" class="mode-chip" data-chip="topic"></button>
+    </div>
     <button type="button" id="start-btn"><svg class="icon" aria-hidden="true"><use href="#i-play"/></svg> Play</button>
 
     <nav id="home-links" aria-label="More">
@@ -183,6 +189,12 @@
     <div id="practice-next" class="practice-next" style="display:none;">
       <p id="practice-ref" class="practice-ref"></p>
       <button type="button" id="practice-next-btn">Next <svg class="icon" aria-hidden="true"><use href="#i-next"/></svg></button>
+    </div>
+    <!-- Party only: covers the screen between turns, so the next player can take the device. -->
+    <div id="party-turn" class="party-turn" style="display:none;" role="dialog" aria-modal="true" aria-labelledby="party-turn-name">
+      <div id="party-turn-card"></div>
+      <button type="button" id="party-ready-btn">I'm ready</button>
+      <button type="button" id="party-end-btn" class="link-button">End game</button>
     </div>
     <!-- Covers the question when the app comes back from the background; the timer waits. -->
     <div id="pause-overlay" style="display:none;" role="dialog" aria-modal="true" aria-labelledby="pause-title">
@@ -238,6 +250,37 @@
       <h2 id="difficulty-title" tabindex="-1">Choose difficulty</h2>
       <!-- Options generated from config.MODES -->
       <div id="difficulty-options" class="difficulty-options" role="radiogroup" aria-labelledby="difficulty-title"></div>
+    </div>
+  </div>
+
+  <!-- ==================== Ways to play, and topics (sheets from the bottom) ==================== -->
+  <div id="type-sheet" class="sheet-overlay" style="display:none;">
+    <div class="sheet-backdrop" data-overlay-close></div>
+    <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="type-title">
+      <div class="sheet-handle" aria-hidden="true"></div>
+      <button type="button" class="sheet-close" data-overlay-close aria-label="Close"><svg class="icon" aria-hidden="true"><use href="#i-x"/></svg></button>
+      <h2 id="type-title" tabindex="-1">Choose a game</h2>
+      <div id="type-options" class="difficulty-options" role="radiogroup" aria-labelledby="type-title"></div>
+    </div>
+  </div>
+  <div id="topic-sheet" class="sheet-overlay" style="display:none;">
+    <div class="sheet-backdrop" data-overlay-close></div>
+    <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="topic-title">
+      <div class="sheet-handle" aria-hidden="true"></div>
+      <button type="button" class="sheet-close" data-overlay-close aria-label="Close"><svg class="icon" aria-hidden="true"><use href="#i-x"/></svg></button>
+      <h2 id="topic-title" tabindex="-1">Choose a topic</h2>
+      <div id="topic-options" class="topic-options" role="radiogroup" aria-labelledby="topic-title"></div>
+    </div>
+  </div>
+
+  <!-- ==================== Party: pick the players (full screen) ==================== -->
+  <div id="party-page" class="page-overlay" style="display:none;">
+    <div class="page" role="dialog" aria-modal="true" aria-labelledby="party-title">
+      <header class="page-header">
+        <button type="button" class="page-back" data-overlay-close aria-label="Back"><svg class="icon" aria-hidden="true"><use href="#i-back"/></svg></button>
+        <h2 id="party-title">Party</h2>
+      </header>
+      <div class="page-body" id="party-content"></div>
     </div>
   </div>
 
@@ -328,6 +371,18 @@
           <ul>
             <li>Correct answers also earn a <b>speed bonus</b> (up to double the base points) and a <b>streak bonus</b>.</li>
             <li>Change it anytime by tapping the mode just above <b>Play</b> (on Home, and after a round).</li>
+          </ul>
+        </details>
+
+        <details class="howto-section">
+          <summary>Games and topics</summary>
+          <ul>
+            <li>The buttons just above <b>Play</b> choose the game, the difficulty and the topic.</li>
+            <li><b>Classic:</b> 10 questions. These rounds fill your high scores.</li>
+            <li><b>Survival:</b> keep going until your first miss. Questions start easy and end up hard. Your longest run is saved.</li>
+            <li><b>Blitz:</b> 10 questions with 10 seconds each. Your best score is saved.</li>
+            <li><b>Party:</b> 2 to 6 people pass this device around, taking turns. Party games don't change anyone's scores, level or Practice list.</li>
+            <li><b>Topics:</b> play the whole Bible or one part of it, such as the Gospels, the Prophets or the Books of the Bible.</li>
           </ul>
         </details>
 

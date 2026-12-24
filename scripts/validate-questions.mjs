@@ -5,6 +5,7 @@ import vm from "node:vm";
 
 const file = process.argv.slice(2).find((arg) => !arg.startsWith("--")) || "data/questions.json";
 const DIFFICULTIES = ["easy", "medium", "hard"];
+const TAGS = ["books"]; // topics that can't be worked out from the reference (see src/lib/topics.js)
 const CATEGORIES = ["Old Testament", "New Testament", "General"];
 
 function loadQuestions(path) {
@@ -46,6 +47,9 @@ questions.forEach((question, index) => {
   }
   if (!DIFFICULTIES.includes(question.difficulty)) errors.push(`${where}: difficulty must be one of ${DIFFICULTIES.join(", ")}`);
   if (!CATEGORIES.includes(question.category)) errors.push(`${where}: category must be one of ${CATEGORIES.join(", ")}`);
+  if (question.tags !== undefined && !(Array.isArray(question.tags) && question.tags.every((tag) => TAGS.includes(tag)))) {
+    errors.push(`${where}: tags must be a list of ${TAGS.join(", ")}`);
+  }
   if (typeof question.ref !== "string") errors.push(`${where}: ref must be a string (may be empty)`);
 
   // Fill-in-the-blank: one blank, written as exactly three underscores.

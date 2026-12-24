@@ -19,11 +19,12 @@ import { initPressFeedback } from "./ui/press.js";
 document.addEventListener("touchstart", () => {}, { passive: true });
 // Keep each press visible for a moment, even when the tap opens another screen.
 initPressFeedback();
-import { initSettings, openHowToPlay, renderModeChip } from "./features/settings.js";
+import { initSettings, openHowToPlay } from "./features/settings.js";
+import { initRoundSetup, loadRoundSetup, renderRoundChips } from "./features/round-setup.js";
 import { initTheme } from "./ui/theme.js";
 import { initSound } from "./ui/sound.js";
 import { initStats } from "./features/stats.js";
-import { initGame, startDailyGame, startPracticeGame } from "./game.js";
+import { initGame, startDailyGame, startPartyGame, startPracticeGame } from "./game.js";
 import { initMultiplayer } from "./features/multiplayer.js";
 
 async function loadQuestions() {
@@ -57,7 +58,8 @@ function activatePlayer(snapshot, { welcome = true } = {}) {
   state.practice = readPractice();
   renderPracticeCard();
   renderPlayerCards();
-  renderModeChip();
+  loadRoundSetup();
+  renderRoundChips();
   renderDailyCard();
   if (welcome) {
     welcomeNewPlayer();
@@ -72,6 +74,7 @@ async function start() {
   initOverlays();
   initGame();
   initSettings();
+  initRoundSetup({ onPartyStart: startPartyGame });
   initBackup();
   initStats();
   initPlayer({ onPlayerChanged: activatePlayer });

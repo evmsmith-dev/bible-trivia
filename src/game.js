@@ -1,18 +1,21 @@
 // The game loop: countdown → questions (timer, answers, scoring) → review → summary.
-// Three kinds of round share it: normal, the Daily Challenge, and Practice (questions the player
-// got wrong, with no timer, points, streak or levels, and a Next button instead of auto-advance).
+// Every kind of round shares it: normal (Classic), Survival (until the first miss), Blitz (10
+// seconds a question), Party (players take turns on one device; nothing is saved), the Daily
+// Challenge, and Practice (questions the player got wrong, with no timer, points, streak or
+// levels, and a Next button instead of auto-advance).
 import { playSound } from "./ui/sound.js";
 import { countUp, replayEntrance } from "./ui/motion.js";
 import { optionContent } from "./ui/option.js";
-import { categoryIcon, icon, modeDot } from "./ui/icons.js";
+import { categoryIcon, icon, modeDot, rankBadge } from "./ui/icons.js";
 import {
-  CATEGORIES, DAILY, DIFFICULTY_LABELS, GAME_MODE_DAILY, GAME_MODE_NORMAL, GAME_MODE_PRACTICE,
-  INCORRECT_MESSAGES, MODES, PRACTICE, QUESTIONS_PER_GAME, TIMING,
+  BLITZ, CATEGORIES, DAILY, DIFFICULTY_LABELS, GAME_MODE_BLITZ, GAME_MODE_DAILY, GAME_MODE_NORMAL, GAME_MODE_PARTY, GAME_MODE_PRACTICE,
+  GAME_MODE_SURVIVAL, INCORRECT_MESSAGES, MODES, PRACTICE, QUESTIONS_PER_GAME, TIMING, TOPICS,
 } from "./config.js";
 import { buildDailyShareText } from "./lib/share.js";
 import { getTopScores, normalizeMode, trimHighScores } from "./lib/records.js";
 import { calculatePoints, getStreakBonus, summaryHeadline } from "./lib/scoring.js";
 import { rememberQuestion, selectQuestionsForMode } from "./lib/selection.js";
+import { partyQuestions, partyStandings, survivalQuestions } from "./lib/game-types.js";
 import { pickPracticeRound, recordMiss, recordRight } from "./lib/practice.js";
 import { splitBlank } from "./lib/blank.js";
 import { bibleGatewayUrl, escapeHtml, getLocalDateKey, hasScriptureReference, pickRandom, shuffled } from "./lib/utils.js";
@@ -22,10 +25,11 @@ import { byId, replayAnimation, setVisible, showScreen } from "./ui/dom.js";
 import { celebrateDailyCompletion, celebrateHighScore, celebrateLevel, fireConfetti } from "./ui/celebrate.js";
 import { anyOverlayOpen, closeOverlay, ensureBackGuard, openOverlay, setScreenBackHandler } from "./ui/overlay.js";
 import { isDailyBonusActive, prepareDailyChallenge, recordDailyResult, renderDailyCard } from "./features/daily.js";
-import { getPlayerLevel, renderPlayerCards } from "./features/player.js";
+import { avatarHtml, getPlayerLevel, renderPlayerCards } from "./features/player.js";
 import { checkNewBadges, newBadgesHtml } from "./features/badges.js";
 import { openStats } from "./features/stats.js";
-import { openDifficultyPicker, renderModeChip } from "./features/settings.js";
+import { openDifficultyPicker } from "./features/settings.js";
+import { topicQuestions, wireSummaryChips } from "./features/round-setup.js";
 import { CLEAR_PRACTICE_CONFIRM, clearPractice, isPracticeOn, practiceCount, renderPracticeCard } from "./features/practice.js";
 import { askConfirm } from "./ui/confirm.js";
 import { showUpdateBannerIfReady } from "./ui/update-banner.js";
@@ -40,7 +44,19 @@ let secondsLeft = 0;
 let answerLocked = true;
 let pendingCelebrations = null;
 
-const activeMode = () => (state.game.mode === GAME_MODE_DAILY ? DAILY.difficultyMode : normalizeMode(state.difficultyMode));
+/** The scoring rules in use. Survival's follow each question, since it gets harder as it goes. */
+const activeMode = () => {
+  const { game } = state;
+  if (game.mode === GAME_MODE_DAILY) return DAILY.difficultyMode;
+  if (isSurvival()) return normalizeMode(game.questions[Math.min(game.index, game.questions.length - 1)]?.difficulty);
+  return normalizeMode(state.difficultyMode);
+};
+const isSurvival = () => state.game.mode === GAME_MODE_SURVIVAL;
+const isBlitz = () => state.game.mode === GAME_MODE_BLITZ;
+const isParty = () => state.game.mode === GAME_MODE_PARTY;
+const roundSeconds = () => (isBlitz() ? BLITZ.seconds : MODES[activeMode()].seconds);
+/** Party: whose turn it is. */
+const partyPlayer = () => state.game.party.players[state.game.index % state.game.party.players.length];
 const isPractice = () => state.game.mode === GAME_MODE_PRACTICE;
 // What a review entry records when the timer ran out before an answer was picked.
 const TIMED_OUT_ANSWER = "No answer selected (timed out)";
@@ -113,12 +129,13 @@ function showQuestionLayout(visible) {
   setVisible(el.feedback, visible);
 }
 
-function beginRound({ mode, questions, dailyRecord = null, attemptNumber = 1 }) {
+function beginRound({ mode, questions, dailyRecord = null, attemptNumber = 1, party = null }) {
   Object.assign(state.game, {
     mode,
     dailyRecord,
     attemptNumber,
-    questions: questions.slice(0, QUESTIONS_PER_GAME),
+    party,
+    questions,
     index: 0,
     correct: 0,
     score: 0,
@@ -127,6 +144,7 @@ function beginRound({ mode, questions, dailyRecord = null, attemptNumber = 1 }) 
     review: [],
     startLevel: getPlayerLevel(),
     active: true,
+    topic: mode === GAME_MODE_DAILY || mode === GAME_MODE_PRACTICE ? "all" : state.topic, // it can change before "Play again"
   });
   setVisible(el.summary, false);
   setVisible(el.review, false);
@@ -135,21 +153,42 @@ function beginRound({ mode, questions, dailyRecord = null, attemptNumber = 1 }) 
   byId("question-container").classList.toggle("is-practice", mode === GAME_MODE_PRACTICE);
   byId("quit-text").textContent = mode === GAME_MODE_PRACTICE
     ? "Questions you've already got right stay off your practice list."
-    : "This round won't be saved. The timer is stopped while you decide.";
+    : mode === GAME_MODE_PARTY
+      ? "The party will end for everyone, without a winner."
+      : "This round won't be saved. The timer is stopped while you decide.";
   showQuestionLayout(true);
   updateStreakHud();
   showQuestion();
 }
 
-/** Starts a normal round. `keepStreak` is true for "Play" from the summary. */
+/** Starts what the buttons above Play say: Classic, Survival or Blitz, on the chosen topic.
+ *  `keepStreak` is true for "Play again" from the summary. */
 export function startNormalGame({ keepStreak = false } = {}) {
   if (state.celebrationActive || !state.questions.length) return;
   if (!keepStreak) resetBonusStreak();
   showScreen("game");
+  const mode = state.gameType;
+  const about = state.topic === "all" ? "" : TOPICS[state.topic].label;
+  const goal = mode === GAME_MODE_SURVIVAL ? "Survival: one miss ends it" : mode === GAME_MODE_BLITZ ? `Blitz: ${BLITZ.seconds} seconds each` : "";
   runCountdown(() => beginRound({
-    mode: GAME_MODE_NORMAL,
-    questions: selectQuestionsForMode(state.questions, normalizeMode(state.difficultyMode), Math.random, QUESTIONS_PER_GAME, state.recentQuestionIds),
-  }));
+    mode,
+    questions: mode === GAME_MODE_SURVIVAL
+      ? survivalQuestions(topicQuestions(), Math.random, state.recentQuestionIds)
+      : selectQuestionsForMode(topicQuestions(), normalizeMode(state.difficultyMode), Math.random, QUESTIONS_PER_GAME, state.recentQuestionIds),
+  }), { detail: [goal, about].filter(Boolean).join(" · ") });
+}
+
+/** Party: `players` ({ name, avatar }) take turns, `perPlayer` questions each. Each turn starts
+ *  when that player taps "I'm ready", so there's no countdown. */
+export function startPartyGame({ players, perPlayer }) {
+  if (state.celebrationActive || !state.questions.length) return;
+  resetBonusStreak();
+  showScreen("game");
+  beginRound({
+    mode: GAME_MODE_PARTY,
+    questions: partyQuestions(topicQuestions(), normalizeMode(state.difficultyMode), players.length, perPlayer, Math.random, state.recentQuestionIds),
+    party: { perPlayer, players: players.map(({ name, avatar }) => ({ name, avatar, score: 0, correct: 0 })), ready: false },
+  });
 }
 
 export function startDailyGame() {
@@ -189,6 +228,21 @@ function renderProgress() {
   const { game } = state;
   const total = roundLength();
   const prefix = game.mode === GAME_MODE_DAILY ? "Daily | " : isPractice() ? "Practice | " : "";
+  if (isSurvival() || isParty()) {
+    // Neither has a row of dots: a Survival run has no set length, and a party's would be long.
+    const player = isParty() ? partyPlayer() : null;
+    const turn = isParty() ? Math.floor(game.index / game.party.players.length) + 1 : 0;
+    el.progress.textContent = player
+      ? `${player.name} | Question ${turn} of ${game.party.perPlayer} | Score: ${player.score}`
+      : `Survival | Question ${game.index + 1} | Correct: ${game.correct} | Score: ${game.score}`;
+    el.scoreDisplay.innerHTML = `${icon("star")} ${(player || game).score.toLocaleString()}`;
+    el.progressDots.innerHTML = player
+      ? `<span class="turn-chip"><span class="turn-avatar" aria-hidden="true">${avatarHtml(player.avatar)}</span><strong>${escapeHtml(player.name)}</strong> ${turn} of ${game.party.perPlayer}</span>`
+      : `<span class="turn-chip">${icon("flame")}<strong>${game.correct}</strong> right${state.playerStats.bestSurvival ? ` · Best ${state.playerStats.bestSurvival}` : ""}</span>`;
+    setVisible(el.dailyTag, false);
+    setVisible(el.practiceTag, false);
+    return;
+  }
   el.progress.textContent = `${prefix}Question ${Math.min(game.index + 1, total)} of ${total} | Correct: ${game.correct} | Score: ${game.score}`;
   el.scoreDisplay.innerHTML = `${icon("star")} ${game.score.toLocaleString()}`;
   setVisible(el.dailyTag, game.mode === GAME_MODE_DAILY, "inline-flex");
@@ -272,6 +326,10 @@ function showQuestion() {
     endGame();
     return;
   }
+  if (isParty() && !game.party.ready) {
+    showTurn();
+    return;
+  }
   const question = game.questions[game.index];
   const correctText = question.opts[question.ans];
   if (!isPractice()) rememberSeen(question.id);
@@ -304,8 +362,36 @@ function showQuestion() {
   if (isPractice()) resetTimerDisplay(); // Practice has no timer
   else startTimer();
   clearTimeout(unlockHandle);
-  unlockHandle = setTimeout(() => enableAnswers(), TIMING.answerLockMs);
+  unlockHandle = setTimeout(() => enableAnswers(), isBlitz() ? BLITZ.answerLockMs : TIMING.answerLockMs);
   fitQuestion(); // last, once the header, progress and timer are in place
+}
+
+/** Party: "Pass to <name>", with the scores so far, until that player taps I'm ready. The
+ *  question isn't drawn before then, so nobody gets a head start. */
+function showTurn() {
+  const { game } = state;
+  const { players, perPlayer } = game.party;
+  const player = partyPlayer();
+  const turn = Math.floor(game.index / players.length) + 1;
+  byId("party-turn-card").innerHTML = `
+    <span class="party-turn-avatar" aria-hidden="true">${avatarHtml(player.avatar)}</span>
+    <p class="party-turn-pass">${game.index === 0 ? "First up" : "Pass to"}</p>
+    <h2 id="party-turn-name">${escapeHtml(player.name)}</h2>
+    <p class="party-turn-count">Question ${turn} of ${perPlayer}</p>
+    ${game.index < players.length ? "" : `<ol class="party-turn-scores">${players.map((other) => `
+      <li${other === player ? ' class="is-next"' : ""}><span>${escapeHtml(other.name)}</span><strong>${other.score.toLocaleString()}</strong></li>`).join("")}</ol>`}`;
+  showQuestionLayout(false); // the last question can be taller than this card
+  setVisible(byId("party-turn"), true, "flex");
+  replayEntrance(byId("party-turn-card"));
+  byId("party-ready-btn").focus({ preventScroll: true });
+}
+
+function startTurn() {
+  if (!isParty() || !state.game.active) return;
+  state.game.party.ready = true;
+  setVisible(byId("party-turn"), false);
+  showQuestionLayout(true);
+  showQuestion();
 }
 
 /** Lets the answers be tapped. */
@@ -336,7 +422,7 @@ function rememberSeen(id) {
 // timers. When the app goes to the background the timer pauses instead (see pauseRound),
 // and `fromSeconds` restarts it with the time that was left.
 function startTimer(fromSeconds = null) {
-  const limit = MODES[activeMode()].seconds;
+  const limit = roundSeconds();
   const start = fromSeconds ?? limit;
   const deadline = performance.now() + start * 1000;
   secondsLeft = start;
@@ -358,7 +444,7 @@ function startTimer(fromSeconds = null) {
 /** Shows a full timer while the answers are still locked. */
 function resetTimerDisplay() {
   stopTimer();
-  const limit = MODES[activeMode()].seconds;
+  const limit = roundSeconds();
   secondsLeft = limit;
   el.timerDisplay.textContent = limit;
   el.timerDisplay.className = "green";
@@ -414,10 +500,7 @@ function askToEndRound() {
   } else if (advanceHandle) {
     clearTimeout(advanceHandle);
     advanceHandle = null;
-    resume = () => {
-      state.game.index += 1;
-      showQuestion();
-    };
+    resume = nextQuestion;
   }
   endRoundRequested = false;
   openOverlay("quit-overlay", {
@@ -536,8 +619,9 @@ function handleAnswer(selectedButton) {
   fillQuestionBlank(question.opts[question.ans]);
 
   // Wrong answers (and running out of time) go on the practice list; right ones come off it.
-  // With Practice turned off in Settings, the list isn't added to.
-  if (isCorrect || isPracticeOn()) {
+  // With Practice turned off in Settings, the list isn't added to. A party's answers aren't
+  // the current player's, so they leave the list and all saved stats alone.
+  if (!isParty() && (isCorrect || isPracticeOn())) {
     state.practice = isCorrect ? recordRight(state.practice, question.id) : recordMiss(state.practice, question.id);
     writePractice(state.practice);
   }
@@ -547,18 +631,24 @@ function handleAnswer(selectedButton) {
     return;
   }
 
-  tallyCategory(question.category, isCorrect);
+  const player = isParty() ? partyPlayer() : null;
+  if (!player) tallyCategory(question.category, isCorrect);
   if (isCorrect) {
-    recordCorrectAnswer(question, MODES[activeMode()].seconds - secondsLeft);
+    if (!player) recordCorrectAnswer(question, roundSeconds() - secondsLeft);
     const points = calculatePoints({
       mode: activeMode(),
       secondsLeft,
-      streak: state.bonusStreak,
-      dailyBonusActive: isDailyBonusActive(),
+      seconds: roundSeconds(),
+      streak: player ? 0 : state.bonusStreak,
+      dailyBonusActive: !player && isDailyBonusActive(),
       dailyBonusMultiplier: DAILY.baseBonusMultiplier,
     });
     game.score += points.total;
     game.correct += 1;
+    if (player) {
+      player.score += points.total;
+      player.correct += 1;
+    }
     const parts = [`+${points.base} base`];
     if (points.speedBonus) parts.push(`+${points.speedBonus} speed`);
     if (points.streakBonus) parts.push(`+${points.streakBonus} streak`);
@@ -569,7 +659,7 @@ function handleAnswer(selectedButton) {
     playSound("correct");
     fireConfetti({ particleCount: 80, spread: 70, origin: { y: 0.6 } });
   } else {
-    recordIncorrectAnswer();
+    if (!player) recordIncorrectAnswer();
     vibrate(selectedButton ? VIBRATION.wrong : VIBRATION.timeout);
     playSound("wrong");
     if (selectedButton) {
@@ -589,14 +679,25 @@ function handleAnswer(selectedButton) {
     isCorrect,
     correctAnswer: question.opts[question.ans],
     scriptureRef: String(question.ref || "").trim(),
+    player: player?.name,
   });
   renderProgress();
 
-  advanceHandle = setTimeout(() => {
-    advanceHandle = null;
-    game.index += 1;
-    showQuestion();
-  }, isCorrect ? TIMING.autoAdvanceCorrectMs : TIMING.autoAdvanceWrongMs);
+  const pace = isBlitz() ? BLITZ : TIMING;
+  advanceHandle = setTimeout(nextQuestion, isCorrect ? pace.autoAdvanceCorrectMs : pace.autoAdvanceWrongMs);
+}
+
+/** Moves on after an answer. In Survival a miss ends the run. */
+function nextQuestion() {
+  advanceHandle = null;
+  const { game } = state;
+  if (isSurvival() && !game.review.at(-1)?.isCorrect) {
+    endGame();
+    return;
+  }
+  game.index += 1;
+  if (isParty()) game.party.ready = false;
+  showQuestion();
 }
 
 /** Practice: no points, streak or levels; show where to read about it and wait for Next. */
@@ -660,6 +761,33 @@ async function endGame() {
     return;
   }
 
+  if (isParty()) {
+    renderPartySummary();
+    playSound("finish");
+    fireConfetti({ particleCount: 160, spread: 100, origin: { y: 0.5 } });
+    showSummary(null);
+    return;
+  }
+
+  if (isSurvival() || isBlitz()) {
+    // These keep their own best; high scores, history and the badges built on them are for Classic.
+    const { playerStats } = state;
+    playerStats.lastGameMaxStreak = game.maxStreak;
+    const key = isSurvival() ? "bestSurvival" : "bestBlitz";
+    const result = isSurvival() ? game.correct : game.score;
+    const previous = playerStats[key];
+    const isBest = result > previous;
+    playerStats[key] = Math.max(previous, result);
+    await save({ playerStats });
+    renderSummary({
+      percent: Math.round((game.correct / game.review.length) * 100), newBadges: checkNewBadges(), best: { value: playerStats[key], isNew: isBest },
+    });
+    if (isBest && previous) fireConfetti({ particleCount: 160, spread: 100, origin: { y: 0.5 } });
+    playSound("finish");
+    showSummary({ highScore: null, level: getPlayerLevel() > game.startLevel ? getPlayerLevel() : null });
+    return;
+  }
+
   const percent = Math.round((game.correct / QUESTIONS_PER_GAME) * 100);
   const isDaily = game.mode === GAME_MODE_DAILY;
   const mode = activeMode();
@@ -714,7 +842,7 @@ async function endGame() {
  * Its color says how it went: gold for a perfect round, green for 6 or more of 10, orange for
  * 4 or 5, and a calm blue-grey below that.
  */
-function scoreRingHtml(correct, total) {
+function scoreRingHtml(correct, total, caption = `of ${total} right`) {
   const share = total ? correct / total : 0;
   const tier = share === 1 ? "perfect" : share >= 0.6 ? "good" : share >= 0.4 ? "fair" : "low";
   return `<span class="score-ring is-${tier}" style="--share:${share.toFixed(3)}">
@@ -724,7 +852,7 @@ function scoreRingHtml(correct, total) {
       </svg>
       <span class="summary-score-big">${correct}</span>
     </span>
-    <span class="summary-score-of">of ${total} right</span>`;
+    <span class="summary-score-of">${caption}</span>`;
 }
 
 /** The end of a practice round: how it went and what's left on the list. */
@@ -784,7 +912,7 @@ function showReview() {
     <article class="review-card ${entry.isCorrect ? "is-correct" : "is-wrong"}">
       <div class="review-header">
         <span class="review-result-badge ${entry.isCorrect ? "correct" : "incorrect"}" role="img" aria-label="${entry.isCorrect ? "Correct" : "Incorrect"}">${icon(entry.isCorrect ? "check" : "x")}</span>
-        <h3 class="review-question-title"><span class="review-number">${index + 1}.</span> ${reviewQuestionHtml(entry.question, entry.correctAnswer)}</h3>
+        <h3 class="review-question-title"><span class="review-number">${index + 1}.</span>${entry.player ? ` <span class="review-player">${escapeHtml(entry.player)}</span>` : ""} ${reviewQuestionHtml(entry.question, entry.correctAnswer)}</h3>
       </div>
       ${answers}
       ${verseLink(entry.scriptureRef)}
@@ -828,10 +956,18 @@ function summaryActionsHtml(isDaily, passed) {
 
 // The summary reads like Home: the result at the top, then the next step at the bottom
 // (difficulty, a large Play, and Home as a smaller text button).
-function renderSummary({ percent, isDaily, dailyResult, newBadges = [] }) {
+// `best` is given for Survival and Blitz: the player's best so far, and whether this round set it.
+function renderSummary({ percent, isDaily = false, dailyResult = null, newBadges = [], best = null }) {
   const { game } = state;
-  const wrong = QUESTIONS_PER_GAME - game.correct;
-  const dots = game.review.map((entry) => resultDot(entry.isCorrect)).join("");
+  const survival = isSurvival();
+  const wrong = game.review.length - game.correct;
+  // A long Survival run would need rows of dots, and they'd all be green but the last.
+  const dots = survival ? "" : `<p class="summary-dots" role="img" aria-label="${game.correct} right, ${wrong} wrong">${game.review.map((entry) => resultDot(entry.isCorrect)).join("")}</p>`;
+  const name = escapeHtml(state.profile.name);
+  const headline = !survival ? escapeHtml(summaryHeadline(game.correct, state.profile.name))
+    : best.isNew ? `New best run, ${name}!` : game.correct >= 5 ? `Great run, ${name}!` : `Good try, ${name}!`;
+  const eyebrow = isDaily ? `${icon("target")} Daily Challenge` : survival ? `${icon("flame")} Survival` : isBlitz() ? `${icon("zap")} Blitz` : "";
+  const topic = !isDaily && state.game.topic !== "all" ? TOPICS[state.game.topic].label : "";
   let dailyHtml = "";
   if (isDaily) {
     const record = dailyResult.record;
@@ -854,20 +990,24 @@ function renderSummary({ percent, isDaily, dailyResult, newBadges = [] }) {
 
   el.summary.innerHTML = `
     <header class="summary-head">
-      ${isDaily ? `<p class="summary-eyebrow">${icon("target")} Daily Challenge</p>` : ""}
-      <h2 class="summary-headline">${escapeHtml(summaryHeadline(game.correct, state.profile.name))}</h2>
-      <p class="summary-score" aria-label="${game.correct} of ${QUESTIONS_PER_GAME} right, ${percent}%">
-        ${scoreRingHtml(game.correct, QUESTIONS_PER_GAME)}
+      ${eyebrow || topic ? `<p class="summary-eyebrow${isDaily ? "" : " is-game"}">${[eyebrow, escapeHtml(topic)].filter(Boolean).join(" · ")}</p>` : ""}
+      <h2 class="summary-headline">${headline}</h2>
+      <p class="summary-score" aria-label="${survival ? `${game.correct} right in a row` : `${game.correct} of ${QUESTIONS_PER_GAME} right, ${percent}%`}">
+        ${survival ? scoreRingHtml(game.correct, Math.max(best.value, 1), "right in a row") : scoreRingHtml(game.correct, QUESTIONS_PER_GAME)}
       </p>
-      <p class="summary-points"><span id="summary-points">${game.score.toLocaleString()}</span> points</p>
-      <p class="summary-dots" role="img" aria-label="${game.correct} right, ${wrong} wrong">${dots}</p>
+      <p class="summary-points"><span id="summary-points">${game.score.toLocaleString()}</span> points${best ? ` · ${best.isNew ? "New best!" : `Best ${best.value.toLocaleString()}`}` : ""}</p>
+      ${dots}
       ${newBadgesHtml(newBadges)}
     </header>
     ${dailyHtml}
     <button type="button" id="summary-review-btn">${icon("book")} Review answers</button>
     ${carryBanner}
     <div class="summary-spacer"></div>
-    ${isDaily ? "" : '<button type="button" id="summary-mode-chip" class="mode-chip"></button>'}
+    ${isDaily ? "" : `<div class="round-chips">
+      <button type="button" class="mode-chip" data-chip="type"></button>
+      <button type="button" id="summary-mode-chip" class="mode-chip" data-chip="mode"></button>
+      <button type="button" class="mode-chip" data-chip="topic"></button>
+    </div>`}
     <div class="summary-actions${isDaily ? " is-daily" : ""}">${summaryActionsHtml(isDaily, dailyResult?.passed)}</div>`;
 
   byId("restart-same")?.addEventListener("click", () => {
@@ -882,7 +1022,7 @@ function renderSummary({ percent, isDaily, dailyResult, newBadges = [] }) {
     if (!state.celebrationActive) goHome();
   });
   // Change the difficulty for the next round; Play then uses it.
-  renderModeChip();
+  wireSummaryChips(el.summary);
   byId("summary-mode-chip")?.addEventListener("click", () => {
     if (!state.celebrationActive) openDifficultyPicker();
   });
@@ -893,6 +1033,33 @@ function renderSummary({ percent, isDaily, dailyResult, newBadges = [] }) {
     if (!state.celebrationActive) showReview();
   });
   byId("share-daily-btn")?.addEventListener("click", () => shareDailyResult(dailyResult.record.dateKey));
+}
+
+/** Party: everyone's place, with a shared one for a tie. */
+function renderPartySummary() {
+  const { game } = state;
+  const { perPlayer } = game.party;
+  const standings = partyStandings(game.party.players);
+  const winners = standings.filter((player) => player.place === 1);
+  el.summary.innerHTML = `
+    <header class="summary-head">
+      <p class="summary-eyebrow is-game">${icon("users")} Party${game.topic === "all" ? "" : ` · ${escapeHtml(TOPICS[game.topic].label)}`}</p>
+      <h2 class="summary-headline">${winners.length > 1 ? "It's a tie!" : `${escapeHtml(winners[0].name)} wins!`}</h2>
+      <ol class="party-standings">${standings.map((player) => `
+        <li class="${player.place === 1 ? "is-winner" : ""}">
+          ${rankBadge(player.place)}
+          <span class="party-avatar" aria-hidden="true">${avatarHtml(player.avatar)}</span>
+          <span class="party-name">${escapeHtml(player.name)}</span>
+          <span class="party-result"><strong>${player.score.toLocaleString()}</strong><span>${player.correct} of ${perPlayer} right</span></span>
+        </li>`).join("")}</ol>
+    </header>
+    <button type="button" id="summary-review-btn">${icon("book")} Review answers</button>
+    <div class="summary-spacer"></div>
+    <div class="summary-actions">${summaryActionsHtml(false)}</div>`;
+  const { players } = game.party;
+  byId("restart-same").addEventListener("click", () => startPartyGame({ players, perPlayer }));
+  byId("restart-change").addEventListener("click", goHome);
+  byId("summary-review-btn").addEventListener("click", showReview);
 }
 
 async function shareDailyResult(dateKey) {
@@ -939,6 +1106,7 @@ export function goHome() {
   stopTimer();
   clearPause();
   setVisible(el.practiceNext, false);
+  setVisible(byId("party-turn"), false);
   state.game.active = false;
   resetBonusStreak();
   showScreen("welcome");
@@ -997,6 +1165,8 @@ export function initGame() {
   byId("practice-next-btn").addEventListener("click", nextPracticeQuestion);
   byId("pause-resume-btn").addEventListener("click", resumeRound);
   byId("quit-btn").addEventListener("click", askToEndRound);
+  byId("party-ready-btn").addEventListener("click", startTurn);
+  byId("party-end-btn").addEventListener("click", askToEndRound);
   byId("quit-confirm-btn").addEventListener("click", () => {
     endRoundRequested = true;
     closeOverlay("quit-overlay");

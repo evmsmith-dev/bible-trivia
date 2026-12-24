@@ -80,7 +80,7 @@ test("Home: avatar top right, difficulty just above Start, and a Scores / Settin
   expect(avatar.x).toBeGreaterThan(brand.x + brand.width); // to the right of the name
   expect(Math.abs(avatar.y + avatar.height / 2 - (brand.y + brand.height / 2))).toBeLessThan(8); // same row
 
-  const mode = await page.locator("#mode-chip").boundingBox();
+  const mode = await page.locator("#welcome .round-chips").boundingBox(); // the game, difficulty and topic buttons
   const start = await page.locator("#start-btn").boundingBox();
   expect(mode.y + mode.height).toBeLessThanOrEqual(start.y); // difficulty first, then Start
   expect(Math.abs((mode.x + mode.width / 2) - (start.x + start.width / 2))).toBeLessThan(4);
