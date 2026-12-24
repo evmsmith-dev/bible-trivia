@@ -169,3 +169,17 @@ test("an answer stays still with the mouse resting on its edge", async ({ page, 
   }
   expect(hovered).not.toContain(false);
 });
+
+test("the timer turns yellow, then red, as this round's own time runs low", async ({ page }) => {
+  await h.openApp(page);
+  await h.startNormalGame(page); // Medium: 20 seconds
+  const timer = page.locator("#timer-display");
+  await page.clock.runFor(11_000); // about 9 left
+  await expect(timer).toHaveClass("green");
+  await page.clock.runFor(3_500); // about 5.5 left
+  await expect(timer).toHaveClass("yellow");
+  await expect(page.locator("#timer-fill")).toHaveClass("warning");
+  await page.clock.runFor(2_500); // about 3 left
+  await expect(timer).toHaveClass("red");
+  await expect(page.locator("#timer-fill")).toHaveClass("danger");
+});

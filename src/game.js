@@ -13,7 +13,7 @@ import {
 } from "./config.js";
 import { buildDailyShareText } from "./lib/share.js";
 import { getTopScores, normalizeMode, trimHighScores } from "./lib/records.js";
-import { calculatePoints, getStreakBonus, summaryHeadline } from "./lib/scoring.js";
+import { calculatePoints, getStreakBonus, summaryHeadline, timerLook } from "./lib/scoring.js";
 import { rememberQuestion, selectQuestionsForMode } from "./lib/selection.js";
 import { partyQuestions, partyStandings, survivalQuestions } from "./lib/game-types.js";
 import { pickPracticeRound, recordMiss, recordRight } from "./lib/practice.js";
@@ -442,10 +442,9 @@ function startTimer(fromSeconds = null) {
     secondsLeft = Math.max(0, (deadline - performance.now()) / 1000);
     el.timerDisplay.textContent = Math.ceil(secondsLeft);
     el.timerFill.style.width = `${(secondsLeft / limit) * 100}%`;
-    const danger = secondsLeft <= TIMING.timerDangerSeconds;
-    const warning = !danger && secondsLeft <= TIMING.timerWarningSeconds;
-    el.timerFill.className = danger ? "danger" : warning ? "warning" : "";
-    el.timerDisplay.className = danger ? "red" : warning ? "yellow" : "green";
+    const look = timerLook(secondsLeft / limit);
+    el.timerFill.className = look.bar;
+    el.timerDisplay.className = look.color;
     if (secondsLeft <= 0) handleAnswer(null);
   };
   tick();
