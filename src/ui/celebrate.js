@@ -78,12 +78,13 @@ export function celebrateLevel(level) {
   fireConfetti({ ...side, angle: 120, origin: { x: 1, y: 0.7 } });
 }
 
-export function celebrateDailyCompletion() {
+export function celebrateDailyCompletion(level = null) {
   showCelebration({
     id: "daily-completion-celebration",
     icon: "🏅",
     title: "Daily Challenge complete!",
     subtitle: "Great job. Your result is saved.",
-    durationMs: 2200,
+    extra: level ? `…and you reached Level ${level}` : "",
+    durationMs: level ? 3200 : 2200,
   });
 }

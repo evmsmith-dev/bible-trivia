@@ -9,7 +9,7 @@ import { optionContent } from "./ui/option.js";
 import { categoryIcon, icon, modeDot, rankBadge } from "./ui/icons.js";
 import {
   BLITZ, CATEGORIES, DAILY, DIFFICULTY_LABELS, GAME_MODE_BLITZ, GAME_MODE_DAILY, GAME_MODE_NORMAL, GAME_MODE_PARTY, GAME_MODE_PRACTICE,
-  GAME_MODE_SURVIVAL, INCORRECT_MESSAGES, MODES, PRACTICE, QUESTIONS_PER_GAME, TIMING, TOPICS,
+  GAME_MODE_SURVIVAL, EXPLORER, INCORRECT_MESSAGES, MODES, PRACTICE, QUESTIONS_PER_GAME, TIMING, TOPICS,
 } from "./config.js";
 import { buildDailyShareText } from "./lib/share.js";
 import { getTopScores, normalizeMode, trimHighScores } from "./lib/records.js";
@@ -586,10 +586,12 @@ function recordCorrectAnswer(question, elapsedSeconds) {
   playerStats.currentStreak += 1;
   playerStats.allTimeBestStreak = Math.max(playerStats.allTimeBestStreak, playerStats.currentStreak);
 
-  if (game.mode !== GAME_MODE_DAILY) {
-    // Levels count normal-game answers only, weighted by mode. Saved right away so progress
-    // survives closing the app.
-    state.profile.nonDailyCorrectAnswers += 1;
+  // Right answers earn level points, weighted by difficulty. In the Daily Challenge only the
+  // day's first try counts, so failing on purpose to replay it doesn't pay. Saved right away so
+  // progress survives closing the app.
+  const isDaily = game.mode === GAME_MODE_DAILY;
+  if (!isDaily) state.profile.nonDailyCorrectAnswers += 1;
+  if (!isDaily || game.attemptNumber === 1) {
     state.profile.levelPoints += MODES[mode].levelWeight;
     saveProfile(state.profile);
   }
@@ -762,6 +764,13 @@ function nextPracticeQuestion() {
 
 // ---------- end of round ----------
 
+/** 🧭 Explorer: checks off this round's topic after enough right answers. */
+function recordTopicPassed() {
+  const { game, playerStats } = state;
+  if (game.correct < EXPLORER.needed || !EXPLORER.topics.includes(game.topic)) return;
+  if (!playerStats.topicsPassed.includes(game.topic)) playerStats.topicsPassed = [...playerStats.topicsPassed, game.topic];
+}
+
 async function endGame() {
   const { game } = state;
   game.active = false;
@@ -794,6 +803,10 @@ async function endGame() {
     const previous = playerStats[key];
     const isBest = result > previous;
     playerStats[key] = Math.max(previous, result);
+    if (isBlitz()) {
+      playerStats.bestBlitzCorrect = Math.max(playerStats.bestBlitzCorrect, game.correct);
+      recordTopicPassed();
+    }
     await save({ playerStats });
     renderSummary({
       percent: Math.round((game.correct / game.review.length) * 100), newBadges: checkNewBadges(), best: { value: playerStats[key], isNew: isBest },
@@ -818,6 +831,7 @@ async function endGame() {
     dailyResult = recordDailyResult({ dateKey, score: game.score, percent, correct: game.correct });
     Object.assign(changes, { dailyRecord: dailyResult.record, dailyStats: state.dailyStats });
   } else {
+    recordTopicPassed();
     const record = {
       timestamp: new Date().toISOString(),
       correct: game.correct,
@@ -846,7 +860,7 @@ async function endGame() {
   // Celebrations play when the player reaches the summary (after the review, if any).
   pendingCelebrations = {
     highScore: isNewHighScore ? game.score : null,
-    level: !isDaily && getPlayerLevel() > game.startLevel ? getPlayerLevel() : null,
+    level: getPlayerLevel() > game.startLevel ? getPlayerLevel() : null,
     dailyCompleted: Boolean(dailyResult?.passed),
   };
   playSound("finish");
@@ -1109,9 +1123,10 @@ function showSummary(celebrations) {
   ensureBackGuard(); // so Android's Back gesture goes Home instead of closing the app
   pendingCelebrations = null;
   const highScore = celebrations?.highScore ?? null;
-  if (highScore !== null) celebrateHighScore(highScore, celebrations.level); // one card for both
+  // One card even when a round earns two things.
+  if (celebrations?.dailyCompleted) celebrateDailyCompletion(celebrations.level);
+  else if (highScore !== null) celebrateHighScore(highScore, celebrations.level);
   else if (celebrations?.level) celebrateLevel(celebrations.level);
-  if (celebrations?.dailyCompleted) celebrateDailyCompletion();
 }
 
 export function goHome() {

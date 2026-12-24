@@ -3,7 +3,7 @@
 // Challenge records, level), so existing players are credited for what they've already done.
 // A badge with several goals has levels (bronze, silver, gold); once earned, a level is kept
 // even if the data it came from is later trimmed (Daily records only keep the last 30 days).
-import { CATEGORIES, LEVEL_THRESHOLDS, PRACTICE, QUESTIONS_PER_GAME } from "../config.js";
+import { CATEGORIES, EXPLORER, LEVEL_THRESHOLDS, PRACTICE, QUESTIONS_PER_GAME } from "../config.js";
 import { getLevel } from "./scoring.js";
 import { normalizeMode } from "./records.js";
 
@@ -63,6 +63,16 @@ export const BADGES = [
     value: (data) => best(rounds(data).map((game) => game.score)),
   },
   {
+    id: "survivor", group: "Skill", emoji: "🛡️", name: "Survivor", goals: [10, 20, 35],
+    how: (goal) => `Get ${goal} right in one Survival run.`,
+    value: (data) => data.playerStats?.bestSurvival || 0,
+  },
+  {
+    id: "quick-thinker", group: "Skill", emoji: "⚡", name: "Quick Thinker", goals: [7, 9, 10],
+    how: (goal) => (goal === QUESTIONS_PER_GAME ? "Get all 10 right in a Blitz round." : `Get ${goal} right in a Blitz round.`),
+    value: (data) => data.playerStats?.bestBlitzCorrect || 0,
+  },
+  {
     id: "ot-scholar", group: "Knowledge", emoji: "📜", name: "Old Testament Scholar", goals: [50, 150, 300],
     how: (goal) => `Get ${goal} Old Testament questions right.`,
     value: (data) => data.playerStats?.correctByCategory?.["Old Testament"] || 0,
@@ -76,6 +86,11 @@ export const BADGES = [
     id: "well-rounded", group: "Knowledge", emoji: "📚", name: "Well Rounded", goals: [25],
     how: (goal) => `Get ${goal} right in each of Old Testament, New Testament and General.`,
     value: (data) => Math.min(...CATEGORIES.map((category) => data.playerStats?.correctByCategory?.[category] || 0)),
+  },
+  {
+    id: "explorer", group: "Knowledge", emoji: "🧭", name: "Explorer", goals: [3, 6, EXPLORER.topics.length],
+    how: (goal) => `Get ${EXPLORER.needed} or more right in a Classic or Blitz round on ${goal === EXPLORER.topics.length ? `all ${goal}` : goal} topics, from The Law to Books of the Bible.`,
+    value: (data) => data.playerStats?.topicsPassed?.length || 0,
   },
   {
     id: "daily-starter", group: "Daily Challenge", emoji: "🎯", name: "Daily Starter", goals: [1],

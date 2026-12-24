@@ -133,3 +133,28 @@ test("the Daily Challenge skips questions the player just saw", async ({ page })
   const daily = await collectQuestions(page, { correct: true });
   expect(daily.filter((q) => seen.has(q))).toEqual([]);
 });
+
+test("only the day's first try earns level points", async ({ page }) => {
+  await h.openApp(page);
+  await startDaily(page);
+  await h.playRound(page, { correctAnswers: 4 });
+  await h.expectSummary(page);
+  expect(await h.readProfile(page)).toMatchObject({ levelPoints: 4, nonDailyCorrectAnswers: 0 });
+  await page.locator("#daily-retry-btn").click();
+  await h.finishCountdown(page);
+  await h.playRound(page, { correctAnswers: 10 });
+  await h.expectSummary(page);
+  expect((await h.readProfile(page)).levelPoints).toBe(4);
+});
+
+test("completing the challenge and reaching a new level share one celebration", async ({ page }) => {
+  await page.addInitScript((key) => {
+    if (!localStorage.getItem(key)) localStorage.setItem(key, JSON.stringify({ id: "primary", name: "Dad", levelPoints: 20, nonDailyCorrectAnswers: 20, levelCountVersion: 2 }));
+  }, h.PROFILE_KEY);
+  await h.openApp(page);
+  await startDaily(page);
+  await h.playRound(page, { correctAnswers: 10 });
+  await h.expectSummary(page);
+  await expect(page.locator("#daily-completion-celebration")).toContainText("you reached Level 2");
+  await expect(page.locator("#level-celebration")).toHaveCount(0);
+});
