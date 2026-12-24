@@ -55,7 +55,7 @@ test("the setup sheet lists every difficulty from the config; Settings has no di
   await expect(page.locator('.setup-mode[data-mode="medium"]')).toHaveAttribute("aria-checked", "true");
   await page.locator('.setup-mode[data-mode="superHard"]').click();
   await expect(page.locator('.setup-mode[data-mode="medium"]')).toHaveAttribute("aria-checked", "false");
-  await expect(page.locator("#setup-mode-detail")).toContainText("250 pts · 18 sec");
+  await expect(page.locator("#setup-mode-detail")).toContainText("250 pts · 14 sec");
   await page.keyboard.press("Escape");
   await expect(page.locator("#setup-btn")).toHaveText("Classic · Super Hard · Whole Bible");
   await expect(page.locator("#setup-btn")).toHaveAttribute("aria-label", /^Game setup: Classic, Super Hard, Whole Bible/);

@@ -9,9 +9,9 @@ A Bible trivia game that runs in the browser and installs as an app (PWA) on pho
   | Mode | Questions | Base points | Time |
   |---|---|---|---|
   | 🟢 Easy | easy | 50 | 25 s |
-  | 🟠 Medium | easy + medium | 100 | 25 s |
-  | 🔴 Hard | medium + hard | 150 | 21 s |
-  | ⚫ Super Hard | hard | 250 | 18 s |
+  | 🟠 Medium | easy + medium | 100 | 20 s |
+  | 🔴 Hard | medium + hard | 150 | 16 s |
+  | ⚫ Super Hard | hard | 250 | 14 s |
 
   Each round has 10 questions, balanced 4 Old Testament / 4 New Testament / 2 General.
 - Speed bonus (up to double the base points) and a streak bonus (from 3 in a row, capped at 10) that carries across "Play" rounds.

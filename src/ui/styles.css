@@ -264,7 +264,7 @@ h1 {
   .option:hover {
     background: var(--bg-bbdefb, #BBDEFB);
     border-color: var(--bd-42a5f5, #42A5F5);
-    transform: translateY(-4px) scale(1.03);
+    transform: scale(1.03); /* grows only: lifting it could slide it off the pointer and flicker */
     box-shadow: 0 10px 28px rgba(66,165,245,0.28);
   }
 }
