@@ -19,7 +19,7 @@ A Bible trivia game that runs in the browser and installs as an app (PWA) on pho
 - **Ways to play:** Classic (10 questions), Survival (until the first miss, getting harder), Blitz (10 seconds a question) and Party (2 to 6 people take turns on one device). High scores, history and Daily results come from Classic and Daily rounds; Survival and Blitz keep their own best; Party saves nothing.
 - Rounds prefer questions the player hasn't seen recently (each player's memory can hold the whole question bank, so a question isn't forgotten and repeated early).
 - Daily Challenge: the same 10 questions for everyone on a given day, and a different set on each retry. Scoring 70%+ completes it and adds +5% base points for the rest of the day. Completed days build a daily streak, and results can be shared as an emoji grid.
-- Player profile with name, 24 avatars and 12 levels. Levels count correct answers in normal games only.
+- Player profile with name, 24 avatars and 20 levels. Right answers count toward levels in every game except Practice and Party (in the Daily Challenge, only the first try each day).
 - Round review with Bible Gateway links, top scores per mode, game history, lifetime stats and daily results.
 - Keyboard play (keys 1–4), Escape closes dialogs, and animations are reduced for players who ask for less motion.
 - **Play online:** up to 8 players on their own phones, tablets or computers answer the same questions at the same time. One player creates a game and shares a 6-character code or link.

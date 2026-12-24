@@ -34,6 +34,12 @@ test("levels follow the thresholds", () => {
   assert.equal(getLevel(24), 1);
   assert.equal(getLevel(25), 2);
   assert.equal(getLevel(1640), 12);
+  assert.equal(getLevel(2069), 12);
+  assert.equal(getLevel(2070), 13);
+  assert.equal(getLevel(6760), 20);
+  assert.equal(getLevel(99999), 20);
+  assert.equal(getLevelProgress(1640).remaining, 430); // Level 12 is no longer the top
+  assert.ok(getLevelProgress(6760).isMaxLevel);
   assert.equal(getLevel(99999), 12);
 });
 
