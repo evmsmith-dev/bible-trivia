@@ -1,6 +1,7 @@
 // Full-screen celebration cards and confetti. Purely decorative: never throws.
 import { state } from "../state.js";
 import { playSound } from "./sound.js";
+import { vibrate, VIBRATION } from "./haptics.js";
 
 const reducedMotion = () => window.matchMedia?.("(prefers-reduced-motion: reduce)").matches === true;
 
@@ -35,6 +36,7 @@ export function showCelebration({ id, icon, title, subtitle, highlight, duration
   if (highlight) overlay.querySelector(".celebration-highlight").textContent = highlight;
   document.body.appendChild(overlay);
   playSound("celebrate");
+  vibrate(VIBRATION.celebrate);
 
   if (blocking) state.celebrationActive = true;
   requestAnimationFrame(() => overlay.classList.add("is-visible"));
@@ -57,7 +59,11 @@ export function celebrateHighScore(score) {
 }
 
 export function celebrateLevel(level) {
-  showCelebration({ id: "level-celebration", title: "Level Up!", subtitle: "You achieved a new level!", highlight: `Level ${level}` });
+  showCelebration({ id: "level-celebration", icon: "🌟", title: "Level Up!", subtitle: "You reached a new level", highlight: `Level ${level}` });
+  // Gold and green bursts from both sides.
+  const side = { particleCount: 70, spread: 60, startVelocity: 50, colors: ["#FFCA28", "#FFD54F", "#66BB6A", "#ffffff"] };
+  fireConfetti({ ...side, angle: 60, origin: { x: 0, y: 0.7 } });
+  fireConfetti({ ...side, angle: 120, origin: { x: 1, y: 0.7 } });
 }
 
 export function celebrateDailyCompletion() {

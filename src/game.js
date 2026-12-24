@@ -82,6 +82,7 @@ function runCountdown(onDone, { detail = "" } = {}) {
     el.countdownOverlay.onclick = null;
     setVisible(el.countdownOverlay, false);
     playSound("go");
+    vibrate(VIBRATION.go);
     onDone();
   };
   el.countdownOverlay.onclick = finish;
@@ -234,7 +235,12 @@ function fitQuestion() {
   const measured = parseFloat(root.style.getPropertyValue("--app-vh")) * 100;
   const height = Number.isFinite(measured) && measured > 0 ? Math.min(measured, window.innerHeight) : window.innerHeight;
   const overflows = () => root.scrollHeight > height;
+  // A long question first gives up the question panel's padding, then its text shrinks.
+  const container = byId("question-container");
+  container.classList.remove("is-tight");
   if (!state.game.active || !overflows()) return;
+  container.classList.add("is-tight");
+  if (!overflows()) return;
   let size = parseFloat(getComputedStyle(el.question).fontSize);
   const smallest = size * 0.6;
   while (overflows() && size > smallest) {
@@ -554,7 +560,7 @@ function handleAnswer(selectedButton) {
     fireConfetti({ particleCount: 80, spread: 70, origin: { y: 0.6 } });
   } else {
     recordIncorrectAnswer();
-    vibrate(VIBRATION.wrong);
+    vibrate(selectedButton ? VIBRATION.wrong : VIBRATION.timeout);
     playSound("wrong");
     if (selectedButton) {
       selectedButton.classList.remove("grayed");

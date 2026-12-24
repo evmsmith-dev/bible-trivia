@@ -12,7 +12,7 @@ import {
 import { CLEAR_PRACTICE_CONFIRM, clearPractice, isPracticeOn } from "./practice.js";
 import { askConfirm } from "../ui/confirm.js";
 import { maybeShowBackupReminder } from "./backup.js";
-import { byId } from "../ui/dom.js";
+import { byId, isWelcomeVisible, replayAnimation } from "../ui/dom.js";
 import { closeOverlay, isOverlayOpen, openOverlay } from "../ui/overlay.js";
 
 export const getPlayerLevel = () => getLevel(state.profile.levelPoints);
@@ -35,8 +35,43 @@ export function renderPlayerCards() {
   byId("player-entry-btn").setAttribute("aria-label", `${profile.name}: choose who's playing`);
   byId("player-entry-name").textContent = profile.name;
   byId("player-entry-level").textContent = level;
-  byId("home-level-fill").style.width = `${progress.percent}%`;
   byId("home-level-to-go").textContent = progress.isMaxLevel ? "Top level!" : `${progress.remaining} to go`;
+  renderHomeLevelBar(profile, progress);
+}
+
+// What the Home level bar last showed, so coming back from a round can fill it from there.
+let shownBar = null;
+
+/**
+ * Sets the Home level bar. When Home is on screen and the same player has gained points since
+ * the bar was last seen, it fills from the old spot (from empty after a level up) and a small
+ * "+N" floats up beside it. While Home is hidden the bar is left alone until Home returns.
+ */
+function renderHomeLevelBar(profile, progress) {
+  const fill = byId("home-level-fill");
+  if (!isWelcomeVisible()) {
+    if (!shownBar) fill.style.width = `${progress.percent}%`;
+    return;
+  }
+  const now = { id: getActivePlayerId(), points: profile.levelPoints, level: progress.level, percent: progress.percent };
+  const before = shownBar;
+  shownBar = now;
+  const gained = before && before.id === now.id ? now.points - before.points : 0;
+  if (gained <= 0) {
+    fill.classList.remove("is-growing");
+    fill.style.width = `${now.percent}%`;
+    return;
+  }
+  fill.classList.remove("is-growing");
+  fill.style.width = `${now.level > before.level ? 0 : before.percent}%`;
+  void fill.offsetWidth;
+  fill.classList.add("is-growing");
+  requestAnimationFrame(() => { fill.style.width = `${now.percent}%`; });
+  const gain = byId("home-level-gain");
+  if (gain) {
+    gain.textContent = `+${gained}`;
+    replayAnimation(gain, "is-showing");
+  }
 }
 
 // ---------- Who's playing? ----------

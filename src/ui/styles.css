@@ -14,6 +14,9 @@
   box-sizing: border-box;
 }
 
+/* No grey/blue flash on tap (Android); buttons show their own press-in instead. */
+* { -webkit-tap-highlight-color: transparent; }
+
 body {
   font-family: 'Fredoka', sans-serif;
   margin: 0;
@@ -2977,13 +2980,13 @@ button, input, select, textarea { font-family: inherit; }
 #daily-retry-btn:active, #practice-again-btn:active, #summary-review-btn:active, #restart-change:active,
 #practice-next-btn:active, #home-links button:active, .daily-card:active, .practice-card:active,
 .mode-chip:active, .page-back:active, .overlay-close-button:active, .sheet .sheet-close:active,
-.pref-selector button:active, #quit-btn:active, .switch:active {
+.pref-selector button:active, #quit-btn:active, .switch:active, .is-pressed, .option.is-pressed:disabled {
   transform: scale(0.95);
   filter: brightness(0.94);
 }
 .option { transition: transform 0.12s ease, filter 0.12s ease, background-color 0.2s ease, box-shadow 0.2s ease; }
 /* With Reduce Motion on (iPad: Settings > Accessibility > Motion; Android: Remove animations),
-   screens still fade in and buttons still darken when pressed — just without movement. */
+   screens still fade in (without sliding) and buttons still press in. */
 @keyframes screen-fade { from { opacity: 0; } to { opacity: 1; } }
 @media (prefers-reduced-motion: reduce) {
   #welcome, #question-container, #summary, #round-review {
@@ -2993,8 +2996,128 @@ button, input, select, textarea { font-family: inherit; }
   #daily-retry-btn:active, #practice-again-btn:active, #summary-review-btn:active, #restart-change:active,
   #practice-next-btn:active, #home-links button:active, .daily-card:active, .practice-card:active,
   .mode-chip:active, .page-back:active, .overlay-close-button:active, .sheet .sheet-close:active,
-  .pref-selector button:active, #quit-btn:active, .switch:active {
-    transform: none;
-    filter: brightness(0.88);
+  .pref-selector button:active, #quit-btn:active, .switch:active, .is-pressed, .option.is-pressed:disabled {
+    transform: scale(0.95);
+    filter: brightness(0.92);
   }
+}
+/* A press-in answers your own tap, so it stays even with Reduce Motion / Remove animations on
+   (as in Chess Quest); the rule above that cuts motion short would otherwise make it instant. */
+@media (prefers-reduced-motion: reduce) {
+  .option, #start-btn, #restart-same, #share-daily-btn, #daily-retry-btn, #practice-again-btn, #summary-review-btn,
+  #restart-change, #practice-next-btn, #home-links button, .daily-card, .practice-card, .mode-chip,
+  .page-back, .pref-selector button, #quit-btn, .switch {
+    transition-property: transform, filter !important;
+    transition-duration: 0.12s !important;
+  }
+}
+
+/* ---------- Polish 4 ---------- */
+/* Home level bar: a little thicker, a soft green track, and it fills up when you come back
+   from a round, with a "+N" floating up beside it. */
+.home-level { position: relative; }
+.home-level-track { height: 10px; background: #dcedc8; box-shadow: inset 0 1px 2px rgba(27, 94, 32, 0.12); }
+.home-level-fill { background: linear-gradient(90deg, #43a047, #66bb6a); min-width: 10px; }
+.home-level-fill.is-growing { transition: width 1s cubic-bezier(0.2, 0.8, 0.2, 1) 0.3s; }
+:root[data-theme="dark"] .home-level-track { background: #2a382b; box-shadow: none; }
+.home-level-gain {
+  position: absolute;
+  right: 0;
+  bottom: 100%;
+  color: var(--fg-2e7d32, #2e7d32);
+  font-weight: 700;
+  opacity: 0;
+  pointer-events: none;
+}
+.home-level-gain.is-showing { animation: level-gain 1.8s ease-out 0.3s both; }
+@keyframes level-gain {
+  0% { opacity: 0; transform: translateY(6px); }
+  20% { opacity: 1; transform: none; }
+  75% { opacity: 1; }
+  100% { opacity: 0; transform: translateY(-6px); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .home-level-gain.is-showing { animation: level-gain-fade 1.8s ease-out 0.3s both !important; }
+  @keyframes level-gain-fade { 0%, 100% { opacity: 0; } 20%, 75% { opacity: 1; } }
+}
+
+/* Question screen, held upright: the tags and the question sit in a soft panel that takes up
+   the free space, with the question in its middle, so the screen has no empty bands. */
+.question-card { display: contents; }
+@media (max-width: 640px) and (orientation: portrait),
+       (hover: none) and (pointer: coarse) and (min-width: 641px) and (min-height: 761px) and (orientation: portrait) {
+  .question-card {
+    display: flex;
+    flex-direction: column;
+    flex: 1 0 auto;
+    margin: clamp(8px, 1.4 * var(--app-vh, 1dvh), 14px) 0 clamp(10px, 1.8 * var(--app-vh, 1dvh), 16px);
+    padding: clamp(10px, 1.6 * var(--app-vh, 1dvh), 16px) 16px;
+    border-radius: 20px;
+    background: linear-gradient(180deg, rgba(232, 245, 233, 0.75), rgba(241, 248, 233, 0.55));
+    border: 1px solid rgba(165, 214, 167, 0.45);
+  }
+  :root[data-theme="dark"] .question-card { background: rgba(255, 255, 255, 0.035); border-color: rgba(165, 214, 167, 0.14); }
+  #question-container .question-card .question-meta { margin: 0; }
+  #question-container .question-card #question { margin: auto 0; padding: clamp(10px, 2 * var(--app-vh, 1dvh), 24px) 0; text-align: center; }
+  #question-container.is-tight .question-card { margin: 4px 0 6px; padding: 4px 10px; }
+  #question-container.is-tight .question-card #question { padding: 2px 0; }
+}
+
+/* Celebrations pop in, and their icon bounces. */
+.celebration-card { transform: scale(0.85); transition: transform 0.45s cubic-bezier(0.2, 1.4, 0.4, 1); }
+.celebration.is-visible .celebration-card { transform: none; }
+.celebration-icon { display: inline-block; }
+.celebration.is-visible .celebration-icon { animation: celebration-icon 0.9s ease-out 0.2s both; }
+@keyframes celebration-icon {
+  0% { transform: scale(0.4) rotate(-20deg); opacity: 0; }
+  60% { transform: scale(1.2) rotate(8deg); opacity: 1; }
+  100% { transform: none; }
+}
+#level-celebration .celebration-highlight { margin-bottom: 0; }
+
+/* Scores before the first round: a friendly note on top, and gentler "nothing yet" boxes. */
+.scores-welcome {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin: 0 0 12px;
+  padding: 14px 16px;
+  border-radius: 16px;
+  background: var(--bg-f1f8e9, #f1f8e9);
+  border: 1px solid var(--bd-c8e6c9, #c8e6c9);
+  color: var(--fg-2f5f34, #2f5f34);
+  font-size: 1.05rem;
+  line-height: 1.35;
+}
+.scores-welcome-icon { font-size: 2rem; line-height: 1; }
+.scores-welcome strong { display: block; color: var(--fg-1b5e20, #1b5e20); font-size: 1.15rem; }
+.scores-empty {
+  padding: 14px 16px;
+  border: 2px dashed var(--bd-d9ecd8, #d9ecd8);
+  border-radius: 14px;
+  text-align: center;
+}
+
+/* iPad held sideways: the summary's buttons and streak banner get a little more compact, so a
+   perfect round with new badges and a hot streak still fits without scrolling. */
+@media (hover: none) and (pointer: coarse) and (min-width: 641px) and (min-height: 761px) and (orientation: landscape) {
+  #summary #summary-review-btn { margin-top: 12px; min-height: 54px; padding-top: 8px; padding-bottom: 8px; }
+  #summary .streak-carryover-banner { margin-top: 10px; padding-top: 8px; padding-bottom: 8px; }
+  #summary #restart-same { font-size: 2.2rem; padding-top: 12px; padding-bottom: 12px; }
+}
+
+/* Screen changes you can see: screens rise in a bit further, and full pages (Scores, Who's
+   playing?, Online) slide in from the right like a page turning. */
+@keyframes screen-in {
+  from { opacity: 0; transform: translateY(28px) scale(0.97); }
+  to { opacity: 1; transform: none; }
+}
+#welcome, #question-container, #summary, #round-review { animation: screen-in 0.42s cubic-bezier(0.2, 0.8, 0.2, 1); }
+@keyframes page-in {
+  from { opacity: 0; transform: translateX(40px); }
+  to { opacity: 1; transform: none; }
+}
+.page-overlay .page { animation: page-in 0.36s cubic-bezier(0.2, 0.8, 0.2, 1); }
+@media (prefers-reduced-motion: reduce) {
+  .page-overlay .page { animation: screen-fade 0.2s ease-out !important; }
 }

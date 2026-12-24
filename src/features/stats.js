@@ -54,6 +54,9 @@ function overviewHtml() {
   const accuracy = asked ? `${Math.round((right / asked) * 100)}%` : "–";
   return `
     <section class="scores-section" aria-labelledby="scores-level-title">
+      ${history.length || dailyStats.totalDailyAttempts ? "" : `
+      <p class="scores-welcome"><span class="scores-welcome-icon" aria-hidden="true">🌱</span>
+        <span><strong>Your scores start here</strong>Play your first round and your stats, best scores and badges will fill in.</span></p>`}
       <div class="level-card">
         <div>
           <h3 id="scores-level-title" class="level-title">Level ${progress.level}</h3>
