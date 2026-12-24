@@ -1,18 +1,14 @@
-// Settings overlay (appearance, sound, vibration), the difficulty picker behind the "🟠 Medium ▾"
-// buttons, and the How to Play overlay. Difficulty options are generated from config.MODES.
+// Settings overlay (appearance, sound, vibration, Practice, backup) and the How to Play overlay.
+// Difficulty is chosen with the game and topic; see round-setup.js.
 import { MODES, MODE_KEYS } from "../config.js";
-import { normalizeMode } from "../lib/records.js";
-import { state } from "../state.js";
-import { save } from "../storage/store.js";
 import { byId, setVisible } from "../ui/dom.js";
 import { canVibrate, isVibrationOn, setVibrationOn, vibrate, VIBRATION } from "../ui/haptics.js";
 import { isSoundOn, playSound, setSoundOn } from "../ui/sound.js";
 import { isPracticeOn, setPracticeOn } from "./practice.js";
 import { lastBackupText, prepareBackup } from "./backup.js";
 import { getThemePreference, setThemePreference } from "../ui/theme.js";
-import { closeOverlay, openOverlay } from "../ui/overlay.js";
+import { openOverlay } from "../ui/overlay.js";
 import { modeDot } from "../ui/icons.js";
-import { renderRoundChips } from "./round-setup.js";
 
 /** An on/off switch in Settings shows its state through aria-checked (the CSS reads it). */
 function setSwitch(id, on) {
@@ -40,39 +36,6 @@ export function openSettings() {
   openOverlay("settings-overlay", { initialFocus: ".theme-btn.active" });
 }
 
-// ---------- difficulty picker ----------
-
-function renderDifficultyOptions() {
-  const current = normalizeMode(state.difficultyMode);
-  byId("difficulty-options").innerHTML = MODE_KEYS.map((mode) => {
-    const m = MODES[mode];
-    const selected = mode === current;
-    return `
-      <button type="button" class="difficulty-option${selected ? " is-selected" : ""}" data-mode="${mode}"
-              role="radio" aria-checked="${selected}">
-        <span class="difficulty-option-emoji" aria-hidden="true">${modeDot(mode)}</span>
-        <span class="difficulty-option-text">
-          <span class="difficulty-option-name">${m.label}${m.tagline ? ` <span class="difficulty-option-tagline">${m.tagline}</span>` : ""}</span>
-          <span class="difficulty-option-detail">${m.questionsText} · ${m.basePoints} pts · ${m.seconds} sec${m.levelWeight > 1 ? ` · ${m.levelWeight}× level` : ""}</span>
-        </span>
-        <span class="difficulty-option-check" aria-hidden="true">${selected ? "✓" : ""}</span>
-      </button>`;
-  }).join("");
-}
-
-/** Opened by the "🟠 Medium ▾" buttons. Tapping a mode chooses it and closes the picker. */
-export function openDifficultyPicker() {
-  renderDifficultyOptions();
-  openOverlay("difficulty-sheet", { initialFocus: ".difficulty-option.is-selected" });
-}
-
-function chooseDifficulty(mode) {
-  state.difficultyMode = normalizeMode(mode);
-  save({ settings: { difficultyMode: state.difficultyMode } });
-  renderRoundChips();
-  closeOverlay("difficulty-sheet");
-}
-
 /** How to Play. `firstSection` opens one section (used when it opens by itself for a new player). */
 export function openHowToPlay({ firstSection = false } = {}) {
   document.querySelectorAll("#how-to-play-overlay .howto-section").forEach((section, index) => {
@@ -89,11 +52,6 @@ function renderHowToPlay() {
 }
 
 export function initSettings() {
-  byId("difficulty-options").addEventListener("click", (event) => {
-    const option = event.target.closest(".difficulty-option");
-    if (option) chooseDifficulty(option.dataset.mode);
-  });
-
   document.querySelectorAll(".theme-btn").forEach((button) => {
     button.addEventListener("click", () => {
       setThemePreference(button.dataset.value);
@@ -118,9 +76,7 @@ export function initSettings() {
     vibrate(VIBRATION.correct); // a sample buzz when turned on
   });
 
-  byId("mode-chip").addEventListener("click", openDifficultyPicker);
   byId("home-settings-btn").addEventListener("click", openSettings);
-  renderRoundChips();
 
   renderHowToPlay();
   byId("how-to-play-link").addEventListener("click", () => openHowToPlay());

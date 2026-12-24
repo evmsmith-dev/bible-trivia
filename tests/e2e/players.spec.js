@@ -49,14 +49,14 @@ test.describe("several players on one device", () => {
     await page.keyboard.press("Escape");
 
     await h.addPlayer(page, "Sam");
-    await expect(page.locator("#mode-chip")).toHaveText("Medium");
+    await expect(page.locator("#setup-btn")).toHaveText("Classic · Medium · Whole Bible");
     await h.chooseDifficulty(page, "easy");
-    await expect(page.locator("#mode-chip")).toHaveText("Easy");
+    await expect(page.locator("#setup-btn")).toHaveText("Classic · Easy · Whole Bible");
     expect(await page.evaluate(() => document.documentElement.dataset.theme)).toBe("dark");
 
     await h.openWhosPlaying(page);
     await page.locator(".player-pick", { hasText: "Player" }).click();
-    await expect(page.locator("#mode-chip")).toHaveText("Medium");
+    await expect(page.locator("#setup-btn")).toHaveText("Classic · Medium · Whole Bible");
     expect(await page.evaluate(() => document.documentElement.dataset.theme)).toBe("dark");
   });
 

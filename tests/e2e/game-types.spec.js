@@ -5,18 +5,36 @@ import { matchesTopic } from "../../src/lib/topics.js";
 import * as h from "./helpers.js";
 
 const bank = JSON.parse(readFileSync(new URL("../../data/questions.json", import.meta.url), "utf8"));
-const chip = (page, kind, root = "#welcome") => page.locator(`${root} [data-chip="${kind}"]`);
+const setup = (page) => page.locator("#setup-btn");
 
-async function chooseGame(page, type) {
-  await chip(page, "type").click();
-  await page.locator(`[data-type="${type}"]`).click();
-  await expect(page.locator("#type-sheet")).toBeHidden();
+/** Picks a game and leaves the sheet open. */
+async function pickGame(page, type) {
+  await h.openSetup(page);
+  await page.locator(`.setup-type[data-type="${type}"]`).click();
 }
 
 async function chooseTopic(page, topic) {
-  await chip(page, "topic").click();
+  await h.openSetup(page);
+  await page.locator("#setup-topic").click();
   await page.locator(`[data-topic="${topic}"]`).click();
   await expect(page.locator("#topic-sheet")).toBeHidden();
+  await page.keyboard.press("Escape");
+  await expect(page.locator("#setup-sheet")).toBeHidden();
+}
+
+/** Sets up a game and starts it with the sheet's own Play. */
+async function playGame(page, type) {
+  await pickGame(page, type);
+  await page.locator("#setup-play").click();
+  await expect(page.locator("#setup-sheet")).toBeHidden();
+  await h.finishCountdown(page);
+}
+
+async function openParty(page) {
+  await pickGame(page, "party");
+  await expect(page.locator("#setup-play")).toHaveText("Choose players");
+  await page.locator("#setup-play").click();
+  await expect(page.locator("#party-page")).toBeVisible();
 }
 
 /** The bank's questions with this answer set (the blank in a question changes its text on screen). */
@@ -27,11 +45,11 @@ async function onScreen(page) {
 
 test("a topic limits the round to that part of the Bible, and is remembered", async ({ page }) => {
   await h.openApp(page);
-  await expect(chip(page, "topic")).toHaveText("Whole Bible");
+  await expect(setup(page)).toHaveText("Classic · Medium · Whole Bible");
   await chooseTopic(page, "prophets");
   await page.reload();
   await h.waitForReady(page);
-  await expect(chip(page, "topic")).toHaveText("Prophets");
+  await expect(setup(page)).toHaveText("Classic · Medium · Prophets");
   await h.startNormalGame(page);
   for (let i = 0; i < 10; i++) {
     expect((await onScreen(page)).some((q) => matchesTopic(q, "prophets"))).toBe(true);
@@ -43,17 +61,18 @@ test("a topic limits the round to that part of the Bible, and is remembered", as
 
 test("Survival ends at the first miss and saves the longest run", async ({ page }) => {
   await h.openApp(page);
-  await chooseGame(page, "survival");
-  await expect(page.locator("#mode-chip")).toBeHidden(); // it sets its own difficulty
-  await h.startNormalGame(page);
+  await playGame(page, "survival");
   await expect(page.locator("#difficulty-tag")).toHaveText("Easy");
   for (let i = 0; i < 12; i++) await h.answer(page, { correct: true });
   await expect(page.locator("#difficulty-tag")).toHaveText("Hard"); // 5 easy and 7 medium are done
   await expect(page.locator(".turn-chip")).toContainText("12 right");
+  await expect(page.locator("#score-display")).toBeHidden(); // it's about the run, not points
+  await expect(page.locator("#streak-hud")).toBeHidden();
   await h.answer(page, { correct: false });
   await h.expectSummary(page);
   await expect(page.locator(".summary-score")).toHaveAttribute("aria-label", "12 right in a row");
   await expect(page.locator(".summary-headline")).toContainText("New best run");
+  await expect(page.locator(".summary-points")).toHaveText("Your longest run yet");
   await page.clock.runFor(16_000);
 
   // A shorter run (out of time on the first question) leaves the best alone.
@@ -61,7 +80,7 @@ test("Survival ends at the first miss and saves the longest run", async ({ page 
   await h.finishCountdown(page);
   await page.clock.runFor(35_000);
   await h.expectSummary(page);
-  await expect(page.locator(".summary-points")).toContainText("Best 12");
+  await expect(page.locator(".summary-points")).toHaveText("Your best run: 12");
   await page.clock.runFor(16_000);
   await h.goHomeFromSummary(page);
   await h.openScores(page);
@@ -71,8 +90,7 @@ test("Survival ends at the first miss and saves the longest run", async ({ page 
 
 test("Blitz gives 10 seconds a question and keeps its own best score", async ({ page }) => {
   await h.openApp(page);
-  await chooseGame(page, "blitz");
-  await h.startNormalGame(page);
+  await playGame(page, "blitz");
   expect(Number(await page.locator("#timer-display").textContent())).toBeLessThanOrEqual(10);
   await page.clock.runFor(10_500);
   await expect(page.locator("#feedback")).toContainText("Time's up!");
@@ -80,15 +98,14 @@ test("Blitz gives 10 seconds a question and keeps its own best score", async ({ 
   for (let i = 1; i < 10; i++) await h.answer(page, { correct: true });
   await h.expectSummary(page);
   await expect(page.locator(".summary-eyebrow")).toHaveText("Blitz");
-  await expect(page.locator(".summary-points")).toContainText("New best!");
+  await expect(page.locator(".summary-points")).toContainText("points · New best score!");
   await expect(page.locator(".summary-dots .pdot")).toHaveCount(10);
 });
 
 test("Party: players take turns on one device, and nobody's own progress changes", async ({ page }) => {
   await h.openApp(page);
   const before = await h.readProfile(page);
-  await chip(page, "type").click();
-  await page.locator('[data-type="party"]').click();
+  await openParty(page);
   await expect(page.locator("#party-start")).toBeDisabled(); // one player isn't a party
   await page.locator("#party-guest-input").fill("Sarah");
   await page.locator(".party-add").click();
@@ -122,8 +139,7 @@ test("Party: players take turns on one device, and nobody's own progress changes
 
 test("a party can be ended between turns", async ({ page }) => {
   await h.openApp(page);
-  await chip(page, "type").click();
-  await page.locator('[data-type="party"]').click();
+  await openParty(page);
   await page.locator("#party-guest-input").fill("Sarah");
   await page.locator(".party-add").click();
   await page.locator("#party-start").click();
@@ -133,5 +149,59 @@ test("a party can be ended between turns", async ({ page }) => {
   await page.locator("#party-end-btn").click();
   await page.locator("#quit-confirm-btn").click();
   await expect(page.locator("#start-btn")).toBeVisible();
-  await h.startNormalGame(page); // and a normal round still works
+  await expect(setup(page)).toHaveText("Party · Medium · Whole Bible");
+  await playGame(page, "normal"); // and a normal round still works
+});
+
+test("Survival sets its own difficulty: a note replaces the choices, without moving the sheet", async ({ page }) => {
+  await h.openApp(page);
+  await h.openSetup(page);
+  const height = async () => (await page.locator("#setup-sheet .sheet").boundingBox()).height;
+  const before = await height();
+  await page.locator('.setup-type[data-type="survival"]').click();
+  await expect(page.locator("#setup-modes")).toBeHidden();
+  await expect(page.locator("#setup-level-note")).toBeVisible();
+  expect(Math.abs(await height() - before)).toBeLessThan(2);
+  await page.keyboard.press("Escape");
+  await expect(setup(page)).toHaveText("Survival · Whole Bible");
+});
+
+test("Back from the topic list returns to the setup sheet, then Home", async ({ page }) => {
+  await h.openApp(page);
+  await h.openSetup(page);
+  await page.locator("#setup-topic").click();
+  await expect(page.locator("#topic-sheet")).toBeVisible();
+  await page.goBack();
+  await expect(page.locator("#topic-sheet")).toBeHidden();
+  await expect(page.locator("#setup-sheet")).toBeVisible();
+  await page.locator("#setup-topic").click();
+  await page.locator("#topic-sheet .page-back").click();
+  await expect(page.locator("#setup-topic")).toBeFocused();
+  await page.goBack();
+  await expect(page.locator("#setup-sheet")).toBeHidden();
+  await expect(page.locator("#start-btn")).toBeVisible();
+});
+
+test("the results have the same button, and Play from its sheet keeps the streak bonus", async ({ page }) => {
+  await h.openApp(page);
+  await h.startNormalGame(page);
+  await h.playRound(page, { correctAnswers: 10 });
+  await h.expectSummary(page);
+  await page.clock.runFor(16_000);
+  const button = page.locator("#summary-setup-btn");
+  await expect(button).toHaveText("Classic · Medium · Whole Bible");
+  await h.openSetup(page, button);
+  await page.locator('.setup-type[data-type="blitz"]').click();
+  await expect(page.locator("#setup-mode-detail")).toContainText("10 sec");
+  await page.locator("#setup-play").click();
+  await h.finishCountdown(page);
+  await expect(page.locator("#streak-hud-count")).toContainText("10");
+});
+
+test("with Party set up, Play on Home goes to picking players", async ({ page }) => {
+  await h.openApp(page);
+  await pickGame(page, "party");
+  await page.keyboard.press("Escape");
+  await page.locator("#start-btn").click();
+  await expect(page.locator("#party-page")).toBeVisible();
 });

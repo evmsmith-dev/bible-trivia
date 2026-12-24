@@ -138,12 +138,8 @@
 
     <div class="home-spacer"></div>
 
-    <!-- What Play starts: the kind of game, the difficulty and the topic. -->
-    <div class="round-chips">
-      <button type="button" class="mode-chip" data-chip="type"></button>
-      <button type="button" id="mode-chip" class="mode-chip" data-chip="mode" aria-label="Difficulty mode: Medium. Change difficulty"><span class="mode-dot is-medium" aria-hidden="true"></span><span>Medium</span><svg class="icon" aria-hidden="true"><use href="#i-chevron-down"/></svg></button>
-      <button type="button" class="mode-chip" data-chip="topic"></button>
-    </div>
+    <!-- What Play starts: game, difficulty and topic, in one button that opens a sheet. -->
+    <button type="button" id="setup-btn" class="setup-btn" aria-haspopup="dialog"></button>
     <button type="button" id="start-btn"><svg class="icon" aria-hidden="true"><use href="#i-play"/></svg> Play</button>
 
     <nav id="home-links" aria-label="More">
@@ -241,34 +237,36 @@
     </div>
   </div>
 
-  <!-- ==================== Difficulty (sheet from the bottom; opened by the difficulty buttons) ==================== -->
-  <div id="difficulty-sheet" class="sheet-overlay" style="display:none;">
+  <!-- ==================== Set up your game (sheet from the bottom), and its topic list on top ==================== -->
+  <div id="setup-sheet" class="sheet-overlay" style="display:none;">
     <div class="sheet-backdrop" data-overlay-close></div>
-    <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="difficulty-title">
+    <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="setup-title">
       <div class="sheet-handle" aria-hidden="true"></div>
       <button type="button" class="sheet-close" data-overlay-close aria-label="Close"><svg class="icon" aria-hidden="true"><use href="#i-x"/></svg></button>
-      <h2 id="difficulty-title" tabindex="-1">Choose difficulty</h2>
-      <!-- Options generated from config.MODES -->
-      <div id="difficulty-options" class="difficulty-options" role="radiogroup" aria-labelledby="difficulty-title"></div>
-    </div>
-  </div>
-
-  <!-- ==================== Ways to play, and topics (sheets from the bottom) ==================== -->
-  <div id="type-sheet" class="sheet-overlay" style="display:none;">
-    <div class="sheet-backdrop" data-overlay-close></div>
-    <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="type-title">
-      <div class="sheet-handle" aria-hidden="true"></div>
-      <button type="button" class="sheet-close" data-overlay-close aria-label="Close"><svg class="icon" aria-hidden="true"><use href="#i-x"/></svg></button>
-      <h2 id="type-title" tabindex="-1">Choose a game</h2>
-      <div id="type-options" class="difficulty-options" role="radiogroup" aria-labelledby="type-title"></div>
+      <h2 id="setup-title" tabindex="-1">Set up your game</h2>
+      <!-- Filled from config.GAME_TYPES, MODES and TOPICS (features/round-setup.js) -->
+      <div id="setup-types" class="setup-types" role="radiogroup" aria-label="Game"></div>
+      <h3 id="setup-level-title">Difficulty</h3>
+      <div class="setup-level">
+        <div id="setup-level-choice">
+          <div id="setup-modes" class="setup-modes" role="radiogroup" aria-labelledby="setup-level-title"></div>
+          <p id="setup-mode-detail" class="setup-mode-detail" aria-live="polite"></p>
+        </div>
+        <p id="setup-level-note" class="setup-level-note">It starts easy and gets harder. No points, just your longest run.</p>
+      </div>
+      <h3 id="setup-topic-title">Topic</h3>
+      <button type="button" id="setup-topic" class="setup-topic" aria-haspopup="dialog"></button>
+      <div class="setup-actions"><button type="button" id="setup-play"></button></div>
     </div>
   </div>
   <div id="topic-sheet" class="sheet-overlay" style="display:none;">
     <div class="sheet-backdrop" data-overlay-close></div>
     <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="topic-title">
       <div class="sheet-handle" aria-hidden="true"></div>
-      <button type="button" class="sheet-close" data-overlay-close aria-label="Close"><svg class="icon" aria-hidden="true"><use href="#i-x"/></svg></button>
-      <h2 id="topic-title" tabindex="-1">Choose a topic</h2>
+      <div class="topic-head">
+        <button type="button" class="page-back" data-overlay-close aria-label="Back to game setup"><svg class="icon" aria-hidden="true"><use href="#i-back"/></svg></button>
+        <h2 id="topic-title" tabindex="-1">Choose a topic</h2>
+      </div>
       <div id="topic-options" class="topic-options" role="radiogroup" aria-labelledby="topic-title"></div>
     </div>
   </div>
@@ -370,17 +368,17 @@
           <ul id="howto-mode-list"></ul>
           <ul>
             <li>Correct answers also earn a <b>speed bonus</b> (up to double the base points) and a <b>streak bonus</b>.</li>
-            <li>Change it anytime by tapping the mode just above <b>Play</b> (on Home, and after a round).</li>
+            <li>Change it anytime by tapping the button just above <b>Play</b> (on Home, and after a round).</li>
           </ul>
         </details>
 
         <details class="howto-section">
           <summary>Games and topics</summary>
           <ul>
-            <li>The buttons just above <b>Play</b> choose the game, the difficulty and the topic.</li>
+            <li>The button just above <b>Play</b> shows your game, difficulty and topic. Tap it to change them.</li>
             <li><b>Classic:</b> 10 questions. These rounds fill your high scores.</li>
-            <li><b>Survival:</b> keep going until your first miss. Questions start easy and end up hard. Your longest run is saved.</li>
-            <li><b>Blitz:</b> 10 questions with 10 seconds each. Your best score is saved.</li>
+            <li><b>Survival:</b> keep going until your first miss. Questions start easy and end up hard. There are no points; your longest run is saved.</li>
+            <li><b>Blitz:</b> 10 questions with 10 seconds each. Faster answers earn more points, and your best score is saved.</li>
             <li><b>Party:</b> 2 to 6 people pass this device around, taking turns. Party games don't change anyone's scores, level or Practice list.</li>
             <li><b>Topics:</b> play the whole Bible or one part of it, such as the Gospels, the Prophets or the Books of the Bible.</li>
           </ul>

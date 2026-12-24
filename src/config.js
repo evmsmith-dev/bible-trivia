@@ -101,8 +101,8 @@ export const GAME_MODE_PARTY = "party";
 /** The ways to play behind the game button on Home. Party opens its own page to pick players. */
 export const GAME_TYPES = {
   [GAME_MODE_NORMAL]: { label: "Classic", icon: "play", detail: "10 questions. Beat your high score." },
-  [GAME_MODE_SURVIVAL]: { label: "Survival", icon: "flame", detail: "Keep going until you miss one. It gets harder as you go." },
-  [GAME_MODE_BLITZ]: { label: "Blitz", icon: "zap", detail: "10 questions, 10 seconds each." },
+  [GAME_MODE_SURVIVAL]: { label: "Survival", icon: "flame", detail: "Keep going until you miss one." },
+  [GAME_MODE_BLITZ]: { label: "Blitz", icon: "zap", detail: "10 seconds each. Speed earns points." },
   [GAME_MODE_PARTY]: { label: "Party", icon: "users", detail: "2 to 6 players take turns on this device." },
 };
 

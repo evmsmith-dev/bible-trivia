@@ -48,16 +48,17 @@ test("the phone's Back gesture closes pages and sheets instead of leaving the ap
   await expect(page.locator("#start-btn")).toBeVisible();
 });
 
-test("the difficulty picker lists every mode from the config; Settings has no difficulty", async ({ page }) => {
-  await page.locator("#mode-chip").click();
-  const options = page.locator(".difficulty-option");
-  await expect(options).toHaveCount(4);
-  await expect(page.locator('.difficulty-option[data-mode="medium"]')).toHaveAttribute("aria-checked", "true");
-  await expect(page.locator('.difficulty-option[data-mode="medium"]')).toBeFocused();
-  await expect(page.locator('.difficulty-option[data-mode="superHard"]')).toContainText("250 pts · 18 sec");
-  await page.locator('.difficulty-option[data-mode="superHard"]').click();
-  await expect(page.locator("#difficulty-sheet")).toBeHidden();
-  await expect(page.locator("#mode-chip")).toHaveText("Super Hard");
+test("the setup sheet lists every difficulty from the config; Settings has no difficulty", async ({ page }) => {
+  await h.openSetup(page);
+  await expect(page.locator("#setup-types .is-selected")).toBeFocused();
+  await expect(page.locator(".setup-mode")).toHaveCount(4);
+  await expect(page.locator('.setup-mode[data-mode="medium"]')).toHaveAttribute("aria-checked", "true");
+  await page.locator('.setup-mode[data-mode="superHard"]').click();
+  await expect(page.locator('.setup-mode[data-mode="medium"]')).toHaveAttribute("aria-checked", "false");
+  await expect(page.locator("#setup-mode-detail")).toContainText("250 pts · 18 sec");
+  await page.keyboard.press("Escape");
+  await expect(page.locator("#setup-btn")).toHaveText("Classic · Super Hard · Whole Bible");
+  await expect(page.locator("#setup-btn")).toHaveAttribute("aria-label", /^Game setup: Classic, Super Hard, Whole Bible/);
 
   await h.openSettings(page);
   await expect(page.locator("#settings-overlay")).not.toContainText(/difficulty/i);
@@ -80,7 +81,7 @@ test("Home: avatar top right, difficulty just above Start, and a Scores / Settin
   expect(avatar.x).toBeGreaterThan(brand.x + brand.width); // to the right of the name
   expect(Math.abs(avatar.y + avatar.height / 2 - (brand.y + brand.height / 2))).toBeLessThan(8); // same row
 
-  const mode = await page.locator("#welcome .round-chips").boundingBox(); // the game, difficulty and topic buttons
+  const mode = await page.locator("#setup-btn").boundingBox();
   const start = await page.locator("#start-btn").boundingBox();
   expect(mode.y + mode.height).toBeLessThanOrEqual(start.y); // difficulty first, then Start
   expect(Math.abs((mode.x + mode.width / 2) - (start.x + start.width / 2))).toBeLessThan(4);
