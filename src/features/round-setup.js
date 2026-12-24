@@ -1,11 +1,13 @@
-// What the next round will be: the buttons above Play (game, difficulty, topic), the sheets for
-// choosing a game and a topic, and the Party page where players are picked.
-import { GAME_MODE_NORMAL, GAME_MODE_PARTY, GAME_MODE_SURVIVAL, GAME_TYPES, MODES, PARTY, PLAYER_NAME, TOPICS } from "../config.js";
+// What the next round will be: the button above Play, the "Set up your game" sheet it opens (game,
+// difficulty, topic), and the Party page where players are picked.
+import {
+  BLITZ, GAME_MODE_BLITZ, GAME_MODE_NORMAL, GAME_MODE_PARTY, GAME_MODE_SURVIVAL, GAME_TYPES, MODES, MODE_KEYS, PARTY, PLAYER_NAME, TOPICS,
+} from "../config.js";
 import { getAvatar, normalizeMode, sanitizePlayerName } from "../lib/records.js";
 import { normalizeTopic, questionsForTopic } from "../lib/topics.js";
 import { escapeHtml } from "../lib/utils.js";
 import { state } from "../state.js";
-import { getActivePlayerId, listPlayers, readRoundSetup, writeRoundSetup } from "../storage/store.js";
+import { getActivePlayerId, listPlayers, readRoundSetup, save, writeRoundSetup } from "../storage/store.js";
 import { byId } from "../ui/dom.js";
 import { icon, modeDot } from "../ui/icons.js";
 import { closeOverlay, openOverlay } from "../ui/overlay.js";
@@ -14,67 +16,116 @@ import { avatarHtml } from "./player.js";
 /** The questions the chosen topic allows. */
 export const topicQuestions = () => questionsForTopic(state.questions, state.topic);
 
-const savedType = (type) => (Object.hasOwn(GAME_TYPES, type) && type !== GAME_MODE_PARTY ? type : GAME_MODE_NORMAL);
-
 /** Loads the active player's last choices (at startup, and when someone else starts playing). */
 export function loadRoundSetup() {
   const saved = readRoundSetup();
-  state.gameType = savedType(saved.type);
+  state.gameType = Object.hasOwn(GAME_TYPES, saved.type) ? saved.type : GAME_MODE_NORMAL;
   state.topic = normalizeTopic(saved.topic);
+}
+
+/** The button above Play, on Home and on the results: "Classic · Medium · Whole Bible".
+ *  Survival sets its own difficulty, so it leaves that out. */
+export function renderSetupButtons() {
+  const type = GAME_TYPES[state.gameType].label;
+  const topic = TOPICS[state.topic];
+  const mode = state.gameType === GAME_MODE_SURVIVAL ? [] : [MODES[normalizeMode(state.difficultyMode)].label];
+  document.querySelectorAll(".setup-btn").forEach((button) => {
+    button.innerHTML = `<span class="setup-btn-text"><strong>${type}</strong> · ${[...mode, topic.short || topic.label].map(escapeHtml).join(" · ")}</span>${icon("chevron-down")}`;
+    button.setAttribute("aria-label", `Game setup: ${[type, ...mode, topic.label].join(", ")}. Change`);
+  });
+}
+
+// ---------- the "Set up your game" sheet ----------
+// Choices apply (and are remembered) as they're tapped; Play starts the round from here.
+
+let startRound = () => {};
+let keepStreak = false; // opened from the results, where Play carries the streak bonus on
+
+const radio = (selected) => `role="radio" aria-checked="${selected}"`;
+
+function select(container, attribute, value) {
+  byId(container).querySelectorAll(`[data-${attribute}]`).forEach((button) => {
+    const selected = button.dataset[attribute] === value;
+    button.classList.toggle("is-selected", selected);
+    button.setAttribute("aria-checked", String(selected));
+  });
+}
+
+/** Updates the open sheet in place, so a tapped button keeps its press animation and focus. */
+function syncSetup() {
+  const mode = normalizeMode(state.difficultyMode);
+  const m = MODES[mode];
+  const survival = state.gameType === GAME_MODE_SURVIVAL;
+  const seconds = state.gameType === GAME_MODE_BLITZ ? BLITZ.seconds : m.seconds;
+  select("setup-types", "type", state.gameType);
+  select("setup-modes", "mode", mode);
+  byId("setup-mode-detail").textContent = `${m.questionsText} · ${m.basePoints} pts · ${seconds} sec${m.levelWeight > 1 ? ` · ${m.levelWeight}× level` : ""}`;
+  // Both stay in the layout, so the sheet doesn't jump when Survival is tapped.
+  byId("setup-level-choice").classList.toggle("is-away", survival);
+  byId("setup-level-note").classList.toggle("is-away", !survival);
+  byId("setup-topic").innerHTML = `<span>${escapeHtml(TOPICS[state.topic].label)}</span>${icon("next")}`;
+  byId("setup-topic").setAttribute("aria-label", `Topic: ${TOPICS[state.topic].label}. Change topic`);
+  byId("setup-play").innerHTML = state.gameType === GAME_MODE_PARTY ? `${icon("users")} Choose players` : `${icon("play")} Play`;
 }
 
 function choose(change) {
   Object.assign(state, change);
   writeRoundSetup({ type: state.gameType, topic: state.topic });
-  renderRoundChips();
+  if (change.difficultyMode) save({ settings: { difficultyMode: state.difficultyMode } });
+  renderSetupButtons();
+  syncSetup();
 }
 
-/** The three buttons above Play, on Home and on the results. Survival sets its own difficulty. */
-export function renderRoundChips() {
-  const mode = normalizeMode(state.difficultyMode);
-  const type = GAME_TYPES[state.gameType];
-  const topic = TOPICS[state.topic];
-  const chips = {
-    type: { html: type.label, label: `Game: ${type.label}. Change game` },
-    mode: { html: MODES[mode].label, dot: modeDot(mode), label: `Difficulty mode: ${MODES[mode].label}. Change difficulty` },
-    topic: { html: escapeHtml(topic.short || topic.label), label: `Topic: ${topic.label}. Change topic` },
-  };
-  document.querySelectorAll(".mode-chip[data-chip]").forEach((chip) => {
-    const { html, label, dot = "" } = chips[chip.dataset.chip];
-    chip.innerHTML = `${dot}<span class="chip-text">${html}</span>${icon("chevron-down")}`;
-    chip.setAttribute("aria-label", label);
-    if (chip.dataset.chip === "mode") chip.hidden = state.gameType === GAME_MODE_SURVIVAL;
-  });
+function openSetup({ fromResults = false } = {}) {
+  if (state.celebrationActive) return;
+  keepStreak = fromResults;
+  syncSetup();
+  openOverlay("setup-sheet", { initialFocus: "#setup-types .is-selected" });
+  document.querySelector("#setup-sheet .sheet").scrollTop = 0;
 }
 
-// ---------- choosing a game or a topic ----------
-
-function openTypePicker() {
-  byId("type-options").innerHTML = Object.entries(GAME_TYPES).map(([key, type]) => {
-    const selected = key === state.gameType;
-    return `
-      <button type="button" class="difficulty-option${selected ? " is-selected" : ""}" data-type="${key}" role="radio" aria-checked="${selected}">
-        <span class="type-option-icon is-${key}" aria-hidden="true">${icon(type.icon)}</span>
-        <span class="difficulty-option-text">
-          <span class="difficulty-option-name">${type.label}</span>
-          <span class="difficulty-option-detail">${type.detail}</span>
-        </span>
-        <span class="difficulty-option-check" aria-hidden="true">${selected ? "✓" : key === GAME_MODE_PARTY ? icon("next") : ""}</span>
-      </button>`;
-  }).join("");
-  openOverlay("type-sheet", { initialFocus: ".difficulty-option.is-selected" });
-}
-
-function openTopicPicker() {
-  byId("topic-options").innerHTML = Object.entries(TOPICS).map(([key, topic]) => {
-    const selected = key === state.topic;
-    return `
-      <button type="button" class="topic-option${selected ? " is-selected" : ""}" data-topic="${key}" role="radio" aria-checked="${selected}">
-        <span class="topic-option-name">${escapeHtml(topic.label)}</span>
-        <span class="topic-option-detail">${escapeHtml(topic.detail)}</span>
-      </button>`;
-  }).join("");
+/** The topic list opens over the setup sheet, at least as tall, so it reads as the next page of
+ *  the same sheet. Being its own overlay, Back and Escape return to the setup. */
+function openTopics() {
+  document.querySelector("#topic-sheet .sheet").style.minHeight = `${document.querySelector("#setup-sheet .sheet").offsetHeight}px`;
+  select("topic-options", "topic", state.topic);
   openOverlay("topic-sheet", { initialFocus: ".topic-option.is-selected" });
+}
+
+function initSetupSheet() {
+  byId("setup-types").innerHTML = Object.entries(GAME_TYPES).map(([key, type]) => `
+    <button type="button" class="setup-type" data-type="${key}" ${radio(false)}>
+      <span class="setup-type-name"><span class="type-option-icon is-${key}" aria-hidden="true">${icon(type.icon)}</span>${type.label}</span>
+      <span class="setup-type-detail">${type.detail}</span>
+    </button>`).join("");
+  byId("setup-modes").innerHTML = MODE_KEYS.map((mode) => `
+    <button type="button" class="setup-mode" data-mode="${mode}" aria-label="${MODES[mode].label}" ${radio(false)}>${modeDot(mode)}${MODES[mode].shortLabel}</button>`).join("");
+  byId("topic-options").innerHTML = Object.entries(TOPICS).map(([key, topic]) => `
+    <button type="button" class="topic-option" data-topic="${key}" ${radio(false)}>
+      <span class="topic-option-name">${escapeHtml(topic.label)}</span>
+      <span class="topic-option-detail">${escapeHtml(topic.detail)}</span>
+    </button>`).join("");
+
+  byId("setup-btn").addEventListener("click", () => openSetup());
+  byId("setup-types").addEventListener("click", (event) => {
+    const type = event.target.closest("[data-type]")?.dataset.type;
+    if (type) choose({ gameType: type });
+  });
+  byId("setup-modes").addEventListener("click", (event) => {
+    const mode = event.target.closest("[data-mode]")?.dataset.mode;
+    if (mode) choose({ difficultyMode: normalizeMode(mode) });
+  });
+  byId("setup-topic").addEventListener("click", openTopics);
+  byId("topic-options").addEventListener("click", (event) => {
+    const topic = event.target.closest("[data-topic]")?.dataset.topic;
+    if (!topic) return;
+    choose({ topic });
+    closeOverlay("topic-sheet");
+  });
+  byId("setup-play").addEventListener("click", () => {
+    closeOverlay("setup-sheet");
+    startRound({ keepStreak });
+  });
 }
 
 // ---------- Party ----------
@@ -148,23 +199,11 @@ function addGuest() {
   renderParty();
 }
 
-export function initRoundSetup({ onPartyStart }) {
+/** `onPlay` starts what's set up; `onPartyStart` starts a party with the players picked. */
+export function initRoundSetup({ onPlay, onPartyStart }) {
+  startRound = onPlay;
   startParty = onPartyStart;
-  document.querySelector('#welcome [data-chip="type"]').addEventListener("click", openTypePicker);
-  document.querySelector('#welcome [data-chip="topic"]').addEventListener("click", openTopicPicker);
-  byId("type-options").addEventListener("click", (event) => {
-    const type = event.target.closest("[data-type]")?.dataset.type;
-    if (!type) return;
-    closeOverlay("type-sheet");
-    if (type === GAME_MODE_PARTY) openParty();
-    else choose({ gameType: type });
-  });
-  byId("topic-options").addEventListener("click", (event) => {
-    const topic = event.target.closest("[data-topic]")?.dataset.topic;
-    if (!topic) return;
-    choose({ topic });
-    closeOverlay("topic-sheet");
-  });
+  initSetupSheet();
   byId("party-page").addEventListener("click", (event) => {
     const button = event.target.closest("button");
     if (!button || button.disabled) return;
@@ -185,9 +224,8 @@ export function initRoundSetup({ onPartyStart }) {
   byId("party-page").addEventListener("submit", (event) => { event.preventDefault(); addGuest(); });
 }
 
-/** Wires the same buttons on the results screen (it's redrawn after each round). */
-export function wireSummaryChips(root) {
-  renderRoundChips();
-  root.querySelector('[data-chip="type"]')?.addEventListener("click", () => { if (!state.celebrationActive) openTypePicker(); });
-  root.querySelector('[data-chip="topic"]')?.addEventListener("click", () => { if (!state.celebrationActive) openTopicPicker(); });
+/** Wires the same button on the results screen (it's redrawn after each round). */
+export function wireSummarySetup() {
+  renderSetupButtons();
+  byId("summary-setup-btn")?.addEventListener("click", () => openSetup({ fromResults: true }));
 }

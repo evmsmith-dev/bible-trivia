@@ -14,7 +14,7 @@ export const PRESSABLE = "button, [role=\"button\"], .option";
 const CHANGES_SCREEN = [
   "#start-btn", "#restart-same", "#daily-retry-btn", "#practice-again-btn", "#summary-review-btn",
   "#restart-change", "#practice-next-btn", "#home-links button", ".daily-card", ".practice-card",
-  ".page-back", "#quit-btn", "#review-continue", "#party-ready-btn", "#party-start",
+  ".page-back", "#quit-btn", "#review-continue", "#party-ready-btn", "#party-start", "#setup-play",
 ].join(", ");
 
 export function initPressFeedback(root = document) {

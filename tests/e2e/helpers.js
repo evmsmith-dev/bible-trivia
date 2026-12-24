@@ -82,12 +82,17 @@ export async function openScores(page) {
   await expect(page.locator("#scores-page")).toBeVisible();
 }
 
-/** Chooses a difficulty with a "🟠 Medium ▾" button (Home's, unless another is given). */
-export async function chooseDifficulty(page, mode, chip = page.locator("#mode-chip")) {
-  await chip.click();
-  await expect(page.locator("#difficulty-sheet")).toBeVisible();
-  await page.locator(`.difficulty-option[data-mode="${mode}"]`).click();
-  await expect(page.locator("#difficulty-sheet")).toBeHidden(); // choosing closes the picker
+/** Opens "Set up your game" from the button above Play (Home's, unless another is given). */
+export async function openSetup(page, button = page.locator("#setup-btn")) {
+  await button.click();
+  await expect(page.locator("#setup-sheet")).toBeVisible();
+}
+
+export async function chooseDifficulty(page, mode, button) {
+  await openSetup(page, button);
+  await page.locator(`.setup-mode[data-mode="${mode}"]`).click();
+  await page.keyboard.press("Escape"); // choices are kept as they're tapped
+  await expect(page.locator("#setup-sheet")).toBeHidden();
 }
 
 /** Settings (⚙️ on Home). */

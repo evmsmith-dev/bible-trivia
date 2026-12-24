@@ -59,7 +59,7 @@ test.describe("player and settings", () => {
 
   test("difficulty mode persists and changes the timer", async ({ page }) => {
     await h.chooseDifficulty(page, "hard");
-    await expect(page.locator("#mode-chip")).toHaveText("Hard");
+    await expect(page.locator("#setup-btn")).toHaveText("Classic · Hard · Whole Bible");
 
     await page.reload();
     await h.waitForReady(page);
@@ -68,14 +68,14 @@ test.describe("player and settings", () => {
   });
 
   test("the mode button on Home shows the difficulty and changes it", async ({ page }) => {
-    const chip = page.locator("#mode-chip");
-    await expect(chip).toHaveText("Medium");
+    const chip = page.locator("#setup-btn");
+    await expect(chip).toHaveText("Classic · Medium · Whole Bible");
     await h.chooseDifficulty(page, "easy");
-    await expect(chip).toHaveText("Easy");
+    await expect(chip).toHaveText("Classic · Easy · Whole Bible");
 
     await page.reload();
     await h.waitForReady(page);
-    await expect(chip).toHaveText("Easy");
+    await expect(chip).toHaveText("Classic · Easy · Whole Bible");
   });
 
   test("reset player clears progress", async ({ page }) => {
@@ -135,9 +135,9 @@ test("data saved by the previous version still loads; an inflated level counter 
   await expect(page.locator(".game-list").first().locator(".game-row")).toHaveCount(5);
   await expect(page.locator(".game-list").first()).toContainText("Jan 2"); // old-style dates still read well
   await page.keyboard.press("Escape");
-  await expect(page.locator("#mode-chip")).toHaveText("Super Hard");
-  await page.locator("#mode-chip").click();
-  await expect(page.locator('.difficulty-option[data-mode="superHard"]')).toHaveAttribute("aria-checked", "true");
+  await expect(page.locator("#setup-btn")).toHaveText("Classic · Super Hard · Whole Bible");
+  await page.locator("#setup-btn").click();
+  await expect(page.locator('.setup-mode[data-mode="superHard"]')).toHaveAttribute("aria-checked", "true");
 });
 
 test("right answers on Hard and Super Hard count double and triple toward levels", async ({ page }) => {
@@ -160,8 +160,11 @@ test("right answers on Hard and Super Hard count double and triple toward levels
   await expect(page.locator("#home-level-to-go")).toHaveText("9 to go"); // Level 2 starts at 25 points
 
   // The difficulty picker says so.
-  await page.locator("#mode-chip").click();
-  await expect(page.locator('.difficulty-option[data-mode="hard"]')).toContainText("2× level");
-  await expect(page.locator('.difficulty-option[data-mode="superHard"]')).toContainText("3× level");
-  await expect(page.locator('.difficulty-option[data-mode="easy"]')).not.toContainText("level");
+  await page.locator("#setup-btn").click();
+  const detail = page.locator("#setup-mode-detail");
+  await expect(detail).toContainText("3× level"); // Super Hard is chosen
+  await page.locator('.setup-mode[data-mode="hard"]').click();
+  await expect(detail).toContainText("2× level");
+  await page.locator('.setup-mode[data-mode="easy"]').click();
+  await expect(detail).not.toContainText("level");
 });

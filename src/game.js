@@ -28,8 +28,7 @@ import { isDailyBonusActive, prepareDailyChallenge, recordDailyResult, renderDai
 import { avatarHtml, getPlayerLevel, renderPlayerCards } from "./features/player.js";
 import { checkNewBadges, newBadgesHtml } from "./features/badges.js";
 import { openStats } from "./features/stats.js";
-import { openDifficultyPicker } from "./features/settings.js";
-import { topicQuestions, wireSummaryChips } from "./features/round-setup.js";
+import { openParty, topicQuestions, wireSummarySetup } from "./features/round-setup.js";
 import { CLEAR_PRACTICE_CONFIRM, clearPractice, isPracticeOn, practiceCount, renderPracticeCard } from "./features/practice.js";
 import { askConfirm } from "./ui/confirm.js";
 import { showUpdateBannerIfReady } from "./ui/update-banner.js";
@@ -151,6 +150,8 @@ function beginRound({ mode, questions, dailyRecord = null, attemptNumber = 1, pa
   clearPause();
   // Practice hides the timer, points and streak (see styles.css) and says so on End Round.
   byId("question-container").classList.toggle("is-practice", mode === GAME_MODE_PRACTICE);
+  // Survival is about the run, not points, so it hides the score and the streak bonus.
+  byId("question-container").classList.toggle("is-survival", mode === GAME_MODE_SURVIVAL);
   byId("quit-text").textContent = mode === GAME_MODE_PRACTICE
     ? "Questions you've already got right stay off your practice list."
     : mode === GAME_MODE_PARTY
@@ -161,10 +162,14 @@ function beginRound({ mode, questions, dailyRecord = null, attemptNumber = 1, pa
   showQuestion();
 }
 
-/** Starts what the buttons above Play say: Classic, Survival or Blitz, on the chosen topic.
+/** Starts what the button above Play says: Classic, Survival or Blitz, on the chosen topic.
  *  `keepStreak` is true for "Play again" from the summary. */
 export function startNormalGame({ keepStreak = false } = {}) {
   if (state.celebrationActive || !state.questions.length) return;
+  if (state.gameType === GAME_MODE_PARTY) {
+    openParty(); // pick the players first; it starts the game
+    return;
+  }
   if (!keepStreak) resetBonusStreak();
   showScreen("game");
   const mode = state.gameType;
@@ -234,7 +239,7 @@ function renderProgress() {
     const turn = isParty() ? Math.floor(game.index / game.party.players.length) + 1 : 0;
     el.progress.textContent = player
       ? `${player.name} | Question ${turn} of ${game.party.perPlayer} | Score: ${player.score}`
-      : `Survival | Question ${game.index + 1} | Correct: ${game.correct} | Score: ${game.score}`;
+      : `Survival | Question ${game.index + 1} | Correct: ${game.correct}`;
     el.scoreDisplay.innerHTML = `${icon("star")} ${(player || game).score.toLocaleString()}`;
     el.progressDots.innerHTML = player
       ? `<span class="turn-chip"><span class="turn-avatar" aria-hidden="true">${avatarHtml(player.avatar)}</span><strong>${escapeHtml(player.name)}</strong> ${turn} of ${game.party.perPlayer}</span>`
@@ -285,9 +290,16 @@ function fillQuestionBlank(answer) {
  * scroll, the question text steps down in size until everything fits (to no less than 60%).
  */
 function fitQuestion() {
-  // No transition, so each new size applies at once and can be measured (with "reduce motion"
-  // on, every element gets a tiny transition that would otherwise hide the change).
-  el.question.style.transition = "none";
+  // No transitions while measuring, so each new size and the panel's padding apply at once
+  // (with "reduce motion" on, every element gets a tiny transition that would hide the change).
+  const container = byId("question-container");
+  container.classList.add("is-fitting");
+  sizeQuestion(container);
+  void container.offsetHeight; // settle the final sizes before transitions come back
+  container.classList.remove("is-fitting");
+}
+
+function sizeQuestion(container) {
   el.question.style.fontSize = "";
   const root = document.documentElement;
   // The window's real height, as measured in index.html (--app-vh is 1% of it). Some Android
@@ -300,7 +312,6 @@ function fitQuestion() {
   const bodyStyle = getComputedStyle(document.body);
   const overflows = () => document.body.offsetHeight + parseFloat(bodyStyle.marginTop) + parseFloat(bodyStyle.marginBottom) > height;
   // A long question first gives up the question panel's padding, then its text shrinks.
-  const container = byId("question-container");
   container.classList.remove("is-tight");
   if (!state.game.active || !overflows()) return;
   container.classList.add("is-tight");
@@ -653,7 +664,12 @@ function handleAnswer(selectedButton) {
     if (points.speedBonus) parts.push(`+${points.speedBonus} speed`);
     if (points.streakBonus) parts.push(`+${points.streakBonus} streak`);
     if (points.dailyBonus) parts.push(`+${points.dailyBonus} daily`);
-    showFeedback(`+${points.total} pts`, "correct", parts.join(" · "));
+    if (isSurvival()) {
+      const best = state.playerStats.bestSurvival;
+      showFeedback("Right!", "correct", best && game.correct > best ? `New best: ${game.correct} in a row` : `${game.correct} in a row`);
+    } else {
+      showFeedback(`+${points.total} pts`, "correct", parts.join(" · "));
+    }
     updateStreakHud({ animate: true });
     vibrate(VIBRATION.correct);
     playSound("correct");
@@ -995,7 +1011,8 @@ function renderSummary({ percent, isDaily = false, dailyResult = null, newBadges
       <p class="summary-score" aria-label="${survival ? `${game.correct} right in a row` : `${game.correct} of ${QUESTIONS_PER_GAME} right, ${percent}%`}">
         ${survival ? scoreRingHtml(game.correct, Math.max(best.value, 1), "right in a row") : scoreRingHtml(game.correct, QUESTIONS_PER_GAME)}
       </p>
-      <p class="summary-points"><span id="summary-points">${game.score.toLocaleString()}</span> points${best ? ` · ${best.isNew ? "New best!" : `Best ${best.value.toLocaleString()}`}` : ""}</p>
+      <p class="summary-points">${survival ? (best.isNew ? "Your longest run yet" : `Your best run: ${best.value}`)
+    : `<span id="summary-points">${game.score.toLocaleString()}</span> points${best ? ` · ${best.isNew ? "New best score!" : `Best score ${best.value.toLocaleString()}`}` : ""}`}</p>
       ${dots}
       ${newBadgesHtml(newBadges)}
     </header>
@@ -1003,11 +1020,7 @@ function renderSummary({ percent, isDaily = false, dailyResult = null, newBadges
     <button type="button" id="summary-review-btn">${icon("book")} Review answers</button>
     ${carryBanner}
     <div class="summary-spacer"></div>
-    ${isDaily ? "" : `<div class="round-chips">
-      <button type="button" class="mode-chip" data-chip="type"></button>
-      <button type="button" id="summary-mode-chip" class="mode-chip" data-chip="mode"></button>
-      <button type="button" class="mode-chip" data-chip="topic"></button>
-    </div>`}
+    ${isDaily ? "" : '<button type="button" id="summary-setup-btn" class="setup-btn" aria-haspopup="dialog"></button>'}
     <div class="summary-actions${isDaily ? " is-daily" : ""}">${summaryActionsHtml(isDaily, dailyResult?.passed)}</div>`;
 
   byId("restart-same")?.addEventListener("click", () => {
@@ -1017,15 +1030,12 @@ function renderSummary({ percent, isDaily = false, dailyResult = null, newBadges
     if (!state.celebrationActive) startDailyGame();
   });
   countUp(el.summary.querySelector(".summary-score-big"), game.correct, { duration: 500 });
-  countUp(byId("summary-points"), game.score, { duration: 900 });
+  if (!survival) countUp(byId("summary-points"), game.score, { duration: 900 });
   byId("restart-change").addEventListener("click", () => {
     if (!state.celebrationActive) goHome();
   });
-  // Change the difficulty for the next round; Play then uses it.
-  wireSummaryChips(el.summary);
-  byId("summary-mode-chip")?.addEventListener("click", () => {
-    if (!state.celebrationActive) openDifficultyPicker();
-  });
+  // Change the game, difficulty or topic for the next round; Play then uses it.
+  wireSummarySetup();
   byId("summary-badges-btn")?.addEventListener("click", () => {
     if (!state.celebrationActive) openStats({ section: "badges" });
   });
@@ -1055,9 +1065,14 @@ function renderPartySummary() {
     </header>
     <button type="button" id="summary-review-btn">${icon("book")} Review answers</button>
     <div class="summary-spacer"></div>
+    <button type="button" id="summary-setup-btn" class="setup-btn" aria-haspopup="dialog"></button>
     <div class="summary-actions">${summaryActionsHtml(false)}</div>`;
+  wireSummarySetup();
   const { players } = game.party;
-  byId("restart-same").addEventListener("click", () => startPartyGame({ players, perPlayer }));
+  byId("restart-same").addEventListener("click", () => {
+    if (state.gameType === GAME_MODE_PARTY) startPartyGame({ players, perPlayer }); // the same people again
+    else startNormalGame();
+  });
   byId("restart-change").addEventListener("click", goHome);
   byId("summary-review-btn").addEventListener("click", showReview);
 }

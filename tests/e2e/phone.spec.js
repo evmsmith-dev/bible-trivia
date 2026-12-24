@@ -150,7 +150,7 @@ test("the summary spreads over the whole screen on a tall phone", async ({ page 
   const title = await page.locator(".summary-headline").boundingBox();
   const play = await page.locator("#restart-same").boundingBox();
   const home = await page.locator("#restart-change").boundingBox();
-  const chip = await page.locator("#summary-mode-chip").boundingBox();
+  const chip = await page.locator("#summary-setup-btn").boundingBox();
   expect(title.y).toBeLessThan(795 * 0.2); // the result starts near the top…
   expect(play.y + play.height).toBeGreaterThan(795 * 0.75); // …and the next step sits low, near the thumb
   expect(play.height).toBeGreaterThanOrEqual(56);

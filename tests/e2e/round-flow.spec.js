@@ -89,11 +89,11 @@ test("the summary's mode button changes the difficulty for the next round", asyn
   await h.expectSummary(page);
   await page.clock.runFor(16000); // let any celebration finish
 
-  const chip = page.locator("#summary-mode-chip");
-  await expect(chip).toHaveText("Medium");
+  const chip = page.locator("#summary-setup-btn");
+  await expect(chip).toHaveText("Classic · Medium · Whole Bible");
   await h.chooseDifficulty(page, "hard", chip);
-  await expect(chip).toHaveText("Hard");
-  await expect(page.locator("#mode-chip")).toHaveText("Hard"); // Home matches
+  await expect(chip).toHaveText("Classic · Hard · Whole Bible");
+  await expect(page.locator("#setup-btn")).toHaveText("Classic · Hard · Whole Bible"); // Home matches
 
   await page.locator("#restart-same").click();
   await h.finishCountdown(page);
