@@ -150,3 +150,22 @@ for (const [opener, overlay] of [
     await expect(page.locator(overlay)).toBeHidden();
   });
 }
+
+test("an answer stays still with the mouse resting on its edge", async ({ page, isMobile }) => {
+  test.skip(isMobile, "touch screens have no hover");
+  await h.openApp(page);
+  await h.startNormalGame(page);
+  await h.waitForAnswers(page);
+  await page.clock.runFor(1000);
+  const option = page.locator("#options .option").first();
+  const box = await option.boundingBox();
+  await page.mouse.move(box.x + box.width / 2, box.y + box.height - 1);
+  // The hover look must not move the button out from under the pointer, or it flickers.
+  const hovered = [];
+  for (let i = 0; i < 12; i++) {
+    await page.waitForTimeout(80);
+    await page.mouse.move(box.x + box.width / 2 + (i % 2), box.y + box.height - 1);
+    hovered.push(await option.evaluate((node) => node.matches(":hover")));
+  }
+  expect(hovered).not.toContain(false);
+});
