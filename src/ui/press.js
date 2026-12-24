@@ -8,12 +8,7 @@
 
 export const PRESS_MS = 150;
 
-export const PRESSABLE = [
-  ".option", "#start-btn", "#restart-same", "#share-daily-btn", "#daily-retry-btn", "#practice-again-btn",
-  "#summary-review-btn", "#restart-change", "#practice-next-btn", "#home-links button", ".daily-card",
-  ".practice-card", ".mode-chip", ".page-back", ".overlay-close-button", ".pref-selector button", "#quit-btn",
-  ".switch", "#review-continue",
-].join(", ");
+export const PRESSABLE = "button, [role=\"button\"], .option";
 
 // Buttons that open another screen or popup.
 const CHANGES_SCREEN = [

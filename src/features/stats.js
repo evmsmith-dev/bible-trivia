@@ -2,7 +2,7 @@
 // category, and Daily Challenge results. "Everyone" (when 2+ people play on this device):
 // everyone's best score in a mode, ranked. A full page with a back button (Android's Back
 // gesture closes it too; see ui/overlay.js).
-import { CATEGORIES, CATEGORY_EMOJIS, MODES, MODE_KEYS } from "../config.js";
+import { CATEGORIES, MODES, MODE_KEYS } from "../config.js";
 import { getAvatar, getAverageCorrectSeconds, getTopScores, normalizeMode, sanitizeDailyRecord } from "../lib/records.js";
 import { getLevel, getLevelProgress } from "../lib/scoring.js";
 import { escapeHtml } from "../lib/utils.js";
@@ -12,17 +12,17 @@ import { avatarHtml } from "./player.js";
 import { badgesSectionHtml, countEarned } from "./badges.js";
 import { byId } from "../ui/dom.js";
 import { openOverlay } from "../ui/overlay.js";
+import { categoryIcon, icon, modeDot, rankBadge } from "../ui/icons.js";
 
 const RECENT_GAMES = 10;
 const RECENT_DAILY = 7;
-const MEDALS = ["🥇", "🥈", "🥉"];
 
 let selectedMode = null;
 let view = "me"; // "me" | "everyone"
 let everyone = null; // [{ id, profile, highScores, games }] while the page is open
 
 const number = (value) => Number(value || 0).toLocaleString();
-const modeLabel = (mode) => `${MODES[mode]?.emoji || ""} ${MODES[mode]?.label || "Unknown"}`.trim();
+const modeLabel = (mode) => `${MODES[mode] ? modeDot(mode) : ""}${MODES[mode]?.label || "Unknown"}`;
 
 /** "Oct 29" (and "Oct 29, 2025" for other years). Older saved records may not be ISO dates. */
 function shortDate(timestamp, { withTime = false } = {}) {
@@ -55,7 +55,7 @@ function overviewHtml() {
   return `
     <section class="scores-section" aria-labelledby="scores-level-title">
       ${history.length || dailyStats.totalDailyAttempts ? "" : `
-      <p class="scores-welcome"><span class="scores-welcome-icon" aria-hidden="true">🌱</span>
+      <p class="scores-welcome"><span class="scores-welcome-icon" aria-hidden="true">${icon("sprout")}</span>
         <span><strong>Your scores start here</strong>Play your first round and your stats, best scores and badges will fill in.</span></p>`}
       <div class="level-card">
         <div>
@@ -71,7 +71,7 @@ function overviewHtml() {
         ${card("Games played", number(history.length))}
         ${card("Accuracy", accuracy, asked ? `${number(right)} of ${number(asked)} right` : "")}
         ${card("Best streak", number(playerStats.allTimeBestStreak), "right answers in a row")}
-        ${card("Daily streak", `${number(dailyStats.currentDailyStreak)} 🔥`, `Best: ${number(dailyStats.bestDailyStreak)} days`)}
+        ${card("Daily streak", `${number(dailyStats.currentDailyStreak)} ${icon("flame")}`, `Best: ${number(dailyStats.bestDailyStreak)} days`)}
       </div>
     </section>`;
 }
@@ -83,7 +83,7 @@ function topScoresHtml() {
   const rows = scores.length
     ? `<ol class="score-list">${scores.map((score, index) => `
         <li class="score-row">
-          <span class="score-rank" aria-label="Rank ${index + 1}">${MEDALS[index] || index + 1}</span>
+          <span class="score-rank" aria-label="Rank ${index + 1}">${rankBadge(index + 1)}</span>
           <span class="score-points">${number(score.score)}</span>
           <span class="score-meta">${score.correct}/${score.total} · ${shortDate(score.timestamp)}</span>
         </li>`).join("")}</ol>`
@@ -134,7 +134,7 @@ function categoriesHtml() {
       : `${number(right)} of ${number(answered)} right · ${allTime}`;
     return `
         <div class="category-row">
-          <span class="category-name">${CATEGORY_EMOJIS[category] || ""} ${category}</span>
+          <span class="category-name">${categoryIcon(category)} ${category}</span>
           <span class="category-percent">${percent === null ? "–" : `${percent}%`}</span>
           <div class="category-track" role="img" aria-label="${percent === null ? "Not enough answers yet" : `${percent}% right`}"><div class="category-fill" style="width:${percent ?? 0}%"></div></div>
           <span class="category-detail">${detail}</span>
@@ -159,7 +159,7 @@ function dailyHtml() {
     ? `<ul class="game-list">${records.slice(0, RECENT_DAILY).map((record) => `
         <li class="game-row daily-row">
           <span class="game-date">${dateKeyLabel(record.dateKey)}</span>
-          <span class="game-mode">${record.completed ? "✅ Completed" : "Not completed"}</span>
+          <span class="game-mode">${record.completed ? `${icon("check")} Completed` : "Not completed"}</span>
           <span class="game-score">${number(record.bestScore)}</span>
         </li>`).join("")}</ul>`
     : '<p class="scores-empty">No Daily Challenges yet. A new one is ready every day.</p>';
@@ -179,7 +179,7 @@ function modeSwitchHtml(mode) {
       <div class="mode-switch" role="group" aria-label="Difficulty mode">
         ${MODE_KEYS.map((key) => `
           <button type="button" class="mode-switch-btn${key === mode ? " active" : ""}" data-mode="${key}" aria-pressed="${key === mode}">
-            <span aria-hidden="true">${MODES[key].emoji}</span> ${MODES[key].shortLabel}
+            ${modeDot(key)}${MODES[key].shortLabel}
           </button>`).join("")}
       </div>`;
 }
@@ -193,11 +193,11 @@ function everyoneHtml() {
     .sort((a, b) => (b.best?.score ?? -1) - (a.best?.score ?? -1) || a.profile.name.localeCompare(b.profile.name));
   const rows = ranked.map((player, index) => `
       <li class="everyone-row${player.id === activeId ? " is-me" : ""}">
-        <span class="score-rank" aria-label="${player.best ? `Rank ${index + 1}` : "No score yet"}">${player.best ? MEDALS[index] || index + 1 : "–"}</span>
+        <span class="score-rank" aria-label="${player.best ? `Rank ${index + 1}` : "No score yet"}">${player.best ? rankBadge(index + 1) : "–"}</span>
         <span class="everyone-avatar" aria-hidden="true">${avatarHtml(getAvatar(player.profile.avatarId))}</span>
         <span class="everyone-name">
           <strong>${escapeHtml(player.profile.name)}${player.id === activeId ? " (you)" : ""}</strong>
-          <span class="everyone-meta">Level ${getLevel(player.profile.levelPoints)} · ${number(player.games)} ${player.games === 1 ? "game" : "games"} · 🏅 ${number(player.badges)}</span>
+          <span class="everyone-meta">Level ${getLevel(player.profile.levelPoints)} · ${number(player.games)} ${player.games === 1 ? "game" : "games"} · ${icon("award")} ${number(player.badges)}<span class="visually-hidden"> badges</span></span>
         </span>
         <span class="everyone-best">${player.best ? number(player.best.score) : "–"}</span>
       </li>`).join("");

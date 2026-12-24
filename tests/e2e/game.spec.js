@@ -18,7 +18,7 @@ test.describe("normal game", () => {
     await expect(page.locator(".summary-score")).toHaveAttribute("aria-label", "10 of 10 right, 100%");
     await expect(page.locator(".summary-score-big")).toHaveText("10");
     await expect(page.locator(".score-ring")).toHaveClass(/is-perfect/); // a gold ring for a perfect round
-    await expect(page.locator(".summary-dots")).toHaveText("✅".repeat(10));
+    await expect(page.locator(".summary-dots .pdot.done")).toHaveCount(10);
     const score = Number((await page.locator("#summary-points").textContent()).replace(/,/g, ""));
     expect(score).toBeGreaterThan(1000);
 
@@ -50,9 +50,9 @@ test.describe("normal game", () => {
     await expect(page.locator("#streak-hud")).not.toHaveClass(/is-showing/);
     await h.answer(page, { correct: true });
     await expect(page.locator("#streak-hud")).toHaveClass(/is-showing/);
-    await expect(page.locator("#streak-hud-count")).toHaveText("🔥 2");
+    await expect(page.locator("#streak-hud-count")).toHaveText("2");
     await h.answer(page, { correct: true });
-    await expect(page.locator("#streak-hud-count")).toHaveText("🔥 3 · +25"); // the bonus starts at 3
+    await expect(page.locator("#streak-hud-count")).toHaveText("3 · +25"); // the bonus starts at 3
 
     await h.waitForAnswers(page);
     await page.locator('#options .option[data-correct="false"]').first().click();
@@ -65,23 +65,23 @@ test.describe("normal game", () => {
   test("progress dots show a check for right answers and a cross for wrong ones", async ({ page }) => {
     await h.startNormalGame(page);
     const dots = page.locator("#progress-dots span");
-    await expect(dots.nth(0)).toHaveText("🔵");
+    await expect(dots.nth(0)).toHaveClass(/current/);
 
     await h.waitForAnswers(page);
     await page.locator('#options .option[data-correct="true"]').click();
-    await expect(dots.nth(0)).toHaveText("✅"); // shown right away, before moving on
+    await expect(dots.nth(0)).toHaveClass(/done/); // shown right away, before moving on
     await page.clock.runFor(3000);
 
     await h.waitForAnswers(page);
     await page.locator('#options .option[data-correct="false"]').first().click();
-    await expect(dots.nth(1)).toHaveText("❌");
+    await expect(dots.nth(1)).toHaveClass(/missed/);
     await page.clock.runFor(3000);
 
     await page.clock.runFor(26000); // let question 3 time out
-    await expect(dots.nth(2)).toHaveText("❌");
+    await expect(dots.nth(2)).toHaveClass(/missed/);
     await page.clock.runFor(3000);
-    await expect(dots.nth(3)).toHaveText("🔵");
-    await expect(dots.nth(4)).toHaveText("⚪");
+    await expect(dots.nth(3)).toHaveClass(/current/);
+    await expect(dots.nth(4)).toHaveClass(/pending/);
   });
 
   test("running out of time counts as incorrect and advances", async ({ page }) => {
@@ -103,7 +103,7 @@ test.describe("normal game", () => {
     await h.answer(page, { correct: true });
     await expect(page.locator("#progress")).toContainText("Question 2 of 10");
     await expect(page.locator("#progress")).toContainText("Correct: 1");
-    await expect(page.locator("#score-display")).not.toHaveText("⭐ 0");
+    await expect(page.locator("#score-display")).not.toHaveText("0");
     await expect(page.locator("#daily-tag")).toBeHidden();
   });
 
@@ -170,7 +170,7 @@ test.describe("normal game", () => {
 
     await page.locator("#restart-same").click();
     await h.finishCountdown(page);
-    await expect(page.locator("#streak-hud-count")).toHaveText("🔥 10 · +260");
+    await expect(page.locator("#streak-hud-count")).toHaveText("10 · +260");
 
     await h.playRound(page, { correctAnswers: 0 });
     await h.expectSummary(page);

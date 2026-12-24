@@ -10,6 +10,7 @@ import { getLocalDateKey } from "../lib/utils.js";
 import { state } from "../state.js";
 import { anyOverlayOpen, closeOverlay, openOverlay } from "../ui/overlay.js";
 import { byId, isWelcomeVisible } from "../ui/dom.js";
+import { icon } from "../ui/icons.js";
 import { showToast } from "../ui/toast.js";
 
 const DAY_MS = 24 * 60 * 60 * 1000;
@@ -122,7 +123,7 @@ export function maybeShowBackupReminder() {
   const banner = document.createElement("div");
   banner.id = "backup-reminder";
   banner.setAttribute("role", "status");
-  banner.innerHTML = '<p class="update-banner-title">💾 Time to save a backup</p>'
+  banner.innerHTML = `<p class="update-banner-title">${icon("download")} Time to save a backup</p>`
     + `<p class="update-banner-text">${hasBackup ? "It's been over a month since your last backup." : "You haven't saved a backup on this device yet."}`
     + " Save one to Google Drive, Files or an email, so your progress is safe if anything happens to this device.</p>"
     + '<div class="update-banner-actions">'
@@ -185,7 +186,7 @@ async function loadBackup() {
     location.reload(); // start fresh with the restored players
   } catch {
     button.disabled = false;
-    button.textContent = "Load Backup";
+    button.textContent = "Load backup";
     closeOverlay("backup-overlay");
     setStatus("Sorry, the backup could not be loaded. Please try again.");
   }

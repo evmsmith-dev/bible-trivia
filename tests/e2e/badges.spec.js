@@ -54,8 +54,8 @@ test("existing players are credited quietly, and badges count on Everyone", asyn
   await h.addPlayer(page, "Mom");
   await h.openScores(page);
   await page.locator('.scores-tab[data-view="everyone"]').click();
-  await expect(page.locator(".everyone-row", { hasText: "Dad" })).toContainText("🏅 2");
-  await expect(page.locator(".everyone-row", { hasText: "Mom" })).toContainText("🏅 0");
+  await expect(page.locator(".everyone-row", { hasText: "Dad" })).toContainText("2 badges");
+  await expect(page.locator(".everyone-row", { hasText: "Mom" })).toContainText("0 badges");
 });
 
 test("answers can't be tapped until the question has been on screen a moment", async ({ page }) => {

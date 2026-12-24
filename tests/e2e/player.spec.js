@@ -59,7 +59,7 @@ test.describe("player and settings", () => {
 
   test("difficulty mode persists and changes the timer", async ({ page }) => {
     await h.chooseDifficulty(page, "hard");
-    await expect(page.locator("#mode-chip")).toHaveText("🔴 Hard ▾");
+    await expect(page.locator("#mode-chip")).toHaveText("Hard");
 
     await page.reload();
     await h.waitForReady(page);
@@ -69,13 +69,13 @@ test.describe("player and settings", () => {
 
   test("the mode button on Home shows the difficulty and changes it", async ({ page }) => {
     const chip = page.locator("#mode-chip");
-    await expect(chip).toHaveText("🟠 Medium ▾");
+    await expect(chip).toHaveText("Medium");
     await h.chooseDifficulty(page, "easy");
-    await expect(chip).toHaveText("🟢 Easy ▾");
+    await expect(chip).toHaveText("Easy");
 
     await page.reload();
     await h.waitForReady(page);
-    await expect(chip).toHaveText("🟢 Easy ▾");
+    await expect(chip).toHaveText("Easy");
   });
 
   test("reset player clears progress", async ({ page }) => {
@@ -135,7 +135,7 @@ test("data saved by the previous version still loads; an inflated level counter 
   await expect(page.locator(".game-list").first().locator(".game-row")).toHaveCount(5);
   await expect(page.locator(".game-list").first()).toContainText("Jan 2"); // old-style dates still read well
   await page.keyboard.press("Escape");
-  await expect(page.locator("#mode-chip")).toHaveText("⚫ Super Hard ▾");
+  await expect(page.locator("#mode-chip")).toHaveText("Super Hard");
   await page.locator("#mode-chip").click();
   await expect(page.locator('.difficulty-option[data-mode="superHard"]')).toHaveAttribute("aria-checked", "true");
 });

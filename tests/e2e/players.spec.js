@@ -49,14 +49,14 @@ test.describe("several players on one device", () => {
     await page.keyboard.press("Escape");
 
     await h.addPlayer(page, "Sam");
-    await expect(page.locator("#mode-chip")).toHaveText("🟠 Medium ▾");
+    await expect(page.locator("#mode-chip")).toHaveText("Medium");
     await h.chooseDifficulty(page, "easy");
-    await expect(page.locator("#mode-chip")).toHaveText("🟢 Easy ▾");
+    await expect(page.locator("#mode-chip")).toHaveText("Easy");
     expect(await page.evaluate(() => document.documentElement.dataset.theme)).toBe("dark");
 
     await h.openWhosPlaying(page);
     await page.locator(".player-pick", { hasText: "Player" }).click();
-    await expect(page.locator("#mode-chip")).toHaveText("🟠 Medium ▾");
+    await expect(page.locator("#mode-chip")).toHaveText("Medium");
     expect(await page.evaluate(() => document.documentElement.dataset.theme)).toBe("dark");
   });
 
@@ -133,7 +133,7 @@ test.describe("several players on one device", () => {
     const rows = page.locator(".everyone-row");
     await expect(rows).toHaveCount(2);
     await expect(rows.nth(0)).toContainText("Mom (you)"); // 10/10 beats 9/10
-    await expect(rows.nth(0)).toContainText("🥇");
+    await expect(rows.nth(0).locator(".rank-badge.is-1")).toBeVisible();
     await expect(rows.nth(1)).toContainText("Player");
     await expect(rows.nth(1)).toContainText("1 game");
 

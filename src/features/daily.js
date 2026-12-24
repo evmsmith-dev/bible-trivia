@@ -109,7 +109,7 @@ export function renderDailyCard() {
   byId("daily-challenge-new-badge").classList.toggle("is-visible", shouldPulse);
 
   const streak = currentDailyStreak(today);
-  const streakText = streak ? `🔥 ${streak}-day streak` : "Start a streak today";
+  const streakText = streak ? `${icon("flame")} ${streak}-day streak` : "Start a streak today";
   let status;
   let label;
   if (record?.completed) {
@@ -123,7 +123,7 @@ export function renderDailyCard() {
     status = `Not started · ${streakText}`;
     label = `Today's Daily Challenge: not started, ${streak ? `${streak}-day streak` : "no streak yet"}. Start`;
   }
-  byId("daily-card-status").textContent = status;
+  byId("daily-card-status").innerHTML = status; // built from numbers and fixed text only
   card.setAttribute("aria-label", label);
   card.querySelector(".daily-card-go").innerHTML = icon(record?.completed ? "check" : "next");
 }

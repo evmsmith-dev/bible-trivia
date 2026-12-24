@@ -307,7 +307,7 @@ test("the host can change the settings in the lobby, and everyone sees them", as
   const p2 = await newPlayer(context);
   await joinGame(p2, code);
   await host.locator('[data-setting="m"][data-value="hard"]').click();
-  await expect(p2.locator(".mp-settings-line")).toHaveText("🔴 Hard · 5 questions · First correct");
+  await expect(p2.locator(".mp-settings-line")).toHaveText("Hard · 5 questions · First correct");
   await host.locator("#mp-start").click();
   await expect(p2.locator(".mp-meta .tag.difficulty")).toHaveText(/Medium|Hard/); // Hard mode mixes 🟠 and 🔴
 });
@@ -349,4 +349,15 @@ test("online play keeps to the Content Security Policy", async ({ context }) => 
   await answer(p2, code, { correct: true });
   await expect(headline(host)).toBeVisible();
   expect(violations).toEqual([]);
+});
+
+test("offline, Play online says so and comes back by itself when the connection returns", async ({ context }) => {
+  await setUp(context);
+  const page = await newPlayer(context);
+  await context.setOffline(true);
+  await openOnline(page);
+  await expect(page.locator(".mp-offline h3")).toHaveText("You're offline");
+  await expect(page.locator("#mp-create")).toHaveCount(0);
+  await context.setOffline(false);
+  await expect(page.locator("#mp-create")).toBeVisible();
 });

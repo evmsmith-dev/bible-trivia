@@ -21,7 +21,7 @@ export const practiceCount = () => practiceQuestions(state.practice, state.quest
 export const CLEAR_PRACTICE_CONFIRM = {
   title: "Clear your practice list?",
   text: "The questions you missed will be removed from it. Your scores and badges aren't affected.",
-  confirmLabel: "Clear List",
+  confirmLabel: "Clear list",
 };
 
 export function clearPractice(id = getActivePlayerId()) {

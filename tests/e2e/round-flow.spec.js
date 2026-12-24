@@ -90,10 +90,10 @@ test("the summary's mode button changes the difficulty for the next round", asyn
   await page.clock.runFor(16000); // let any celebration finish
 
   const chip = page.locator("#summary-mode-chip");
-  await expect(chip).toHaveText("🟠 Medium ▾");
+  await expect(chip).toHaveText("Medium");
   await h.chooseDifficulty(page, "hard", chip);
-  await expect(chip).toHaveText("🔴 Hard ▾");
-  await expect(page.locator("#mode-chip")).toHaveText("🔴 Hard ▾"); // Home matches
+  await expect(chip).toHaveText("Hard");
+  await expect(page.locator("#mode-chip")).toHaveText("Hard"); // Home matches
 
   await page.locator("#restart-same").click();
   await h.finishCountdown(page);
@@ -121,7 +121,7 @@ test("Back from the review returns to the results, and Back from the results goe
 test("the way out of a round is a labelled End Round button", async ({ page }) => {
   await h.openApp(page);
   await h.startNormalGame(page);
-  await expect(page.locator("#quit-btn")).toHaveText("End Round");
+  await expect(page.locator("#quit-btn")).toHaveText("End round");
   await expect(page.locator("#quit-btn")).toHaveAccessibleName("End this round");
   const quit = await page.locator("#quit-btn").boundingBox();
   const score = await page.locator("#score-display").boundingBox();

@@ -3,6 +3,7 @@
 import { BADGES, badgeProgress, countEarned, tierName, TOTAL_BADGE_LEVELS, updateEarned } from "../lib/badges.js";
 import { escapeHtml } from "../lib/utils.js";
 import { state } from "../state.js";
+import { icon } from "../ui/icons.js";
 import { getActivePlayerId, readBadges, writeBadges } from "../storage/store.js";
 
 /** At startup and when the player changes. Anything already achieved is credited quietly;
@@ -37,7 +38,7 @@ export function newBadgesHtml(newlyEarned) {
   return `
     <button type="button" id="summary-badges-btn" class="summary-badges"
             aria-label="${escapeHtml(`${newlyEarned.length === 1 ? "New badge" : "New badges"}: ${names}. Show badges`)}">
-      🏅 ${escapeHtml(text)} <span aria-hidden="true">›</span>
+      ${icon("award")} ${escapeHtml(text)} ${icon("next")}
     </button>`;
 }
 

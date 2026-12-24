@@ -60,7 +60,7 @@ test("missed questions can be practised without a timer, points or streak", asyn
   await expect(page.locator("#practice-next-btn")).toHaveText("See results");
   await page.locator("#practice-next-btn").click();
 
-  await expect(page.locator(".summary-eyebrow")).toHaveText("📖 Practice");
+  await expect(page.locator(".summary-eyebrow")).toHaveText("Practice");
   await expect(page.locator(".summary-score-big")).toHaveText("2");
   await expect(page.locator(".summary-practice")).toContainText("2 off your list · 1 still to practise");
   await expect(page.locator("#practice-again-btn")).toBeVisible();

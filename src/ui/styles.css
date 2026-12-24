@@ -1,4 +1,10 @@
 :root {
+  /* Corner rounding: five steps used everywhere (pills use 999px, circles 50%). */
+  --radius-sm: 10px;  /* small chips and marks */
+  --radius-md: 14px;  /* buttons, answer cards, banners */
+  --radius-lg: 18px;  /* cards inside a screen */
+  --radius-xl: 22px;  /* sheets, popups, panels */
+  --radius-2xl: 28px; /* whole-screen cards */
   --primary:     #4CAF50;
   --primary-dark:#388E3C;
   --accent:      #FFCA28;
@@ -154,7 +160,7 @@ h1 {
 #question-container {
   background: var(--bg-ffffff, white);
   padding: 16px;
-  border-radius: 20px;
+  border-radius: var(--radius-xl);
   box-shadow: var(--shadow-soft);
   width: 100%;
   max-width: 700px;
@@ -221,7 +227,7 @@ h1 {
 .option {
   font-size: 1.35rem;
   padding: 18px 20px;
-  border-radius: 18px;
+  border-radius: var(--radius-lg);
   min-height: 70px;
   display: flex;
   align-items: center;
@@ -314,7 +320,7 @@ h1 {
 .review-card {
   background: linear-gradient(180deg, var(--bg-ffffff, #ffffff) 0%, var(--bg-f5fff6, #f5fff6) 100%);
   border: 1px solid var(--bd-d9ecd8, #d9ecd8);
-  border-radius: 14px;
+  border-radius: var(--radius-md);
   padding: 14px 14px 12px;
   box-shadow: 0 4px 14px rgba(76, 175, 80, 0.12);
 }
@@ -412,7 +418,7 @@ summary {
   cursor: pointer;
   padding: 12px;
   background: var(--bg-e8f5e9, #E8F5E9);
-  border-radius: 12px;
+  border-radius: var(--radius-md);
   color: var(--primary-dark);
 }
 
@@ -431,7 +437,7 @@ button {
   margin: 14px auto 8px;
   max-width: 620px;
   padding: 12px 14px;
-  border-radius: 14px;
+  border-radius: var(--radius-md);
   border: 2px solid var(--bd-f9a825, #f9a825);
   background: linear-gradient(135deg, var(--bg-fff8e1, #fff8e1) 0%, var(--bg-ffe082, #ffe082) 100%);
   color: var(--fg-5d4037, #5d4037);
@@ -529,7 +535,7 @@ button {
   position: relative;
   background: var(--bg-ffffff, white);
   padding: 28px 32px;
-  border-radius: 20px;
+  border-radius: var(--radius-xl);
   max-width: 520px;
   width: 90%;
   max-height: 80vh;
@@ -553,7 +559,7 @@ button {
 
 #how-to-play-overlay .howto-section {
   border: 1px solid var(--bd-d9e9da, #d9e9da);
-  border-radius: 14px;
+  border-radius: var(--radius-md);
   background: var(--bg-f7fff7, #f7fff7);
   margin: 0 0 10px;
   overflow: hidden;
@@ -621,7 +627,7 @@ button {
   position: relative;
   background: var(--bg-ffffff, white);
   padding: 28px 32px;
-  border-radius: 20px;
+  border-radius: var(--radius-xl);
   max-width: 520px;
   width: 90%;
   max-height: 80vh;
@@ -696,7 +702,7 @@ button {
   max-width: 480px;
   margin: 0 auto;
   padding: 18px 20px 16px;
-  border-radius: 20px;
+  border-radius: var(--radius-xl);
   border: 2px solid var(--bd-c8e6c9, #c8e6c9);
   background: var(--bg-ffffff, #ffffff);
   color: var(--fg-2f3d2f, #2f3d2f);
@@ -768,7 +774,7 @@ button {
 .load-error {
   color: var(--fg-b71c1c, #b71c1c);
   background: var(--bg-ffebee, #ffebee);
-  border-radius: 12px;
+  border-radius: var(--radius-md);
   padding: 12px 16px;
 }
 
@@ -789,7 +795,7 @@ button {
 .celebration-card {
   background: var(--bg-ffffff, #fff);
   padding: 40px 50px;
-  border-radius: 24px;
+  border-radius: var(--radius-xl);
   box-shadow: 0 12px 60px rgba(0, 0, 0, 0.4);
   text-align: center;
   max-width: 90%;
@@ -844,7 +850,7 @@ button, input, select, textarea { font-family: inherit; }
   transform: translate(-50%, 8px) scale(0.96);
   font-size: 2.4rem;
   padding: 12px 28px;
-  border-radius: 20px;
+  border-radius: var(--radius-xl);
   min-width: 0;
   width: max-content;
   max-width: calc(100% - 24px);
@@ -954,7 +960,7 @@ button, input, select, textarea { font-family: inherit; }
     font-size: clamp(1.1rem, min(5.6vw, 3 * var(--app-vh, 1dvh)), 1.55rem);
     line-height: 1.2;
   }
-  #feedback { font-size: 1.6rem; padding: 7px 20px; gap: 2px; border-radius: 16px; }
+  #feedback { font-size: 1.6rem; padding: 7px 20px; gap: 2px; border-radius: var(--radius-lg); }
   #feedback .feedback-detail { display: block; font-size: 0.85rem; }
 }
 
@@ -1089,7 +1095,7 @@ button, input, select, textarea { font-family: inherit; }
   z-index: 2;
   width: min(90%, 420px);
   padding: 22px 22px 18px;
-  border-radius: 20px;
+  border-radius: var(--radius-xl);
   border: 2px solid var(--bd-c8e6c9, #c8e6c9);
   background: var(--bg-ffffff, #ffffff);
   box-shadow: 0 10px 30px rgba(0, 0, 0, 0.25);
@@ -1162,7 +1168,7 @@ button, input, select, textarea { font-family: inherit; }
   flex-direction: column;
   width: min(100%, 560px);
   padding: 20px 20px 0;
-  border-radius: 28px;
+  border-radius: var(--radius-2xl);
   overflow: hidden; /* the bottom bar runs to the card's edges */
   background: var(--card);
   box-shadow: var(--shadow-soft);
@@ -1231,7 +1237,7 @@ button, input, select, textarea { font-family: inherit; }
   width: 100%;
   margin: 26px 0 0;
   padding: 14px 16px;
-  border-radius: 18px;
+  border-radius: var(--radius-lg);
   border: 2px solid var(--bd-ffe082, #ffe082);
   background: var(--bg-fff8e1, #fff8e1);
   color: var(--fg-5d4037, #5d4037);
@@ -1304,7 +1310,7 @@ button, input, select, textarea { font-family: inherit; }
   margin: 0;
   padding: 6px 12px;
   border: 0;
-  border-radius: 12px;
+  border-radius: var(--radius-md);
   background: transparent;
   color: var(--fg-1b5e20, #1b5e20);
   font-size: 0.95rem;
@@ -1317,7 +1323,7 @@ button, input, select, textarea { font-family: inherit; }
 
 /* Phones held upright: the card fills the screen and sizes follow its height. */
 @media (max-width: 640px), (max-height: 760px), (hover: none) and (pointer: coarse) and (min-width: 641px) and (min-height: 761px) {
-  #welcome { flex: 1 0 auto; width: 100%; padding: clamp(14px, 2.6 * var(--app-vh, 1dvh), 22px) 18px 0; border-radius: 24px; }
+  #welcome { flex: 1 0 auto; width: 100%; padding: clamp(14px, 2.6 * var(--app-vh, 1dvh), 22px) 18px 0; border-radius: var(--radius-xl); }
   #home-links { margin: 0 -18px; }
   .home-brand { font-size: clamp(1.25rem, min(6vw, 3 * var(--app-vh, 1dvh)), 1.5rem); }
   .home-brand img { width: clamp(34px, 5 * var(--app-vh, 1dvh), 42px); height: auto; }
@@ -1397,7 +1403,7 @@ button, input, select, textarea { font-family: inherit; }
 .summary-daily {
   margin: 18px 0 0;
   padding: 10px 14px;
-  border-radius: 16px;
+  border-radius: var(--radius-lg);
   border: 2px solid var(--bd-ffe082, #ffe082);
   background: var(--bg-fff8e1, #fff8e1);
   color: var(--fg-5d4037, #5d4037);
@@ -1601,7 +1607,7 @@ button, input, select, textarea { font-family: inherit; }
   align-items: center;
   gap: 3px;
   padding: 12px 10px;
-  border-radius: 16px;
+  border-radius: var(--radius-lg);
   border: 2px solid var(--bd-e0e0e0, #e0e0e0);
   background: var(--bg-fafafa, #fafafa);
   color: var(--fg-616161, #616161);
@@ -1652,7 +1658,7 @@ button, input, select, textarea { font-family: inherit; }
   overscroll-behavior: contain;
   margin: 0;
   padding: 10px 20px 0; /* the pinned buttons at the bottom carry the bottom padding */
-  border-radius: 22px 22px 0 0;
+  border-radius: var(--radius-xl) var(--radius-xl) 0 0;
   background: var(--card);
   color: var(--fg-1b5e20, #1b5e20);
   box-shadow: 0 -10px 30px rgba(0, 0, 0, 0.3);
@@ -1662,7 +1668,7 @@ button, input, select, textarea { font-family: inherit; }
 @keyframes sheet-up { from { transform: translateY(40px); opacity: 0; } to { transform: none; opacity: 1; } }
 @media (min-width: 700px) and (min-height: 700px) {
   .sheet-overlay { align-items: center; }
-  .sheet { border-radius: 22px; }
+  .sheet { border-radius: var(--radius-xl); }
 }
 .sheet-handle {
   width: 48px;
@@ -1685,7 +1691,7 @@ button, input, select, textarea { font-family: inherit; }
   display: block;
   width: 100%;
   padding: 12px 14px;
-  border-radius: 12px;
+  border-radius: var(--radius-md);
   border: 2px solid var(--bd-c8e6c9, #c8e6c9);
   background: var(--bg-ffffff, #ffffff);
   color: var(--fg-1b5e20, #1b5e20);
@@ -1700,7 +1706,7 @@ button, input, select, textarea { font-family: inherit; }
   align-items: center;
   gap: 14px;
   padding: 12px 14px;
-  border-radius: 16px;
+  border-radius: var(--radius-lg);
   background: var(--bg-f5fff6, #f5fff6);
   border: 1px solid var(--bd-c8e6c9, #c8e6c9);
 }
@@ -1746,7 +1752,7 @@ button, input, select, textarea { font-family: inherit; }
   min-height: 0;
   margin: 0;
   padding: 0;
-  border-radius: 16px;
+  border-radius: var(--radius-lg);
   border: 3px solid transparent;
   display: flex;
   align-items: center;
@@ -1785,7 +1791,7 @@ button, input, select, textarea { font-family: inherit; }
   margin: 0;
   min-height: 50px;
   padding: 10px 20px;
-  border-radius: 14px;
+  border-radius: var(--radius-md);
   font-size: 1.15rem;
   box-shadow: none;
 }
@@ -1833,7 +1839,7 @@ button, input, select, textarea { font-family: inherit; }
   min-height: 0;
   margin: 0;
   padding: 0;
-  border-radius: 14px;
+  border-radius: var(--radius-md);
   border: 2px solid var(--bd-c8e6c9, #c8e6c9);
   background: var(--card);
   color: var(--fg-1b5e20, #1b5e20);
@@ -1852,7 +1858,7 @@ button, input, select, textarea { font-family: inherit; }
 .scores-section {
   margin-top: 16px;
   padding: 16px;
-  border-radius: 18px;
+  border-radius: var(--radius-lg);
   background: var(--card);
   border: 1px solid var(--bd-d7ecd8, #d7ecd8);
   color: var(--fg-1b5e20, #1b5e20);
@@ -1877,7 +1883,7 @@ button, input, select, textarea { font-family: inherit; }
   flex-direction: column;
   gap: 2px;
   padding: 12px;
-  border-radius: 14px;
+  border-radius: var(--radius-md);
   background: var(--bg-f5fff6, #f5fff6);
   border: 1px solid var(--bd-d7ecd8, #d7ecd8);
 }
@@ -1890,7 +1896,7 @@ button, input, select, textarea { font-family: inherit; }
   grid-template-columns: repeat(4, minmax(0, 1fr));
   gap: 4px;
   padding: 4px;
-  border-radius: 14px;
+  border-radius: var(--radius-md);
   background: var(--bg-f5fff6, #f5fff6);
   border: 1px solid var(--bd-d7ecd8, #d7ecd8);
 }
@@ -1904,7 +1910,7 @@ button, input, select, textarea { font-family: inherit; }
   min-height: 48px;
   padding: 6px 2px;
   line-height: 1.15;
-  border-radius: 10px;
+  border-radius: var(--radius-sm);
   border: 0;
   background: transparent;
   color: var(--fg-2f5f34, #2f5f34);
@@ -1953,7 +1959,7 @@ button, input, select, textarea { font-family: inherit; }
   min-height: 64px;
   margin: 0;
   padding: 12px 14px;
-  border-radius: 16px;
+  border-radius: var(--radius-lg);
   border: 2px solid var(--bd-d7ecd8, #d7ecd8);
   background: var(--bg-f5fff6, #f5fff6);
   color: var(--fg-1b5e20, #1b5e20);
@@ -1978,7 +1984,7 @@ button, input, select, textarea { font-family: inherit; }
 }
 .player-tile {
   position: relative;
-  border-radius: 20px;
+  border-radius: var(--radius-xl);
   background: var(--card);
   border: 2px solid var(--bd-d7ecd8, #d7ecd8);
 }
@@ -2041,7 +2047,7 @@ button, input, select, textarea { font-family: inherit; }
   gap: 4px;
   margin-top: 4px;
   padding: 4px;
-  border-radius: 16px;
+  border-radius: var(--radius-lg);
   background: var(--card);
   border: 1px solid var(--bd-d7ecd8, #d7ecd8);
 }
@@ -2051,7 +2057,7 @@ button, input, select, textarea { font-family: inherit; }
   min-height: 48px;
   padding: 8px;
   border: 0;
-  border-radius: 12px;
+  border-radius: var(--radius-md);
   background: transparent;
   color: var(--fg-2f5f34, #2f5f34);
   font-size: 1.15rem;
@@ -2069,7 +2075,7 @@ button, input, select, textarea { font-family: inherit; }
   border-bottom: 1px solid var(--bd-d7ecd8, #d7ecd8);
 }
 .everyone-row:last-child { border-bottom: 0; }
-.everyone-row.is-me { background: var(--bg-f5fff6, #f5fff6); border-radius: 12px; }
+.everyone-row.is-me { background: var(--bg-f5fff6, #f5fff6); border-radius: var(--radius-md); }
 .everyone-avatar {
   width: 44px;
   height: 44px;
@@ -2209,7 +2215,7 @@ button, input, select, textarea { font-family: inherit; }
   #question-container .question-meta .tag { font-size: 1.05rem; padding: 4px 14px; }
   #question { font-size: 2.4rem; }
   #options { gap: 16px; }
-  .option { min-height: 14vh; font-size: 1.7rem; padding: 12px 20px; border-radius: 22px; }
+  .option { min-height: 14vh; font-size: 1.7rem; padding: 12px 20px; border-radius: var(--radius-xl); }
   #feedback { font-size: 2.4rem; }
 
   /* Summary */
@@ -2259,7 +2265,7 @@ button, input, select, textarea { font-family: inherit; }
   width: max-content;
   max-width: calc(100% - 40px);
   padding: 12px 20px;
-  border-radius: 16px;
+  border-radius: var(--radius-lg);
   background: #263238;
   color: #ffffff;
   font-size: 1.05rem;
@@ -2286,7 +2292,7 @@ button, input, select, textarea { font-family: inherit; }
   width: 100%;
   margin: 12px 0 0;
   padding: 10px 16px;
-  border-radius: 18px;
+  border-radius: var(--radius-lg);
   border: 2px solid var(--bd-90caf9, #90CAF9);
   background: var(--bg-e3f2fd, #E3F2FD);
   color: var(--fg-1565c0, #1565C0);
@@ -2489,7 +2495,7 @@ button, input, select, textarea { font-family: inherit; }
 .mp-card, .mp-question-card {
   margin-top: 14px;
   padding: 16px;
-  border-radius: 18px;
+  border-radius: var(--radius-lg);
   background: var(--card);
   border: 1px solid var(--bd-d7ecd8, #d7ecd8);
 }
@@ -2525,7 +2531,7 @@ button, input, select, textarea { font-family: inherit; }
   margin-top: 14px !important;
   padding: 14px 16px;
   font-size: 1.2rem;
-  border-radius: 18px;
+  border-radius: var(--radius-lg);
   background: var(--bg-fff8e1, #fff8e1);
   border: 2px solid var(--bd-ffe082, #ffe082);
   color: var(--fg-5d4037, #5d4037);
@@ -2540,14 +2546,14 @@ button, input, select, textarea { font-family: inherit; }
   font-size: 1.5rem;
   letter-spacing: 0.12em;
   text-transform: uppercase;
-  border-radius: 14px;
+  border-radius: var(--radius-md);
   border: 2px solid var(--bd-c8e6c9, #c8e6c9);
   background: var(--bg-ffffff, #fff);
   color: inherit;
 }
 .mp-join-row .mp-primary { width: auto; margin-top: 0 !important; padding: 10px 22px; }
 .mp-you { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 12px; color: var(--gray); }
-.mp-you-avatar { flex: none; display: grid; place-items: center; width: 52px; height: 52px; border-radius: 14px; background: var(--bg-f7fff7, #f7fff7); border: 2px solid var(--bd-c8e6c9, #c8e6c9); overflow: hidden; font-size: 1.9rem; }
+.mp-you-avatar { flex: none; display: grid; place-items: center; width: 52px; height: 52px; border-radius: var(--radius-md); background: var(--bg-f7fff7, #f7fff7); border: 2px solid var(--bd-c8e6c9, #c8e6c9); overflow: hidden; font-size: 1.9rem; }
 .mp-you-avatar img { width: 100%; height: 100%; object-fit: cover; }
 .mp-you-text { flex: 1; min-width: 0; font-size: 1rem; }
 #mp-body .mp-avatar-change {
@@ -2568,7 +2574,7 @@ button, input, select, textarea { font-family: inherit; }
 }
 #mp-body .avatar-option { font-size: clamp(1.4rem, 7vw, 2rem); }
 #mp-body .mp-avatar-reset { display: block; margin: 12px auto 0 !important; }
-.mp-dup { margin: 10px 0 0; padding: 8px 12px; border-radius: 12px; background: var(--bg-fff8e1, #fff8e1); color: var(--fg-5d4037, #5d4037); font-size: 0.95rem; }
+.mp-dup { margin: 10px 0 0; padding: 8px 12px; border-radius: var(--radius-md); background: var(--bg-fff8e1, #fff8e1); color: var(--fg-5d4037, #5d4037); font-size: 0.95rem; }
 .mp-not-set-up code { font-size: 0.95em; }
 
 /* Settings: rows of choices */
@@ -2580,7 +2586,7 @@ button, input, select, textarea { font-family: inherit; }
   min-width: 64px;
   padding: 10px 8px;
   font-size: 1.05rem;
-  border-radius: 14px;
+  border-radius: var(--radius-md);
   border: 2px solid var(--bd-c8e6c9, #c8e6c9) !important;
   background: var(--bg-ffffff, #fff);
   color: var(--fg-2f5f34, #2f5f34);
@@ -2657,7 +2663,7 @@ button, input, select, textarea { font-family: inherit; }
 .mp-ref { margin: 12px 0 0; text-align: center; }
 .mp-ref a { color: var(--fg-1565c0, #1565c0); font-weight: 600; }
 .mp-board { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; }
-.mp-board-row { display: flex; align-items: center; gap: 10px; padding: 8px 10px; border-radius: 12px; background: var(--bg-f5fff6, #f5fff6); }
+.mp-board-row { display: flex; align-items: center; gap: 10px; padding: 8px 10px; border-radius: var(--radius-md); background: var(--bg-f5fff6, #f5fff6); }
 .mp-board-row.is-me { outline: 2px solid var(--primary); }
 .mp-board-rank { width: 1.8em; text-align: center; font-weight: 700; font-size: 1.1rem; }
 .mp-board-avatar { display: inline-grid; place-items: center; width: 34px; height: 34px; font-size: 1.5rem; }
@@ -2776,19 +2782,6 @@ button, input, select, textarea { font-family: inherit; }
   100% { transform: scale(1); }
 }
 #options .option.correct { animation: answer-pop 0.35s ease-out; }
-/* Buttons press in slightly when tapped. */
-.option:not(:disabled):active, #start-btn:active, #restart-same:active, #share-daily-btn:active,
-#daily-retry-btn:active, #practice-again-btn:active, #summary-review-btn:active, #restart-change:active,
-#practice-next-btn:active, #home-links button:active, .daily-card:active, .practice-card:active,
-.mode-chip:active, .page-back:active, .overlay-close-button:active, .sheet .sheet-close:active,
-.pref-selector button:active, #quit-btn:active {
-  transform: scale(0.97);
-}
-#start-btn, #restart-same, #share-daily-btn, #daily-retry-btn, #practice-again-btn, #summary-review-btn,
-#restart-change, #practice-next-btn, #home-links button, .daily-card, .practice-card, .mode-chip,
-.page-back, .pref-selector button, #quit-btn {
-  transition: transform 0.12s ease, background-color 0.2s ease, box-shadow 0.2s ease;
-}
 
 /* ---------- Answer buttons: a circled letter, then the answer, left-aligned ---------- */
 .option {
@@ -2975,40 +2968,29 @@ button, input, select, textarea { font-family: inherit; }
   to { opacity: 1; transform: none; }
 }
 #welcome, #question-container, #summary, #round-review { animation: screen-in 0.34s cubic-bezier(0.2, 0.8, 0.2, 1); }
-/* Buttons press in visibly when tapped. */
-.option:not(:disabled):active, #start-btn:active, #restart-same:active, #share-daily-btn:active,
-#daily-retry-btn:active, #practice-again-btn:active, #summary-review-btn:active, #restart-change:active,
-#practice-next-btn:active, #home-links button:active, .daily-card:active, .practice-card:active,
-.mode-chip:active, .page-back:active, .overlay-close-button:active, .sheet .sheet-close:active,
-.pref-selector button:active, #quit-btn:active, .switch:active, .is-pressed, .option.is-pressed:disabled {
-  transform: scale(0.95);
+/* Every button presses in when tapped, popups and sheets included. "scale" (not transform)
+   so it adds to any transform a button already has. press.js keeps .is-pressed on for a
+   moment so quick taps show it too. A press-in answers your own tap, so it stays even with
+   Reduce Motion / Remove animations on (as in Chess Quest). */
+button, [role="button"], .option {
+  transition: scale 0.12s ease, filter 0.12s ease, background-color 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease, color 0.2s ease;
+}
+button:not(:disabled):active, [role="button"]:active, .is-pressed, .option.is-pressed:disabled {
+  scale: 0.95;
   filter: brightness(0.94);
 }
-.option { transition: transform 0.12s ease, filter 0.12s ease, background-color 0.2s ease, box-shadow 0.2s ease; }
+@media (prefers-reduced-motion: reduce) {
+  button, [role="button"], .option {
+    transition-property: scale, filter !important;
+    transition-duration: 0.12s !important;
+  }
+}
 /* With Reduce Motion on (iPad: Settings > Accessibility > Motion; Android: Remove animations),
-   screens still fade in (without sliding) and buttons still press in. */
+   screens still fade in, without sliding. */
 @keyframes screen-fade { from { opacity: 0; } to { opacity: 1; } }
 @media (prefers-reduced-motion: reduce) {
   #welcome, #question-container, #summary, #round-review {
     animation: screen-fade 0.2s ease-out !important;
-  }
-  .option:not(:disabled):active, #start-btn:active, #restart-same:active, #share-daily-btn:active,
-  #daily-retry-btn:active, #practice-again-btn:active, #summary-review-btn:active, #restart-change:active,
-  #practice-next-btn:active, #home-links button:active, .daily-card:active, .practice-card:active,
-  .mode-chip:active, .page-back:active, .overlay-close-button:active, .sheet .sheet-close:active,
-  .pref-selector button:active, #quit-btn:active, .switch:active, .is-pressed, .option.is-pressed:disabled {
-    transform: scale(0.95);
-    filter: brightness(0.92);
-  }
-}
-/* A press-in answers your own tap, so it stays even with Reduce Motion / Remove animations on
-   (as in Chess Quest); the rule above that cuts motion short would otherwise make it instant. */
-@media (prefers-reduced-motion: reduce) {
-  .option, #start-btn, #restart-same, #share-daily-btn, #daily-retry-btn, #practice-again-btn, #summary-review-btn,
-  #restart-change, #practice-next-btn, #home-links button, .daily-card, .practice-card, .mode-chip,
-  .page-back, .pref-selector button, #quit-btn, .switch {
-    transition-property: transform, filter !important;
-    transition-duration: 0.12s !important;
   }
 }
 
@@ -3052,7 +3034,7 @@ button, input, select, textarea { font-family: inherit; }
     flex: 1 0 auto;
     margin: clamp(8px, 1.4 * var(--app-vh, 1dvh), 14px) 0 clamp(10px, 1.8 * var(--app-vh, 1dvh), 16px);
     padding: clamp(10px, 1.6 * var(--app-vh, 1dvh), 16px) 16px;
-    border-radius: 20px;
+    border-radius: var(--radius-xl);
     background: linear-gradient(180deg, rgba(232, 245, 233, 0.75), rgba(241, 248, 233, 0.55));
     border: 1px solid rgba(165, 214, 167, 0.45);
   }
@@ -3082,7 +3064,7 @@ button, input, select, textarea { font-family: inherit; }
   gap: 12px;
   margin: 0 0 12px;
   padding: 14px 16px;
-  border-radius: 16px;
+  border-radius: var(--radius-lg);
   background: var(--bg-f1f8e9, #f1f8e9);
   border: 1px solid var(--bd-c8e6c9, #c8e6c9);
   color: var(--fg-2f5f34, #2f5f34);
@@ -3094,7 +3076,7 @@ button, input, select, textarea { font-family: inherit; }
 .scores-empty {
   padding: 14px 16px;
   border: 2px dashed var(--bd-d9ecd8, #d9ecd8);
-  border-radius: 14px;
+  border-radius: var(--radius-md);
   text-align: center;
 }
 
@@ -3121,3 +3103,177 @@ button, input, select, textarea { font-family: inherit; }
 @media (prefers-reduced-motion: reduce) {
   .page-overlay .page { animation: screen-fade 0.2s ease-out !important; }
 }
+
+/* ---------- Polish 5: one icon style (line icons and drawn shapes instead of emoji) ---------- */
+/* Difficulty: a small colored dot. */
+.mode-dot {
+  display: inline-block;
+  flex: none;
+  width: 0.62em;
+  height: 0.62em;
+  border-radius: 50%;
+  margin-right: 0.35em;
+  vertical-align: 0.02em;
+  background: #fb8c00;
+  box-shadow: inset 0 -1px 0 rgba(0, 0, 0, 0.15);
+}
+.mode-dot.is-easy { background: #43a047; }
+.mode-dot.is-medium { background: #fb8c00; }
+.mode-dot.is-hard { background: #e53935; }
+.mode-dot.is-superhard, .mode-dot.is-super-hard, .mode-dot.is-superHard { background: #37474f; }
+:root[data-theme="dark"] .mode-dot.is-superhard, :root[data-theme="dark"] .mode-dot.is-super-hard, :root[data-theme="dark"] .mode-dot.is-superHard { background: #b0bec5; }
+.mode-chip .icon { width: 1em; height: 1em; opacity: 0.7; }
+.difficulty-option-emoji .mode-dot { width: 0.7em; height: 0.7em; margin: 0; }
+.mode-switch-btn .mode-dot, .mp-seg-btn .mode-dot { width: 0.55em; height: 0.55em; }
+
+/* Tags on the question: icon + words. */
+.tag { display: inline-flex; align-items: center; gap: 0.3em; }
+.tag .mode-dot { margin-right: 0; width: 0.6em; height: 0.6em; }
+.tag .icon { width: 1.05em; height: 1.05em; stroke-width: 2.25; }
+
+/* Progress dots and the summary row: drawn circles. */
+#progress-dots, .summary-dots { font-family: inherit; }
+.pdot {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 0.95em;
+  height: 0.95em;
+  border-radius: 50%;
+  flex: none;
+  transform: none;
+  vertical-align: middle;
+}
+.pdot .icon { width: 0.66em; height: 0.66em; stroke: #fff; stroke-width: 3.6; vertical-align: 0; }
+.pdot.done { background: #43a047; }
+.pdot.missed { background: #e53935; }
+.pdot.current { background: transparent; box-shadow: inset 0 0 0 0.16em #1e88e5; transform: scale(1.12); }
+.pdot.pending { background: var(--bg-e0e0e0, #e0e0e0); }
+:root[data-theme="dark"] .pdot.pending { background: #556157; opacity: 1; }
+#progress-dots .pdot.current { color: inherit; }
+.summary-dots { display: flex; justify-content: center; flex-wrap: wrap; gap: 0.28em; letter-spacing: 0; }
+.summary-dots .pdot { width: 1em; height: 1em; }
+
+/* Score (gold star) and streak (orange flame) in the top bar. */
+#score-display { display: inline-flex; align-items: center; justify-content: flex-end; gap: 0.25em; }
+#score-display .icon { fill: #ffc107; stroke: #f59f00; stroke-width: 1.6; width: 1.05em; height: 1.05em; }
+.streak-chip { display: inline-flex; align-items: center; gap: 0.25em; }
+.streak-chip .icon, .stat-value .icon, .summary-daily-meta .icon, .daily-card-status .icon { fill: #ffb74d; stroke: #ef6c00; stroke-width: 1.8; width: 1em; height: 1em; }
+
+/* Home cards: the icon sits in a soft colored circle. */
+.daily-card-icon, .practice-card-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: none;
+  width: 2.6rem;
+  height: 2.6rem;
+  border-radius: 50%;
+  font-size: 1.35rem;
+}
+.daily-card-icon { background: #ffe0b2; color: #e65100; }
+.practice-card-icon { background: #bbdefb; color: #1565c0; }
+.daily-card.is-complete .daily-card-icon { background: #c8e6c9; color: #2e7d32; }
+:root[data-theme="dark"] .daily-card-icon { background: rgba(255, 183, 77, 0.18); color: #ffb74d; }
+:root[data-theme="dark"] .practice-card-icon { background: rgba(100, 181, 246, 0.18); color: #90caf9; }
+:root[data-theme="dark"] .daily-card.is-complete .daily-card-icon { background: rgba(102, 187, 106, 0.2); color: #a5d6a7; }
+.daily-card-icon .icon, .practice-card-icon .icon { width: 1em; height: 1em; }
+@media (hover: none) and (pointer: coarse) and (min-width: 641px) and (min-height: 761px) {
+  .daily-card-icon, .practice-card-icon { width: 3.2rem; height: 3.2rem; font-size: 1.6rem; }
+}
+
+/* Places in lists: numbered circles, gold / silver / bronze for the top three. */
+.rank-badge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 1.7rem;
+  height: 1.7rem;
+  border-radius: 50%;
+  font-size: 0.95rem;
+  font-weight: 700;
+  background: var(--bg-eeeeee, #eeeeee);
+  color: var(--fg-616161, #616161);
+}
+.rank-badge.is-1 { background: linear-gradient(180deg, #ffe082, #ffb300); color: #5d4037; }
+.rank-badge.is-2 { background: linear-gradient(180deg, #eceff1, #b0bec5); color: #37474f; }
+.rank-badge.is-3 { background: linear-gradient(180deg, #ffccbc, #d7895b); color: #4e342e; }
+:root[data-theme="dark"] .rank-badge:not(.is-1):not(.is-2):not(.is-3) { background: #2c352d; color: #c8d3c9; }
+.score-rank { display: flex; justify-content: center; }
+
+/* Small icons inside text. */
+.home-verse-line .icon, #verse-title .icon, #pause-title .icon, .summary-eyebrow .icon,
+.practice-ref .icon, .summary-daily-status .icon, .everyone-meta .icon, .game-mode .icon,
+.category-name .icon, .update-banner-title .icon, .summary-badges .icon, .mp-ref .icon { width: 1.05em; height: 1.05em; }
+.scores-welcome-icon { display: inline-flex; color: #43a047; }
+.scores-welcome-icon .icon { width: 1em; height: 1em; }
+.player-edit .icon { width: 1.1em; height: 1.1em; }
+
+/* ---------- Opening and closing popups, sheets and pages ---------- */
+/* Popups pop in; backdrops fade. Closing plays the reverse (overlay.js adds .is-closing for
+   a moment before hiding them). Nothing can be tapped while something closes. */
+@keyframes card-in { from { opacity: 0; transform: scale(0.94) translateY(10px); } to { opacity: 1; transform: none; } }
+@keyframes card-out { to { opacity: 0; transform: scale(0.95) translateY(8px); } }
+@keyframes fade-in { from { opacity: 0; } to { opacity: 1; } }
+@keyframes fade-out { to { opacity: 0; } }
+@keyframes sheet-down { to { transform: translateY(60px); opacity: 0; } }
+@keyframes page-out { to { opacity: 0; transform: translateX(48px); } }
+.overlay-card { animation: card-in 0.26s cubic-bezier(0.2, 0.8, 0.2, 1); }
+.overlay-backdrop, .sheet-backdrop { animation: fade-in 0.22s ease-out; }
+.is-closing { pointer-events: none; }
+.is-closing .overlay-card { animation: card-out 0.22s ease-in forwards; }
+.is-closing .overlay-backdrop, .is-closing .sheet-backdrop { animation: fade-out 0.24s ease-in forwards; }
+.is-closing .sheet { animation: sheet-down 0.24s ease-in forwards; }
+.page-overlay.is-closing { animation: fade-out 0.26s ease-in forwards; }
+.page-overlay.is-closing .page { animation: page-out 0.26s ease-in forwards; }
+#start-btn { display: flex; align-items: center; justify-content: center; gap: 0.35em; }
+#start-btn .icon { width: 0.8em; height: 0.8em; }
+
+/* Hot streak on the summary: one short line (the badge wraps above it if needed), not a tall block. */
+.streak-carryover-banner { flex-wrap: wrap; gap: 4px 8px; padding: 8px 12px; font-size: 1rem; font-weight: 600; line-height: 1.25; }
+.streak-carryover-badge { display: inline-flex; align-items: center; gap: 4px; }
+.streak-carryover-badge .icon { width: 1.1em; height: 1.1em; stroke: #fff; fill: rgba(255, 255, 255, 0.35); }
+/* Short phones (about 360×640): a slightly smaller headline and streak line, so a perfect round
+   with new badges and a hot streak still fits on one screen. */
+@media (max-height: 700px) and (orientation: portrait) {
+  #summary .summary-headline { font-size: clamp(1.4rem, 7vw, 1.75rem); }
+  #summary .streak-carryover-banner { padding: 5px 10px; font-size: 0.9rem; }
+  #summary .streak-carryover-badge { padding: 3px 8px; font-size: 0.72rem; }
+  #summary #summary-review-btn { margin-top: 8px; padding-top: 6px; padding-bottom: 6px; }
+}
+
+/* ---------- Launch: the logo on deep green, fading into the app ---------- */
+#opening {
+  position: fixed;
+  inset: 0;
+  z-index: 20000;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 14px;
+  background: #1b5e20;
+  pointer-events: none;
+  animation: opening-out 0.35s ease-in 0.6s forwards;
+}
+#opening img { width: 96px; height: 96px; border-radius: var(--radius-2xl); box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3); animation: opening-logo 0.5s cubic-bezier(0.2, 1.3, 0.4, 1) both; }
+.opening-name { color: #fff; font-size: 1.6rem; font-weight: 700; letter-spacing: 0.01em; animation: fade-in 0.4s ease-out 0.15s both; }
+@keyframes opening-out { to { opacity: 0; visibility: hidden; } }
+@keyframes opening-logo { from { opacity: 0; transform: scale(0.8); } to { opacity: 1; transform: none; } }
+@media (prefers-reduced-motion: reduce) { #opening { animation: opening-out 0.2s ease-in 0.3s forwards !important; } }
+
+/* Celebration cards: an empty line takes no room; the extra line (a new level on a high-score
+   card) sits under the big number. */
+.celebration-subtitle:empty { display: none; }
+.celebration-extra { margin: 0; font-size: 1.5rem; font-weight: 700; color: var(--primary); }
+@media (max-width: 640px) { .celebration-extra { font-size: 1.25rem; } }
+.celebration-card .celebration-highlight:last-child { margin-bottom: 0; }
+
+/* Play online without a connection: a friendly card instead of a failing button. */
+.mp-offline { text-align: center; }
+.mp-offline-icon { display: inline-flex; align-items: center; justify-content: center; width: 3.4rem; height: 3.4rem; margin: 4px auto 6px; border-radius: 50%; background: var(--bg-eceff1, #eceff1); color: var(--fg-546e7a, #546e7a); font-size: 1.6rem; }
+:root[data-theme="dark"] .mp-offline-icon { background: rgba(255, 255, 255, 0.08); color: #b0bec5; }
+.mp-offline-icon .icon { width: 1em; height: 1em; }
+.mp-offline h3 { margin: 4px 0 6px; }
+.mp-offline p { margin: 0 0 14px; }
+#mp-retry { display: inline-flex; align-items: center; justify-content: center; gap: 0.4em; }

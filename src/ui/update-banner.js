@@ -1,6 +1,7 @@
 // Service worker registration and a non-blocking "update available" banner.
 // A new version installs in the background and waits; the banner is shown only on the
 // Home screen, and the page reloads only after the player taps Update.
+import { icon } from "./icons.js";
 import { byId, isWelcomeVisible } from "./dom.js";
 
 let waitingWorker = null;
@@ -12,7 +13,7 @@ export function showUpdateBannerIfReady() {
   banner.id = "update-banner";
   banner.setAttribute("role", "status");
   banner.setAttribute("aria-labelledby", "update-banner-title");
-  banner.innerHTML = '<p id="update-banner-title" class="update-banner-title">🎉 A new version is available!</p>'
+  banner.innerHTML = `<p id="update-banner-title" class="update-banner-title">${icon("sparkles")} A new version is available</p>`
     + '<p class="update-banner-text">Tap Update to get the latest questions and fixes.</p>'
     + '<div class="update-banner-actions">'
     + '<button type="button" id="update-banner-btn">Update</button>'
