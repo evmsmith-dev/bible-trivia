@@ -17,10 +17,10 @@ test("next streak bonus label", () => {
 });
 
 test("speed bonus is capped at the base points", () => {
-  const instant = calculatePoints({ mode: "medium", secondsLeft: 25 });
+  const instant = calculatePoints({ mode: "medium", secondsLeft: 20 });
   assert.deepEqual(instant, { base: 100, dailyBonus: 0, speedBonus: 100, streakBonus: 0, total: 200 });
   const late = calculatePoints({ mode: "medium", secondsLeft: 0 });
-  assert.equal(late.speedBonus, 3); // 0.75s grace
+  assert.equal(late.speedBonus, 4); // 0.75s grace
 });
 
 test("daily bonus and streak bonus are added", () => {

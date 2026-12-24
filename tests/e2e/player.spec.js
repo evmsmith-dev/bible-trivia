@@ -64,7 +64,7 @@ test.describe("player and settings", () => {
     await page.reload();
     await h.waitForReady(page);
     await h.startNormalGame(page);
-    await expect(page.locator("#timer-display")).toHaveText("21");
+    await expect(page.locator("#timer-display")).toHaveText("16");
   });
 
   test("the mode button on Home shows the difficulty and changes it", async ({ page }) => {

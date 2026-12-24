@@ -77,7 +77,7 @@ test.describe("normal game", () => {
     await expect(dots.nth(1)).toHaveClass(/missed/);
     await page.clock.runFor(3000);
 
-    await page.clock.runFor(26000); // let question 3 time out
+    await page.clock.runFor(21000); // let question 3 time out
     await expect(dots.nth(2)).toHaveClass(/missed/);
     await page.clock.runFor(3000);
     await expect(dots.nth(3)).toHaveClass(/current/);
@@ -86,7 +86,7 @@ test.describe("normal game", () => {
 
   test("running out of time counts as incorrect and advances", async ({ page }) => {
     await h.startNormalGame(page);
-    await page.clock.runFor(26000); // medium mode: 25 seconds
+    await page.clock.runFor(21000); // medium mode: 20 seconds
     await expect(page.locator("#feedback")).toHaveClass(/timeout/);
     await expect(page.locator("#feedback")).toContainText("Time's up!");
     await expect(page.locator("#feedback")).toContainText("Answer:");
@@ -188,7 +188,7 @@ test("the summary ring and Review Answers mark how each question went", async ({
   await h.answer(page, { correct: true });
   await h.answer(page, { correct: false });
   await h.waitForAnswers(page);
-  await page.clock.runFor(30_000);
+  await page.clock.runFor(21_000);
   await page.clock.runFor(3_000);
   for (let i = 3; i < 10; i++) await h.answer(page, { correct: true });
   await h.expectSummary(page);

@@ -74,5 +74,5 @@ test("Party standings: points, then right answers, and ties share a place", () =
 
 test("the speed bonus is measured against the round's own time limit", () => {
   assert.equal(calculatePoints({ mode: "medium", secondsLeft: 10, seconds: 10 }).speedBonus, 100);
-  assert.ok(calculatePoints({ mode: "medium", secondsLeft: 10 }).speedBonus < 50);
+  assert.ok(calculatePoints({ mode: "medium", secondsLeft: 10 }).speedBonus < 60);
 });

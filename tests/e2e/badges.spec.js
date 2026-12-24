@@ -69,13 +69,13 @@ test("answers can't be tapped until the question has been on screen a moment", a
 
   // The timer doesn't wait for the answers: it's already counting while they're locked.
   await page.clock.runFor(500);
-  await expect(page.locator("#timer-display")).toHaveText("25"); // 24.5 left, shown rounded up
+  await expect(page.locator("#timer-display")).toHaveText("20"); // 19.5 left, shown rounded up
   await page.clock.runFor(500);
   await expect(options.first()).toBeEnabled();
   await expect(page.locator("#options")).not.toHaveClass(/is-reading/);
-  await expect(page.locator("#timer-display")).toHaveText("24");
+  await expect(page.locator("#timer-display")).toHaveText("19");
   await page.clock.runFor(2000);
-  await expect(page.locator("#timer-display")).toHaveText("22");
+  await expect(page.locator("#timer-display")).toHaveText("17");
 });
 
 test("ending a round while the answers are still locked, then keeping playing, unlocks them", async ({ page }) => {

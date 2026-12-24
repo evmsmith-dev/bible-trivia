@@ -89,7 +89,7 @@ test.describe("vibration", () => {
     await h.answer(page, { correct: true });
     await h.answer(page, { correct: false });
     await h.waitForAnswers(page);
-    await page.clock.runFor(30_000);
+    await page.clock.runFor(21_000);
     expect(await page.evaluate(() => window.__vibrations)).toEqual([15, 30, [70, 60, 70], 180]);
   });
 

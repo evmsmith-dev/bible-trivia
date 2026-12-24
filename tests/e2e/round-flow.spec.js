@@ -97,7 +97,7 @@ test("the summary's mode button changes the difficulty for the next round", asyn
 
   await page.locator("#restart-same").click();
   await h.finishCountdown(page);
-  await expect(page.locator("#timer-display")).toHaveText("21"); // Hard's timer
+  await expect(page.locator("#timer-display")).toHaveText("16"); // Hard's timer
 });
 
 test("Back from the review returns to the results, and Back from the results goes Home", async ({ page }) => {

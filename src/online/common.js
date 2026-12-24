@@ -43,6 +43,8 @@ export const timing = (mode = "medium") => {
   return {
     leadMs: 3000 * k, // the 3-2-1 before each question (every device shows it at the same server time)
     lockMs: (mode === "easy" ? 2500 : 2000) * k, // reading time before answers can be tapped
+    // database.rules.json allows answers a few seconds longer than this (30/25/21/18 s, the limits
+    // before the timers were shortened), so the published rules keep working for old and new apps.
     answerMs: (MODES[mode] || MODES.medium).seconds * 1000 * k,
     revealMs: k < 1 ? 2000 : 5000, // the answer and scoreboard between questions (long enough for the tests to read)
     slackMs: 1500 * k, // network allowance at the end of the answer window
