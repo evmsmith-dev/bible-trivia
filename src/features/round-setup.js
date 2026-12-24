@@ -106,7 +106,7 @@ function initSetupSheet() {
   byId("setup-modes").innerHTML = MODE_KEYS.map((mode) => `
     <button type="button" class="setup-mode" data-mode="${mode}" aria-label="${MODES[mode].label}" ${radio(false)}>${modeDot(mode)}${MODES[mode].shortLabel}</button>`).join("");
   byId("topic-options").innerHTML = Object.entries(TOPICS).map(([key, topic]) => `
-    <button type="button" class="topic-option" data-topic="${key}" ${radio(false)}>
+    <button type="button" class="topic-option${topic.testament ? ` is-${topic.testament}${topic.category ? " is-testament" : ""}` : ""}" data-topic="${key}" ${radio(false)}>
       <span class="topic-option-name">${escapeHtml(topic.label)} <span class="topic-option-done"></span></span>
       <span class="topic-option-detail">${escapeHtml(topic.detail)}</span>
     </button>`).join("");

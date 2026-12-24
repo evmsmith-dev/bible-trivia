@@ -89,13 +89,15 @@ test("Survivor, Quick Thinker and Explorer come from Survival, Blitz and topic r
   assert.deepEqual([9, 10, 20, 35].map((bestSurvival) => tierOf(stats({ bestSurvival }), "survivor")), [0, 1, 2, 3]);
   assert.deepEqual([6, 7, 9, 10].map((bestBlitzCorrect) => tierOf(stats({ bestBlitzCorrect }), "quick-thinker")), [0, 1, 2, 3]);
   const topics = EXPLORER.topics;
-  assert.equal(topics.length, 8);
-  assert.deepEqual([2, 3, 6, 8].map((n) => tierOf(stats({ topicsPassed: topics.slice(0, n) }), "explorer")), [0, 1, 2, 3]);
+  assert.equal(topics.length, 9);
+  assert.deepEqual([2, 3, 6, 9].map((n) => tierOf(stats({ topicsPassed: topics.slice(0, n) }), "explorer")), [0, 1, 2, 3]);
 });
 
 test("saved topics are cleaned: unknown ones, the Testaments and repeats don't count", () => {
   assert.deepEqual(sanitizePlayerStats({ topicsPassed: ["acts", "acts", "ot", "all", "nonsense", "law"] }).topicsPassed, ["law", "acts"]);
   assert.deepEqual(sanitizePlayerStats({ topicsPassed: "acts" }).topicsPassed, []);
+  // "Letters & Revelation" was split in two: whoever passed it keeps credit for both halves.
+  assert.deepEqual(sanitizePlayerStats({ topicsPassed: ["letters"] }).topicsPassed, ["paul", "otherLetters"]);
 });
 
 test("Climbing Higher's gold is the top level; players who earned it at Level 12 keep it", () => {

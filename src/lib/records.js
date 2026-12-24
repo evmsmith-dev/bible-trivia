@@ -59,6 +59,13 @@ export function reconcileLevelCounter(profile, history) {
 const zeroByMode = () => Object.fromEntries(MODE_KEYS.map((mode) => [mode, 0]));
 const zeroByCategory = () => Object.fromEntries(CATEGORIES.map((category) => [category, 0]));
 
+/** Known topics only. "letters" was one topic until it was split in two; passing it counts for both. */
+function topicsPassedFrom(raw) {
+  const saved = Array.isArray(raw) ? raw : [];
+  const split = saved.includes("letters") ? ["paul", "otherLetters"] : [];
+  return EXPLORER.topics.filter((key) => saved.includes(key) || split.includes(key));
+}
+
 export function sanitizePlayerStats(raw) {
   const value = raw && typeof raw === "object" ? raw : {};
   const stats = {
@@ -79,7 +86,7 @@ export function sanitizePlayerStats(raw) {
     bestSurvival: toCount(value.bestSurvival), // longest Survival run
     bestBlitz: toCount(value.bestBlitz), // best Blitz score
     bestBlitzCorrect: toCount(value.bestBlitzCorrect), // most right in one Blitz round (⚡ Quick Thinker)
-    topicsPassed: EXPLORER.topics.filter((key) => Array.isArray(value.topicsPassed) && value.topicsPassed.includes(key)), // 🧭 Explorer
+    topicsPassed: topicsPassedFrom(value.topicsPassed), // 🧭 Explorer
   };
   for (const mode of MODE_KEYS) {
     stats.correctSecondsByMode[mode] = toCount(value.correctSecondsByMode?.[mode]);
