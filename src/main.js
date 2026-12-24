@@ -13,9 +13,12 @@ import { initBackup, maybeShowBackupReminder } from "./features/backup.js";
 import { loadBadges } from "./features/badges.js";
 import { initPractice, renderPracticeCard } from "./features/practice.js";
 import { initVerse } from "./features/verse.js";
+import { initPressFeedback } from "./ui/press.js";
 
 // iPad Safari only shows a button's pressed (:active) look if the page listens for touches.
 document.addEventListener("touchstart", () => {}, { passive: true });
+// Keep each press visible for a moment, even when the tap opens another screen.
+initPressFeedback();
 import { initSettings, openHowToPlay, renderModeChip } from "./features/settings.js";
 import { initTheme } from "./ui/theme.js";
 import { initSound } from "./ui/sound.js";

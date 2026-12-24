@@ -11,8 +11,11 @@ export function setVibrationOn(on) {
 }
 
 export const VIBRATION = {
-  correct: 40,
-  wrong: [70, 60, 70],
+  correct: 30, // one crisp tap
+  wrong: [70, 60, 70], // a double buzz
+  timeout: 180, // one long buzz
+  go: 15, // the countdown's "Go!"
+  celebrate: [30, 60, 30, 60, 90], // level up, high score, daily complete
 };
 
 export function vibrate(pattern) {

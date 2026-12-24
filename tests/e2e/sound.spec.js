@@ -86,3 +86,17 @@ test("Settings' on/off choices are compact switches on the same row as their lab
     expect(Math.abs(box.y + box.height / 2 - (label.y + label.height / 2)), `${name} switch beside its label`).toBeLessThan(12);
   }
 });
+
+test("a touch tap keeps the press visible for a moment before the screen changes", async ({ page, hasTouch }) => {
+  test.skip(!hasTouch, "touch screens only");
+  await h.openApp(page);
+  const start = page.locator("#start-btn");
+  const box = await start.boundingBox();
+  await page.touchscreen.tap(box.x + box.width / 2, box.y + box.height / 2);
+  await expect(start).toHaveClass(/is-pressed/);
+  await expect(page.locator("#welcome")).toBeVisible(); // the round hasn't started yet
+  await page.clock.runFor(200);
+  await expect(page.locator("#welcome")).toBeHidden();
+  await expect(start).not.toHaveClass(/is-pressed/);
+});
+

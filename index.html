@@ -88,6 +88,7 @@
       <div class="home-level">
         <span id="player-entry-level">Level 1</span>
         <span class="home-level-track" aria-hidden="true"><span id="home-level-fill" class="home-level-fill"></span></span>
+        <span id="home-level-gain" class="home-level-gain" aria-hidden="true"></span>
         <span id="home-level-to-go" class="home-level-to-go"></span>
       </div>
     </section>
@@ -149,6 +150,7 @@
       </div>
     </header>
 
+    <div class="question-card">
     <div class="question-meta">
       <span id="daily-tag" class="tag daily" style="display:none;">🎯 Daily</span>
       <span id="practice-tag" class="tag practice" style="display:none;">📖 Practice</span>
@@ -156,6 +158,7 @@
       <span id="category-tag" class="tag category"></span>
     </div>
     <div id="question" aria-live="polite"></div>
+    </div>
     <div id="options" role="group" aria-label="Answer options"></div>
     <!-- Practice only: after each answer, where to read about it and a Next button (no auto-advance). -->
     <div id="practice-next" class="practice-next" style="display:none;">

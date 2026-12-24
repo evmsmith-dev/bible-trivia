@@ -84,11 +84,13 @@ test.describe("vibration", () => {
     await h.openApp(page);
   });
 
-  test("buzzes once for a right answer and twice for a wrong one", async ({ page }) => {
+  test("a tap on Go, one crisp tap for right, a double buzz for wrong, a long buzz for time up", async ({ page }) => {
     await h.startNormalGame(page);
     await h.answer(page, { correct: true });
     await h.answer(page, { correct: false });
-    expect(await page.evaluate(() => window.__vibrations)).toEqual([40, [70, 60, 70]]);
+    await h.waitForAnswers(page);
+    await page.clock.runFor(30_000);
+    expect(await page.evaluate(() => window.__vibrations)).toEqual([15, 30, [70, 60, 70], 180]);
   });
 
   test("can be turned off in Settings", async ({ page }) => {
