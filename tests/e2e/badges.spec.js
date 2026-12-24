@@ -89,3 +89,26 @@ test("ending a round while the answers are still locked, then keeping playing, u
   await h.answer(page, { correct: true });
   await expect(page.locator("#progress")).toContainText("Question 2 of 10");
 });
+
+test("a Blitz round on a topic counts toward Quick Thinker and Explorer, and the topic gets a check", async ({ page }) => {
+  await page.addInitScript(() => localStorage.setItem("bibleTriviaPlayer_primary_roundSetup", JSON.stringify({ type: "blitz", topic: "acts" })));
+  await h.openApp(page);
+  const done = () => page.locator(".topic-option-done .icon");
+  await h.startNormalGame(page);
+  await h.playRound(page, { correctAnswers: 7 });
+  await h.expectSummary(page);
+  await page.clock.runFor(16000);
+  await h.goHomeFromSummary(page);
+  await h.openSetup(page);
+  await page.locator("#setup-topic").click();
+  await expect(done()).toHaveCount(1);
+  await expect(page.locator('[data-topic="acts"] .topic-option-done')).toContainText("Done for the Explorer badge");
+  await page.keyboard.press("Escape");
+  await page.keyboard.press("Escape");
+
+  await page.reload(); // saved
+  await h.waitForReady(page);
+  await h.openScores(page);
+  await expect(tile(page, "Quick Thinker")).toHaveClass(/is-earned|tier-/);
+  await expect(tile(page, "Explorer")).toContainText("1 / 3");
+});

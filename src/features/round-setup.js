@@ -89,6 +89,11 @@ function openSetup({ fromResults = false } = {}) {
 function openTopics() {
   document.querySelector("#topic-sheet .sheet").style.minHeight = `${document.querySelector("#setup-sheet .sheet").offsetHeight}px`;
   select("topic-options", "topic", state.topic);
+  // A check on the topics already done for the Explorer badge, so it's clear what's left.
+  byId("topic-options").querySelectorAll("[data-topic]").forEach((button) => {
+    const done = state.playerStats.topicsPassed.includes(button.dataset.topic);
+    button.querySelector(".topic-option-done").innerHTML = done ? `${icon("check")}<span class="visually-hidden">Done for the Explorer badge</span>` : "";
+  });
   openOverlay("topic-sheet", { initialFocus: ".topic-option.is-selected" });
 }
 
@@ -102,7 +107,7 @@ function initSetupSheet() {
     <button type="button" class="setup-mode" data-mode="${mode}" aria-label="${MODES[mode].label}" ${radio(false)}>${modeDot(mode)}${MODES[mode].shortLabel}</button>`).join("");
   byId("topic-options").innerHTML = Object.entries(TOPICS).map(([key, topic]) => `
     <button type="button" class="topic-option" data-topic="${key}" ${radio(false)}>
-      <span class="topic-option-name">${escapeHtml(topic.label)}</span>
+      <span class="topic-option-name">${escapeHtml(topic.label)} <span class="topic-option-done"></span></span>
       <span class="topic-option-detail">${escapeHtml(topic.detail)}</span>
     </button>`).join("");
 

@@ -1,6 +1,8 @@
 // Shapes of everything the app saves, plus sanitizers that repair or default bad data.
 // Field names match what earlier versions stored, so existing players keep their progress.
-import { AVATARS, CATEGORIES, DAILY, DEFAULT_MODE, MAX_HIGH_SCORES_PER_MODE, MODE_KEYS, PLAYER_NAME } from "../config.js";
+import {
+  AVATARS, CATEGORIES, DAILY, DEFAULT_MODE, EXPLORER, MAX_HIGH_SCORES_PER_MODE, MODE_KEYS, PLAYER_NAME,
+} from "../config.js";
 import { getDateKeyOffset, toCount } from "./utils.js";
 
 export function normalizeMode(mode) {
@@ -76,6 +78,8 @@ export function sanitizePlayerStats(raw) {
     practiceCleared: toCount(value.practiceCleared), // practice rounds that emptied the list (🧹 Clean Slate)
     bestSurvival: toCount(value.bestSurvival), // longest Survival run
     bestBlitz: toCount(value.bestBlitz), // best Blitz score
+    bestBlitzCorrect: toCount(value.bestBlitzCorrect), // most right in one Blitz round (⚡ Quick Thinker)
+    topicsPassed: EXPLORER.topics.filter((key) => Array.isArray(value.topicsPassed) && value.topicsPassed.includes(key)), // 🧭 Explorer
   };
   for (const mode of MODE_KEYS) {
     stats.correctSecondsByMode[mode] = toCount(value.correctSecondsByMode?.[mode]);

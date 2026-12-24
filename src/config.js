@@ -129,6 +129,10 @@ export const TOPICS = {
   books: { label: "Books of the Bible", short: "Bible books", detail: "Order, stories and writers", tag: "books" },
 };
 
+/** 🧭 Explorer: the topics that count (the parts of the Bible, not the whole or a Testament),
+ *  and how many right in a Classic or Blitz round on one checks it off. */
+export const EXPLORER = { topics: Object.keys(TOPICS).filter((key) => TOPICS[key].books || TOPICS[key].tag), needed: 7 };
+
 /** Practice: replays questions the player got wrong. No timer, points, streak or levels. */
 export const PRACTICE = {
   roundSize: 10, // questions per practice round (fewer if the list is shorter)

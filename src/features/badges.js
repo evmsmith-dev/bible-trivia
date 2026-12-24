@@ -61,8 +61,7 @@ function tileHtml({ badge, value, tier, nextGoal, earnedAt }) {
     const when = dateLabel(earnedAt);
     status = `<span class="badge-status">${tierText ? `${tierText} · ` : ""}${when ? `Earned ${escapeHtml(when)}` : "Earned"}</span>`;
   } else {
-    const start = badge.goals[tier - 1] || 0;
-    const percent = Math.max(0, Math.min(100, ((value - (tier ? start : 0)) / (nextGoal - (tier ? start : 0))) * 100));
+    const percent = Math.min(100, (value / nextGoal) * 100); // matches the "9 / 10" under it
     const shown = nextGoal > 1 ? `<span class="badge-count">${Math.min(value, nextGoal).toLocaleString()} / ${nextGoal.toLocaleString()}</span>` : "";
     status = `
       <span class="badge-how">${escapeHtml(badge.how(nextGoal))}</span>

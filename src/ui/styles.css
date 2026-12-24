@@ -3461,3 +3461,4 @@ button:not(:disabled):active, [role="button"]:active, .is-pressed, .option.is-pr
 }
 @media (min-width: 641px) { .setup-mode { font-size: 0.95rem; } }
 #question-container.is-fitting, #question-container.is-fitting * { transition: none !important; }
+.topic-option-done .icon { width: 1em; height: 1em; stroke-width: 3; color: var(--primary-text); }
