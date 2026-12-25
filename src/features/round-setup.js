@@ -150,34 +150,21 @@ const partyPeople = () => [
 ];
 const chosenPeople = () => partyPeople().filter((person) => party.chosen.has(person.key));
 
-/** Draws the page. Picking players and the round length only update it (syncParty), so a tapped
- *  button keeps its press animation and focus. */
-function renderParty(message = "") {
+/** Draws the page. After that only the parts that change are updated: the tiles when someone is added,
+ *  edited or removed (renderPeople), otherwise just what's picked (syncParty). So a tapped button
+ *  keeps its press animation, and the name box keeps its text and the keyboard. */
+function renderParty() {
   const typed = byId("party-guest-input")?.value || ""; // a name being typed survives the redraw
   byId("party-content").innerHTML = `
     <section class="mp-card">
       <h3>Who's in?</h3>
       <p class="mp-hint">Pick ${PARTY.minPlayers} to ${PARTY.maxPlayers} players. You'll pass this device around and take turns.</p>
-      <div class="party-people" role="group" aria-label="Players">
-        ${partyPeople().map((person) => {
-          const name = escapeHtml(person.name);
-          // Saved players are edited on their own page, so only guests get a pencil.
-          const edit = person.guest
-            ? `<button type="button" class="party-edit" data-edit-guest="${person.key}" aria-label="Edit ${name}">${icon("pencil")}</button>` : "";
-          return `<div class="party-tile">
-            <button type="button" class="party-person" data-person="${escapeHtml(person.key)}">
-              <span class="party-check" aria-hidden="true">${icon("check")}</span>
-              <span class="party-avatar" aria-hidden="true">${avatarHtml(person.avatar)}</span>
-              <span class="party-name">${name}</span>
-            </button>${edit}
-          </div>`;
-        }).join("")}
-      </div>
+      <div class="party-people" role="group" aria-label="Players"></div>
       <form id="party-guest-form" class="party-guest" novalidate>
         <input id="party-guest-input" type="text" maxlength="${PLAYER_NAME.max}" autocomplete="off" aria-label="Guest's name" aria-describedby="party-message">
         <button type="submit" class="party-add">Add guest</button>
       </form>
-      <p id="party-message" class="field-error" aria-live="polite">${escapeHtml(message)}</p>
+      <p id="party-message" class="field-error" aria-live="polite"></p>
     </section>
     <section class="mp-card">
       <fieldset class="mp-field"><legend>Questions each</legend><div class="mp-seg">
@@ -187,6 +174,23 @@ function renderParty(message = "") {
     </section>
     <div class="party-actions"><button type="button" id="party-start" class="mp-primary"></button></div>`;
   byId("party-guest-input").value = typed;
+  renderPeople();
+}
+
+function renderPeople() {
+  byId("party-content").querySelector(".party-people").innerHTML = partyPeople().map((person) => {
+    const name = escapeHtml(person.name);
+    // Saved players are edited on their own page, so only guests get a pencil.
+    const edit = person.guest
+      ? `<button type="button" class="party-edit" data-edit-guest="${person.key}" aria-label="Edit ${name}">${icon("pencil")}</button>` : "";
+    return `<div class="party-tile">
+        <button type="button" class="party-person" data-person="${escapeHtml(person.key)}">
+          <span class="party-check" aria-hidden="true">${icon("check")}</span>
+          <span class="party-avatar" aria-hidden="true">${avatarHtml(person.avatar)}</span>
+          <span class="party-name">${name}</span>
+        </button>${edit}
+      </div>`;
+  }).join("");
   syncParty();
 }
 
@@ -240,30 +244,39 @@ function guestNameProblem(name, key = null) {
 
 const focusInParty = (selector) => byId("party-content").querySelector(selector)?.focus();
 
+// Pictures given to guests, in order, skipping any that someone on the list already has.
+const GUEST_AVATARS = ["lion", "donkey", "whale", "sheepdog", "lamb", "camel", "raven", "dove", "fish"].map((name) => `image-${name}`);
+
 function addGuest() {
   const input = byId("party-guest-input");
   const name = sanitizePlayerName(input.value);
   const problem = guestNameProblem(name);
+  byId("party-message").textContent = problem;
   if (problem) {
-    renderParty(problem);
-    byId("party-guest-input").focus();
+    input.focus();
     return;
   }
-  const guestAvatars = ["emoji-smile", "emoji-starstruck", "emoji-sunglow", "emoji-nerd", "emoji-lightbulb", "emoji-hands"];
   const key = `guest-${party.nextGuest}`;
-  const unused = guestAvatars.find((id) => !partyPeople().some((person) => person.avatar.id === id));
-  party.guests.push({ key, name, avatar: getAvatar(unused || guestAvatars[party.nextGuest % guestAvatars.length]) });
+  const unused = GUEST_AVATARS.find((id) => !partyPeople().some((person) => person.avatar.id === id));
+  party.guests.push({ key, name, avatar: getAvatar(unused || GUEST_AVATARS[party.nextGuest % GUEST_AVATARS.length]) });
   party.nextGuest += 1;
   party.chosen.add(key);
   input.value = "";
-  renderParty();
+  renderPeople();
+  // Ready for the next name, with the keyboard still open. Once no one else can be added, it closes.
+  if (input.disabled) {
+    input.blur();
+    return;
+  }
+  input.focus();
+  input.scrollIntoView({ block: "center" }); // a new row of tiles pushes the box down
 }
 
 function removeGuest(key) {
   party.guests = party.guests.filter((guest) => guest.key !== key);
   party.chosen.delete(key);
   closeOverlay("guest-sheet");
-  renderParty();
+  renderPeople();
   focusInParty(".party-tile:last-child .party-person");
 }
 
@@ -294,7 +307,7 @@ function saveGuest() {
   const guest = party.guests.find((one) => one.key === editingGuest);
   Object.assign(guest, { name, avatar: getAvatar(guestAvatarId) });
   closeOverlay("guest-sheet");
-  renderParty();
+  renderPeople();
   focusInParty(`[data-edit-guest="${guest.key}"]`);
 }
 
@@ -335,6 +348,8 @@ export function initRoundSetup({ onPlay, onPartyStart }) {
     }
   });
   byId("party-page").addEventListener("submit", (event) => { event.preventDefault(); addGuest(); });
+  // Tapping Add guest doesn't take focus from the name box, so the phone's keyboard doesn't blink shut.
+  byId("party-page").addEventListener("mousedown", (event) => { if (event.target.closest(".party-add")) event.preventDefault(); });
 }
 
 /** Wires the same button on the results screen (it's redrawn after each round). */

@@ -323,3 +323,34 @@ test("only guests can play: untick yourself to free the sixth place", async ({ p
   await expect(page.locator(".party-person.is-on")).toHaveCount(6);
   await expect(page.locator(".party-person").first()).toHaveAttribute("aria-pressed", "false");
 });
+
+test("guests can be added one after another without tapping the name box again", async ({ page }) => {
+  await h.openApp(page);
+  await openParty(page);
+  const input = page.locator("#party-guest-input");
+  await input.tap().catch(() => input.click()); // desktop has no touch
+  // Losing focus, even for a moment, closes a phone's keyboard.
+  await input.evaluate((node) => { window.blurs = 0; node.addEventListener("blur", () => { window.blurs += 1; }); });
+  for (const name of ["Ann", "Ben", "Cal", "Dee"]) {
+    await page.keyboard.type(name);
+    if (name === "Ben") await page.keyboard.press("Enter");
+    else await page.locator(".party-add").click();
+    await expect(input).toBeFocused();
+    await expect(input).toHaveValue("");
+    await expect(input).toBeInViewport({ ratio: 1 });
+  }
+  await page.keyboard.type("ann"); // a mistake keeps the text, to fix it
+  await page.keyboard.press("Enter");
+  await expect(page.locator("#party-message")).toHaveText("ann is already on the list.");
+  await expect(input).toHaveValue("ann");
+  expect(await page.evaluate(() => window.blurs)).toBe(0);
+  await input.fill("Eve");
+  await page.keyboard.press("Enter");
+  await expect(page.locator("#party-message")).toHaveText("6 picked. Untick someone to add more.");
+  await expect(input).not.toBeFocused(); // nobody else fits, so the keyboard closes
+
+  // Each guest gets a different animal.
+  const pictures = await page.locator(".party-tile:has([data-edit-guest]) img").evaluateAll((all) => all.map((one) => one.getAttribute("src")));
+  expect(pictures).toHaveLength(5);
+  expect(new Set(pictures).size).toBe(5);
+});
