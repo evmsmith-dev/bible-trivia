@@ -89,10 +89,11 @@ function openSetup({ fromResults = false } = {}) {
 function openTopics() {
   document.querySelector("#topic-sheet .sheet").style.minHeight = `${document.querySelector("#setup-sheet .sheet").offsetHeight}px`;
   select("topic-options", "topic", state.topic);
-  // A check on the topics already done for the Explorer badge, so it's clear what's left.
+  // A compass on the topics already done for the Explorer badge, and a line saying what it means.
+  byId("topic-key").hidden = !state.playerStats.topicsPassed.length;
   byId("topic-options").querySelectorAll("[data-topic]").forEach((button) => {
     const done = state.playerStats.topicsPassed.includes(button.dataset.topic);
-    button.querySelector(".topic-option-done").innerHTML = done ? `${icon("check")}<span class="visually-hidden">Done for the Explorer badge</span>` : "";
+    button.querySelector(".topic-option-done").innerHTML = done ? `<span aria-hidden="true">🧭</span><span class="visually-hidden">Done for the Explorer badge</span>` : "";
   });
   openOverlay("topic-sheet", { initialFocus: ".topic-option.is-selected" });
 }
@@ -107,8 +108,9 @@ function initSetupSheet() {
     <button type="button" class="setup-mode" data-mode="${mode}" aria-label="${MODES[mode].label}" ${radio(false)}>${modeDot(mode)}${MODES[mode].shortLabel}</button>`).join("");
   byId("topic-options").innerHTML = Object.entries(TOPICS).map(([key, topic]) => `
     <button type="button" class="topic-option${topic.testament ? ` is-${topic.testament}${topic.category ? " is-testament" : ""}` : ""}" data-topic="${key}" ${radio(false)}>
-      <span class="topic-option-name">${escapeHtml(topic.label)} <span class="topic-option-done"></span></span>
+      <span class="topic-option-name">${escapeHtml(topic.label)}</span>
       <span class="topic-option-detail">${escapeHtml(topic.detail)}</span>
+      <span class="topic-option-done"></span>
     </button>`).join("");
 
   byId("setup-btn").addEventListener("click", () => openSetup());
@@ -148,45 +150,71 @@ const partyPeople = () => [
 ];
 const chosenPeople = () => partyPeople().filter((person) => party.chosen.has(person.key));
 
+/** Draws the page. Picking players and the round length only update it (syncParty), so a tapped
+ *  button keeps its press animation and focus. */
 function renderParty(message = "") {
   const typed = byId("party-guest-input")?.value || ""; // a name being typed survives the redraw
-  const count = chosenPeople().length;
-  const full = count >= PARTY.maxPlayers;
-  const ready = count >= PARTY.minPlayers;
   byId("party-content").innerHTML = `
     <section class="mp-card">
       <h3>Who's in?</h3>
       <p class="mp-hint">Pick ${PARTY.minPlayers} to ${PARTY.maxPlayers} players. You'll pass this device around and take turns.</p>
       <div class="party-people" role="group" aria-label="Players">
         ${partyPeople().map((person) => {
-          const on = party.chosen.has(person.key);
-          const row = `<button type="button" class="party-person${on ? " is-on" : ""}" data-person="${escapeHtml(person.key)}" aria-pressed="${on}"${!on && full ? " disabled" : ""}>
-            <span class="party-avatar" aria-hidden="true">${avatarHtml(person.avatar)}</span>
-            <span class="party-name">${escapeHtml(person.name)}</span>
-            <span class="party-check" aria-hidden="true">${on ? icon("check") : ""}</span>
-          </button>`;
-          if (!person.guest) return row; // saved players are edited and deleted on their own page
           const name = escapeHtml(person.name);
-          return `<div class="party-row">${row}
-            <button type="button" class="party-tool" data-edit-guest="${person.key}" aria-label="Edit ${name}">${icon("pencil")}</button>
-            <button type="button" class="party-tool" data-remove-guest="${person.key}" aria-label="Remove ${name}">${icon("x")}</button>
+          // Saved players are edited on their own page, so only guests get a pencil.
+          const edit = person.guest
+            ? `<button type="button" class="party-edit" data-edit-guest="${person.key}" aria-label="Edit ${name}">${icon("pencil")}</button>` : "";
+          return `<div class="party-tile">
+            <button type="button" class="party-person" data-person="${escapeHtml(person.key)}">
+              <span class="party-check" aria-hidden="true">${icon("check")}</span>
+              <span class="party-avatar" aria-hidden="true">${avatarHtml(person.avatar)}</span>
+              <span class="party-name">${name}</span>
+            </button>${edit}
           </div>`;
         }).join("")}
       </div>
       <form id="party-guest-form" class="party-guest" novalidate>
-        <input id="party-guest-input" type="text" maxlength="${PLAYER_NAME.max}" autocomplete="off" placeholder="Guest's name" aria-label="Guest's name" aria-describedby="party-message"${full ? " disabled" : ""}>
-        <button type="submit" class="party-add"${full ? " disabled" : ""}>Add guest</button>
+        <input id="party-guest-input" type="text" maxlength="${PLAYER_NAME.max}" autocomplete="off" aria-label="Guest's name" aria-describedby="party-message">
+        <button type="submit" class="party-add">Add guest</button>
       </form>
       <p id="party-message" class="field-error" aria-live="polite">${escapeHtml(message)}</p>
     </section>
     <section class="mp-card">
       <fieldset class="mp-field"><legend>Questions each</legend><div class="mp-seg">
-        ${PARTY.lengths.map((n) => `<button type="button" class="mp-seg-btn${n === party.perPlayer ? " active" : ""}" data-length="${n}" aria-pressed="${n === party.perPlayer}">${n}</button>`).join("")}
+        ${PARTY.lengths.map((n) => `<button type="button" class="mp-seg-btn" data-length="${n}">${n}</button>`).join("")}
       </div></fieldset>
       <p class="party-about">${modeDot(normalizeMode(state.difficultyMode))}${MODES[normalizeMode(state.difficultyMode)].label} · ${escapeHtml(TOPICS[state.topic].label)}</p>
-      <button type="button" id="party-start" class="mp-primary"${ready ? "" : " disabled"}>${ready ? "Start party" : "Pick at least 2 players"}</button>
-    </section>`;
+    </section>
+    <div class="party-actions"><button type="button" id="party-start" class="mp-primary"></button></div>`;
   byId("party-guest-input").value = typed;
+  syncParty();
+}
+
+function syncParty() {
+  const count = chosenPeople().length;
+  const full = count >= PARTY.maxPlayers;
+  const ready = count >= PARTY.minPlayers;
+  const page = byId("party-content");
+  page.querySelectorAll("[data-person]").forEach((button) => {
+    const on = party.chosen.has(button.dataset.person);
+    button.classList.toggle("is-on", on);
+    button.setAttribute("aria-pressed", String(on));
+    button.disabled = !on && full;
+  });
+  page.querySelectorAll("[data-length]").forEach((button) => {
+    const on = Number(button.dataset.length) === party.perPlayer;
+    button.classList.toggle("active", on);
+    button.setAttribute("aria-pressed", String(on));
+  });
+  // The box says why when no one else can be added.
+  const input = byId("party-guest-input");
+  const noMoreGuests = party.guests.length >= PARTY.maxGuests;
+  input.placeholder = full ? `${PARTY.maxPlayers} players picked` : noMoreGuests ? `${PARTY.maxGuests} guests at most` : "Guest's name";
+  input.disabled = full || noMoreGuests;
+  page.querySelector(".party-add").disabled = input.disabled;
+  const start = byId("party-start");
+  start.disabled = !ready;
+  start.textContent = ready ? "Start party" : `Pick at least ${PARTY.minPlayers} players`;
 }
 
 export function openParty() {
@@ -229,8 +257,9 @@ function addGuest() {
 function removeGuest(key) {
   party.guests = party.guests.filter((guest) => guest.key !== key);
   party.chosen.delete(key);
+  closeOverlay("guest-sheet");
   renderParty();
-  focusInParty(".party-people > :last-child .party-person, .party-people > .party-person:last-child");
+  focusInParty(".party-tile:last-child .party-person");
 }
 
 // Edit guest: changes are kept in the sheet until Save.
@@ -266,6 +295,7 @@ function saveGuest() {
 
 function initGuestSheet() {
   byId("guest-form").addEventListener("submit", (event) => { event.preventDefault(); saveGuest(); });
+  byId("guest-remove-btn").addEventListener("click", () => removeGuest(editingGuest));
   byId("guest-name-input").addEventListener("input", () => { byId("guest-name-error").textContent = ""; });
   byId("guest-avatar-options").addEventListener("click", (event) => {
     const option = event.target.closest("[data-avatar-id]");
@@ -287,15 +317,12 @@ export function initRoundSetup({ onPlay, onPartyStart }) {
     if (button.dataset.person) {
       const key = button.dataset.person;
       if (!party.chosen.delete(key)) party.chosen.add(key);
-      renderParty();
-      byId("party-content").querySelector(`[data-person="${CSS.escape(key)}"]`)?.focus();
+      syncParty();
     } else if (button.dataset.editGuest) {
       openGuestSheet(button.dataset.editGuest);
-    } else if (button.dataset.removeGuest) {
-      removeGuest(button.dataset.removeGuest);
     } else if (button.dataset.length) {
       party.perPlayer = Number(button.dataset.length);
-      renderParty();
+      syncParty();
     } else if (button.id === "party-start") {
       const players = chosenPeople().map(({ name, avatar }) => ({ name, avatar }));
       closeOverlay("party-page");

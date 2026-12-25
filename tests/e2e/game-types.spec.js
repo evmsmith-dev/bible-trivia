@@ -237,11 +237,13 @@ test("a Party guest can be renamed, given another picture, and removed", async (
     await page.locator("#party-guest-input").fill(name);
     await page.locator(".party-add").click();
   };
-  const guests = page.locator(".party-row");
+  const guests = page.locator(".party-tile", { has: page.locator("[data-edit-guest]") });
   await add("Sarha");
   await add("Ben");
   await expect(page.locator("[data-edit-guest]")).toHaveCount(2); // guests only, not the saved player
   await expect(page.locator(".party-person")).toHaveCount(3);
+  const sizes = await page.locator(".party-person").evaluateAll((all) => all.map((one) => `${one.offsetWidth}x${one.offsetHeight}`));
+  expect(new Set(sizes).size).toBe(1); // guests and saved players look the same
 
   await page.getByRole("button", { name: "Edit Sarha" }).click();
   const name = page.locator("#guest-name-input");
@@ -269,8 +271,12 @@ test("a Party guest can be renamed, given another picture, and removed", async (
   await add("Sarha");
   await expect(guests).toHaveCount(3);
   await page.locator("#party-guest-input").fill("Mia");
-  await page.getByRole("button", { name: "Remove Sarha" }).click();
-  await page.getByRole("button", { name: "Remove Ben" }).click();
+  await page.getByRole("button", { name: "Edit Sarha" }).click();
+  await page.locator("#guest-remove-btn").click();
+  await expect(page.locator("#guest-sheet")).toBeHidden();
+  await page.getByRole("button", { name: "Edit Ben" }).click();
+  await page.locator("#guest-remove-btn").click();
+  await expect(page.locator("#guest-sheet")).toBeHidden();
   await expect(guests).toHaveCount(1);
   await expect(page.locator("#party-guest-input")).toHaveValue("Mia");
 
@@ -279,4 +285,23 @@ test("a Party guest can be renamed, given another picture, and removed", async (
   await h.answer(page, { correct: true });
   await expect(page.locator("#party-turn-name")).toHaveText("Sarah");
   await expect(page.locator("#party-turn-card img")).toHaveAttribute("src", /lion/);
+});
+
+test("a Party stops at 6 guests, and Start party stays in view with a full list", async ({ page }) => {
+  await h.openApp(page);
+  await openParty(page);
+  await page.locator(".party-person").first().click(); // the saved player sits this one out
+  for (const name of ["Ann", "Ben", "Cal", "Dee", "Eve", "Fay"]) {
+    await page.locator("#party-guest-input").fill(name);
+    await page.locator(".party-add").click();
+  }
+  const input = page.locator("#party-guest-input");
+  await expect(input).toHaveAttribute("placeholder", "6 players picked");
+  await expect(page.locator(".party-person").first()).toBeDisabled();
+  await page.locator(".party-person", { hasText: "Fay" }).click(); // unticking one makes room for a player, not a 7th guest
+  await expect(page.locator(".party-person").first()).toBeEnabled();
+  await expect(input).toBeDisabled();
+  await expect(input).toHaveAttribute("placeholder", "6 guests at most");
+  await page.locator("#party-content").evaluate((node) => { node.scrollTop = 0; });
+  await expect(page.locator("#party-start")).toBeInViewport({ ratio: 1 });
 });

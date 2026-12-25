@@ -93,7 +93,7 @@ test("ending a round while the answers are still locked, then keeping playing, u
 test("a Blitz round on a topic counts toward Quick Thinker and Explorer, and the topic gets a check", async ({ page }) => {
   await page.addInitScript(() => localStorage.setItem("bibleTriviaPlayer_primary_roundSetup", JSON.stringify({ type: "blitz", topic: "acts" })));
   await h.openApp(page);
-  const done = () => page.locator(".topic-option-done .icon");
+  const done = () => page.locator(".topic-option-done:not(:empty)");
   await h.startNormalGame(page);
   await h.playRound(page, { correctAnswers: 7 });
   await h.expectSummary(page);

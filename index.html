@@ -265,7 +265,10 @@
       <div class="sheet-handle" aria-hidden="true"></div>
       <div class="topic-head">
         <button type="button" class="page-back" data-overlay-close aria-label="Back to game setup"><svg class="icon" aria-hidden="true"><use href="#i-back"/></svg></button>
-        <h2 id="topic-title" tabindex="-1">Choose a topic</h2>
+        <div>
+          <h2 id="topic-title" tabindex="-1">Choose a topic</h2>
+          <p id="topic-key" class="topic-key" hidden>🧭 = done for the Explorer badge</p>
+        </div>
       </div>
       <div id="topic-options" class="topic-options" role="radiogroup" aria-labelledby="topic-title"></div>
     </div>
@@ -295,6 +298,7 @@
       <span class="sheet-label" id="guest-avatar-label">Pick a picture</span>
       <div id="guest-avatar-options" class="avatar-options" role="radiogroup" aria-labelledby="guest-avatar-label"></div>
       <div class="sheet-actions">
+        <button type="button" id="guest-remove-btn" class="sheet-danger">Remove guest</button>
         <span class="sheet-actions-spacer"></span>
         <button type="submit" id="guest-save-btn" class="sheet-save">Save</button>
       </div>
@@ -375,7 +379,7 @@
           <summary>Badges</summary>
           <ul>
             <li>Earn badges for playing, perfect rounds, streaks, Survival runs, Blitz rounds, Bible knowledge, levels and the Daily Challenge.</li>
-            <li><b>Explorer</b> is for getting 7 or more right on each topic, from The Law to Books of the Bible. Topics you've done show a check in the topic list.</li>
+            <li><b>Explorer</b> is for getting 7 or more right on each topic, from The Law to Books of the Bible. Topics you've done show a 🧭 in the topic list.</li>
             <li>Some badges have three levels (bronze, silver and gold), shown as dots.</li>
             <li>When a round earns one, a <b>New badge</b> button appears on the results. See all of them, and how close you are, in <b>Scores</b>.</li>
             <li><b>Faithful Reader</b> counts rounds with at least 5 right, so tapping through rounds at random won't earn it.</li>
