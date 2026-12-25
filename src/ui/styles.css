@@ -1682,7 +1682,7 @@ button, input, select, textarea { font-family: inherit; }
   text-transform: uppercase;
   color: var(--fg-2f5f34, #2f5f34);
 }
-#player-name-input {
+.sheet-input {
   display: block;
   width: 100%;
   padding: 12px 14px;
@@ -1693,7 +1693,7 @@ button, input, select, textarea { font-family: inherit; }
   font: inherit;
   font-size: var(--text-lg);
 }
-#player-name-input:focus { outline: 3px solid var(--primary); outline-offset: 1px; }
+.sheet-input:focus { outline: 3px solid var(--primary); outline-offset: 1px; }
 .field-error { margin: 6px 0 0; min-height: 1.2em; font-size: var(--text-sm); color: var(--fg-c62828, #c62828); }
 
 .player-level-card {
@@ -1736,7 +1736,7 @@ button, input, select, textarea { font-family: inherit; }
 .player-level-progress-text { margin: 0; font-size: var(--text-sm); color: var(--fg-2f5f34, #2f5f34); }
 
 /* Every picture at once as colored tiles, no paging: 5 per row on phones, more on wider screens. */
-#player-avatar-options {
+.avatar-options {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(54px, 1fr));
   gap: 10px;
@@ -1796,7 +1796,7 @@ button, input, select, textarea { font-family: inherit; }
   color: var(--fg-c62828, #c62828);
   border: 2px solid var(--bd-ef9a9a, #ef9a9a);
 }
-#player-save-btn {
+.sheet-actions .sheet-save {
   min-width: 120px;
   background: var(--primary);
   color: #ffffff;
@@ -3315,6 +3315,27 @@ button:not(:disabled):active, [role="button"]:active, .is-pressed, .option.is-pr
 .party-check { width: 1.5rem; height: 1.5rem; display: inline-flex; align-items: center; justify-content: center; border-radius: 50%; border: 2px solid var(--bd-bdbdbd, #bdbdbd); }
 .party-person.is-on .party-check { background: var(--primary-strong); border-color: var(--primary-strong); color: #fff; }
 .party-check .icon { width: 0.95rem; height: 0.95rem; stroke-width: 3.2; }
+/* A guest's row: the player button, then edit and remove. */
+.party-row { display: flex; align-items: center; gap: 2px; margin-right: -8px; }
+.party-row .party-person { flex: 1; min-width: 0; gap: 8px; padding: 8px 12px; }
+.party-row .party-name { white-space: normal; overflow-wrap: anywhere; line-height: 1.2; } /* less room: wrap, don't cut off */
+.party-tool {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: none;
+  width: 44px;
+  height: 44px;
+  min-height: 0;
+  margin: 0;
+  padding: 0;
+  border-radius: 50%;
+  border: 0;
+  background: transparent;
+  color: var(--fg-616161, #616161);
+  box-shadow: none;
+}
+.party-tool .icon { width: 1.25rem; height: 1.25rem; }
 .party-guest { display: flex; gap: 8px; }
 .party-guest input { flex: 1; min-width: 0; padding: 10px 14px; border-radius: var(--radius-md); border: 2px solid var(--bd-c8e6c9, #c8e6c9); background: var(--bg-ffffff, #fff); color: var(--fg-333333, #333); font: inherit; }
 .party-add { flex: none; width: auto; margin: 0; padding: 10px 16px; border-radius: var(--radius-md); border: 2px solid var(--bd-c8e6c9, #c8e6c9); background: var(--bg-f5fff6, #f5fff6); color: var(--fg-1b5e20, #1b5e20); font-size: var(--text-base); font-weight: 600; box-shadow: none; white-space: nowrap; }

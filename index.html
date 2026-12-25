@@ -282,6 +282,25 @@
     </div>
   </div>
 
+  <!-- ==================== Party: edit a guest (sheet from the bottom) ==================== -->
+  <div id="guest-sheet" class="sheet-overlay" style="display:none;">
+    <div class="sheet-backdrop" data-overlay-close></div>
+    <form class="sheet" id="guest-form" role="dialog" aria-modal="true" aria-labelledby="guest-sheet-title" novalidate>
+      <div class="sheet-handle" aria-hidden="true"></div>
+      <button type="button" class="sheet-close" data-overlay-close aria-label="Close without saving"><svg class="icon" aria-hidden="true"><use href="#i-x"/></svg></button>
+      <h2 id="guest-sheet-title" tabindex="-1">Edit guest</h2>
+      <label class="sheet-label" for="guest-name-input">Name</label>
+      <input id="guest-name-input" class="sheet-input" type="text" maxlength="15" autocomplete="off" enterkeyhint="done" aria-describedby="guest-name-error">
+      <p id="guest-name-error" class="field-error" aria-live="polite"></p>
+      <span class="sheet-label" id="guest-avatar-label">Pick a picture</span>
+      <div id="guest-avatar-options" class="avatar-options" role="radiogroup" aria-labelledby="guest-avatar-label"></div>
+      <div class="sheet-actions">
+        <span class="sheet-actions-spacer"></span>
+        <button type="submit" id="guest-save-btn" class="sheet-save">Save</button>
+      </div>
+    </form>
+  </div>
+
   <!-- ==================== Edit player (sheet from the bottom) ==================== -->
   <div id="player-sheet" class="sheet-overlay" style="display:none;">
     <div class="sheet-backdrop" data-overlay-close></div>
@@ -302,11 +321,11 @@
       </div>
 
       <label class="sheet-label" for="player-name-input">Name</label>
-      <input id="player-name-input" type="text" maxlength="15" autocomplete="off" enterkeyhint="done" aria-describedby="player-name-error">
+      <input id="player-name-input" class="sheet-input" type="text" maxlength="15" autocomplete="off" enterkeyhint="done" aria-describedby="player-name-error">
       <p id="player-name-error" class="field-error" aria-live="polite"></p>
 
       <span class="sheet-label" id="avatar-options-label">Pick a picture</span>
-      <div id="player-avatar-options" role="radiogroup" aria-labelledby="avatar-options-label"></div>
+      <div id="player-avatar-options" class="avatar-options" role="radiogroup" aria-labelledby="avatar-options-label"></div>
 
       <button type="button" id="player-practice-clear-btn" class="link-button player-practice-clear" style="display:none;"></button>
 
@@ -315,7 +334,7 @@
         <button type="button" id="player-delete-btn" class="sheet-danger">Delete player</button>
         <button type="button" id="player-reset-btn" class="sheet-danger">Reset player</button>
         <span class="sheet-actions-spacer"></span>
-        <button type="submit" id="player-save-btn">Save</button>
+        <button type="submit" id="player-save-btn" class="sheet-save">Save</button>
       </div>
     </form>
   </div>

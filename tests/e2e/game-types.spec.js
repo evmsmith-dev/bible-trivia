@@ -229,3 +229,54 @@ test("the topic list puts Old Testament topics down the left and New Testament d
   }
   expect(box.books.width).toBeGreaterThan(box.ot.width * 1.9);
 });
+
+test("a Party guest can be renamed, given another picture, and removed", async ({ page }) => {
+  await h.openApp(page);
+  await openParty(page);
+  const add = async (name) => {
+    await page.locator("#party-guest-input").fill(name);
+    await page.locator(".party-add").click();
+  };
+  const guests = page.locator(".party-row");
+  await add("Sarha");
+  await add("Ben");
+  await expect(page.locator("[data-edit-guest]")).toHaveCount(2); // guests only, not the saved player
+  await expect(page.locator(".party-person")).toHaveCount(3);
+
+  await page.getByRole("button", { name: "Edit Sarha" }).click();
+  const name = page.locator("#guest-name-input");
+  await expect(name).toHaveValue("Sarha");
+  await name.fill("ben");
+  await page.locator("#guest-save-btn").click();
+  await expect(page.locator("#guest-name-error")).toContainText("already on the list");
+  await name.fill("Sarah");
+  await page.locator('#guest-avatar-options [data-avatar-id="image-lion"]').click();
+  await expect(page.locator("#guest-avatar-options [aria-checked=true]")).toHaveAttribute("data-avatar-id", "image-lion");
+  await page.locator("#guest-save-btn").click();
+  await expect(page.locator("#guest-sheet")).toBeHidden();
+  await expect(guests.first()).toContainText("Sarah");
+  await expect(guests.first().locator("img")).toHaveAttribute("src", /lion/);
+  await expect(guests.first().locator(".party-person")).toHaveAttribute("aria-pressed", "true"); // still playing
+
+  // Closing without Save changes nothing, and Back closes only the sheet.
+  await page.getByRole("button", { name: "Edit Sarah" }).click();
+  await name.fill("Nobody");
+  await page.goBack();
+  await expect(page.locator("#guest-sheet")).toBeHidden();
+  await expect(guests.first()).toContainText("Sarah");
+
+  // The old spelling is free again, and removing a guest keeps a name that's being typed.
+  await add("Sarha");
+  await expect(guests).toHaveCount(3);
+  await page.locator("#party-guest-input").fill("Mia");
+  await page.getByRole("button", { name: "Remove Sarha" }).click();
+  await page.getByRole("button", { name: "Remove Ben" }).click();
+  await expect(guests).toHaveCount(1);
+  await expect(page.locator("#party-guest-input")).toHaveValue("Mia");
+
+  await page.locator("#party-start").click();
+  await page.locator("#party-ready-btn").click();
+  await h.answer(page, { correct: true });
+  await expect(page.locator("#party-turn-name")).toHaveText("Sarah");
+  await expect(page.locator("#party-turn-card img")).toHaveAttribute("src", /lion/);
+});

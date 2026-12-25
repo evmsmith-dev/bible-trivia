@@ -11,7 +11,7 @@ import { getActivePlayerId, listPlayers, readRoundSetup, save, writeRoundSetup }
 import { byId } from "../ui/dom.js";
 import { icon, modeDot } from "../ui/icons.js";
 import { closeOverlay, openOverlay } from "../ui/overlay.js";
-import { avatarHtml } from "./player.js";
+import { avatarHtml, avatarOptionsHtml } from "./player.js";
 
 /** The questions the chosen topic allows. */
 export const topicQuestions = () => questionsForTopic(state.questions, state.topic);
@@ -45,7 +45,7 @@ const radio = (selected) => `role="radio" aria-checked="${selected}"`;
 
 function select(container, attribute, value) {
   byId(container).querySelectorAll(`[data-${attribute}]`).forEach((button) => {
-    const selected = button.dataset[attribute] === value;
+    const selected = button.getAttribute(`data-${attribute}`) === value;
     button.classList.toggle("is-selected", selected);
     button.setAttribute("aria-checked", String(selected));
   });
@@ -135,7 +135,8 @@ function initSetupSheet() {
 
 // ---------- Party ----------
 
-const party = { chosen: new Set(), guests: [], perPlayer: PARTY.defaultLength };
+// Guests last until the app closes: { key, name, avatar }. The key stays the same when a guest is renamed.
+const party = { chosen: new Set(), guests: [], perPlayer: PARTY.defaultLength, nextGuest: 1 };
 let startParty = () => {};
 
 const partyPeople = () => [
@@ -148,6 +149,7 @@ const partyPeople = () => [
 const chosenPeople = () => partyPeople().filter((person) => party.chosen.has(person.key));
 
 function renderParty(message = "") {
+  const typed = byId("party-guest-input")?.value || ""; // a name being typed survives the redraw
   const count = chosenPeople().length;
   const full = count >= PARTY.maxPlayers;
   const ready = count >= PARTY.minPlayers;
@@ -158,11 +160,17 @@ function renderParty(message = "") {
       <div class="party-people" role="group" aria-label="Players">
         ${partyPeople().map((person) => {
           const on = party.chosen.has(person.key);
-          return `<button type="button" class="party-person${on ? " is-on" : ""}" data-person="${escapeHtml(person.key)}" aria-pressed="${on}"${!on && full ? " disabled" : ""}>
+          const row = `<button type="button" class="party-person${on ? " is-on" : ""}" data-person="${escapeHtml(person.key)}" aria-pressed="${on}"${!on && full ? " disabled" : ""}>
             <span class="party-avatar" aria-hidden="true">${avatarHtml(person.avatar)}</span>
             <span class="party-name">${escapeHtml(person.name)}</span>
             <span class="party-check" aria-hidden="true">${on ? icon("check") : ""}</span>
           </button>`;
+          if (!person.guest) return row; // saved players are edited and deleted on their own page
+          const name = escapeHtml(person.name);
+          return `<div class="party-row">${row}
+            <button type="button" class="party-tool" data-edit-guest="${person.key}" aria-label="Edit ${name}">${icon("pencil")}</button>
+            <button type="button" class="party-tool" data-remove-guest="${person.key}" aria-label="Remove ${name}">${icon("x")}</button>
+          </div>`;
         }).join("")}
       </div>
       <form id="party-guest-form" class="party-guest" novalidate>
@@ -178,6 +186,7 @@ function renderParty(message = "") {
       <p class="party-about">${modeDot(normalizeMode(state.difficultyMode))}${MODES[normalizeMode(state.difficultyMode)].label} · ${escapeHtml(TOPICS[state.topic].label)}</p>
       <button type="button" id="party-start" class="mp-primary"${ready ? "" : " disabled"}>${ready ? "Start party" : "Pick at least 2 players"}</button>
     </section>`;
+  byId("party-guest-input").value = typed;
 }
 
 export function openParty() {
@@ -189,19 +198,81 @@ export function openParty() {
   openOverlay("party-page", { initialFocus: "#party-title" });
 }
 
+/** What's wrong with a guest's name, or "" if it's fine. `key`: the guest being renamed, if any. */
+function guestNameProblem(name, key = null) {
+  if (!name) return `Names need ${PLAYER_NAME.min} to ${PLAYER_NAME.max} letters.`;
+  const taken = partyPeople().some((person) => person.key !== key && person.name.toLowerCase() === name.toLowerCase());
+  return taken ? `${name} is already on the list.` : "";
+}
+
+const focusInParty = (selector) => byId("party-content").querySelector(selector)?.focus();
+
 function addGuest() {
   const input = byId("party-guest-input");
   const name = sanitizePlayerName(input.value);
-  if (!name) { renderParty(`Names need ${PLAYER_NAME.min} to ${PLAYER_NAME.max} letters.`); byId("party-guest-input").focus(); return; }
-  if (partyPeople().some((person) => person.name.toLowerCase() === name.toLowerCase())) {
-    renderParty(`${name} is already on the list.`);
+  const problem = guestNameProblem(name);
+  if (problem) {
+    renderParty(problem);
+    byId("party-guest-input").focus();
     return;
   }
   const guestAvatars = ["emoji-smile", "emoji-starstruck", "emoji-sunglow", "emoji-nerd", "emoji-lightbulb", "emoji-hands"];
-  const key = `guest-${name.toLowerCase()}`;
-  party.guests.push({ key, name, avatar: getAvatar(guestAvatars[party.guests.length % guestAvatars.length]) });
+  const key = `guest-${party.nextGuest}`;
+  const unused = guestAvatars.find((id) => !partyPeople().some((person) => person.avatar.id === id));
+  party.guests.push({ key, name, avatar: getAvatar(unused || guestAvatars[party.nextGuest % guestAvatars.length]) });
+  party.nextGuest += 1;
   party.chosen.add(key);
+  input.value = "";
   renderParty();
+}
+
+function removeGuest(key) {
+  party.guests = party.guests.filter((guest) => guest.key !== key);
+  party.chosen.delete(key);
+  renderParty();
+  focusInParty(".party-people > :last-child .party-person, .party-people > .party-person:last-child");
+}
+
+// Edit guest: changes are kept in the sheet until Save.
+let editingGuest = null;
+let guestAvatarId = null;
+
+function openGuestSheet(key) {
+  const guest = party.guests.find((one) => one.key === key);
+  if (!guest) return;
+  editingGuest = key;
+  guestAvatarId = guest.avatar.id;
+  byId("guest-name-input").value = guest.name;
+  byId("guest-name-error").textContent = "";
+  byId("guest-avatar-options").innerHTML = avatarOptionsHtml(guestAvatarId);
+  openOverlay("guest-sheet", { initialFocus: "#guest-sheet-title" });
+  document.querySelector("#guest-sheet .sheet").scrollTop = 0;
+}
+
+function saveGuest() {
+  const name = sanitizePlayerName(byId("guest-name-input").value);
+  const problem = guestNameProblem(name, editingGuest);
+  if (problem) {
+    byId("guest-name-error").textContent = problem;
+    byId("guest-name-input").focus();
+    return;
+  }
+  const guest = party.guests.find((one) => one.key === editingGuest);
+  Object.assign(guest, { name, avatar: getAvatar(guestAvatarId) });
+  closeOverlay("guest-sheet");
+  renderParty();
+  focusInParty(`[data-edit-guest="${guest.key}"]`);
+}
+
+function initGuestSheet() {
+  byId("guest-form").addEventListener("submit", (event) => { event.preventDefault(); saveGuest(); });
+  byId("guest-name-input").addEventListener("input", () => { byId("guest-name-error").textContent = ""; });
+  byId("guest-avatar-options").addEventListener("click", (event) => {
+    const option = event.target.closest("[data-avatar-id]");
+    if (!option) return;
+    guestAvatarId = option.dataset.avatarId;
+    select("guest-avatar-options", "avatar-id", guestAvatarId);
+  });
 }
 
 /** `onPlay` starts what's set up; `onPartyStart` starts a party with the players picked. */
@@ -209,6 +280,7 @@ export function initRoundSetup({ onPlay, onPartyStart }) {
   startRound = onPlay;
   startParty = onPartyStart;
   initSetupSheet();
+  initGuestSheet();
   byId("party-page").addEventListener("click", (event) => {
     const button = event.target.closest("button");
     if (!button || button.disabled) return;
@@ -217,6 +289,10 @@ export function initRoundSetup({ onPlay, onPartyStart }) {
       if (!party.chosen.delete(key)) party.chosen.add(key);
       renderParty();
       byId("party-content").querySelector(`[data-person="${CSS.escape(key)}"]`)?.focus();
+    } else if (button.dataset.editGuest) {
+      openGuestSheet(button.dataset.editGuest);
+    } else if (button.dataset.removeGuest) {
+      removeGuest(button.dataset.removeGuest);
     } else if (button.dataset.length) {
       party.perPlayer = Number(button.dataset.length);
       renderParty();
