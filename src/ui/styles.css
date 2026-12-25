@@ -3295,7 +3295,11 @@ button:not(:disabled):active, [role="button"]:active, .is-pressed, .option.is-pr
 /* Party: picking players. Same-size tiles; a guest's also has a pencil in the corner. */
 .party-people { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; margin: 10px 0; }
 @media (min-width: 641px), (orientation: landscape) { .party-people { grid-template-columns: repeat(auto-fill, minmax(116px, 1fr)); } }
-.party-tile { position: relative; display: flex; }
+.party-people { position: relative; }
+.party-tile { position: relative; display: flex; -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
+.party-tile img { pointer-events: none; -webkit-user-drag: none; }
+/* Lifted to change the playing order. */
+.party-tile.is-dragging { z-index: 2; border-radius: var(--radius-md); box-shadow: 0 10px 24px rgba(0, 0, 0, 0.35); cursor: grabbing; }
 .party-person {
   position: relative;
   display: flex;
@@ -3341,10 +3345,8 @@ button:not(:disabled):active, [role="button"]:active, .is-pressed, .option.is-pr
 .party-avatar { display: inline-flex; align-items: center; justify-content: center; flex: none; width: 2.2rem; height: 2.2rem; font-size: 1.7rem; line-height: 1; }
 .party-avatar img, .turn-avatar img, .party-turn-avatar img { width: 100%; height: 100%; }
 .party-name { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.party-check { position: absolute; top: 5px; left: 5px; width: 1.15rem; height: 1.15rem; display: inline-flex; align-items: center; justify-content: center; border-radius: 50%; border: 2px solid var(--bd-bdbdbd, #bdbdbd); }
+.party-check { position: absolute; top: 5px; left: 5px; width: 1.35rem; height: 1.35rem; font-size: 0.8rem; font-weight: 700; line-height: 1; display: inline-flex; align-items: center; justify-content: center; border-radius: 50%; border: 2px solid var(--bd-bdbdbd, #bdbdbd); }
 .party-person.is-on .party-check { background: var(--primary-strong); border-color: var(--primary-strong); color: #fff; }
-.party-check .icon { width: 0.8rem; height: 0.8rem; stroke-width: 3.4; visibility: hidden; }
-.party-person.is-on .party-check .icon { visibility: visible; }
 /* Start party stays in view at the bottom while the players scroll. */
 #party-content { display: flex; flex-direction: column; padding-bottom: 0; }
 #party-content > * { flex-shrink: 0; }
