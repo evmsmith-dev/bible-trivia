@@ -212,6 +212,11 @@ function syncParty() {
   input.placeholder = full ? `${PARTY.maxPlayers} players picked` : noMoreGuests ? `${PARTY.maxGuests} guests at most` : "Guest's name";
   input.disabled = full || noMoreGuests;
   page.querySelector(".party-add").disabled = input.disabled;
+  // Whoever holds the device starts out picked, so say how to give up a place.
+  const line = byId("party-message");
+  if (full) line.textContent = `${PARTY.maxPlayers} picked. Untick someone to ${noMoreGuests ? "swap players" : "add more"}.`;
+  else if (line.classList.contains("is-note")) line.textContent = "";
+  line.classList.toggle("is-note", full);
   const start = byId("party-start");
   start.disabled = !ready;
   start.textContent = ready ? "Start party" : `Pick at least ${PARTY.minPlayers} players`;

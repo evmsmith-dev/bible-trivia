@@ -110,7 +110,7 @@ test("joining takes an empty seat once; one seat per player; seats are s0–s7 o
   await denied(join("mallory", "s1"), "a taken seat");
   await denied(patch(G, "mallory", { "p/s3": { u: "someone-else", a: 0 }, "m/mallory": "s3" }), "only yourself");
   await denied(join("mallory", "s8"), "no ninth seat");
-  await denied(join("mallory", "s3", 30), "only real avatars");
+  await denied(join("mallory", "s3", 100), "only avatar numbers");
   await denied(put(`${G}/p/s3`, "mallory", { u: "mallory", a: 0 }), "not without an entry in who's in");
   await denied(put(`${G}/m/mallory`, "mallory", "s3"), "not without the seat");
   await denied(join("bob", "s3"), "Bob already has a seat");
@@ -125,7 +125,7 @@ test("players change only their own picture", async () => {
   await lobby();
   await allowed(put(`${G}/p/s1/a`, "bob", 12));
   await denied(put(`${G}/p/s2/a`, "bob", 5), "not someone else's");
-  await denied(put(`${G}/p/s1/a`, "bob", 30), "only real avatars");
+  await denied(put(`${G}/p/s1/a`, "bob", 100), "only avatar numbers");
   await denied(put(`${G}/p/s1/u`, "bob", "mallory"), "the seat's owner can't be changed");
   await denied(put(`${G}/p/s5/a`, "bob", 1), "not an empty seat");
 });

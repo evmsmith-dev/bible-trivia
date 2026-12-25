@@ -1,9 +1,1 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" role="img" aria-label="Boat avatar">
-  <rect width="128" height="128" rx="24" fill="#e0f7fa"/>
-  <circle cx="64" cy="64" r="42" fill="#b2ebf2"/>
-  <path d="M62 30v50" stroke="#6d4c41" stroke-width="4" stroke-linecap="round"/>
-  <path d="M66 34l26 40H66z" fill="#ffffff"/>
-  <path d="M58 40L38 74h20z" fill="#fff3e0"/>
-  <path d="M32 80h64l-9 14H41z" fill="#8d6e63"/>
-  <path d="M28 100c6-4 12-4 18 0s12 4 18 0 12-4 18 0 12 4 18 0" stroke="#0097a7" stroke-width="4" fill="none" stroke-linecap="round"/>
-</svg>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" role="img" aria-label="Boat avatar"><rect width="100" height="100" rx="18" fill="#ffe0d0"/><circle cx="50" cy="50" r="40" fill="#ffab85"/><g transform="translate(50 50) scale(0.86) translate(-50 -50)"><path d="M47 14v48H16q24-16 31-48z" fill="#fff"/><path d="M53 22q22 14 28 40H53z" fill="#e5484d"/><rect x="47" y="10" width="6" height="56" rx="3" fill="#6b3f1f"/><path d="M10 63h80q-6 20-20 20H30Q16 83 10 63z" fill="#8a5227"/><path d="M13 70h74" stroke="#f0c48a" stroke-width="4"/><path d="M8 82q7-7 14 0t14 0 14 0 14 0 14 0 14 0v7q-42 10-84 0z" fill="#1e88c9"/></g></svg>

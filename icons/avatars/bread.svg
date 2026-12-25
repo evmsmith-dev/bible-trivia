@@ -1,9 +1,1 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" role="img" aria-label="Bread avatar">
-  <rect width="128" height="128" rx="24" fill="#fbe9e7"/>
-  <circle cx="64" cy="64" r="42" fill="#ffccbc"/>
-  <path d="M28 76c0-16 16-28 36-28s36 12 36 28c0 8-6 12-12 12H40c-6 0-12-4-12-12z" fill="#d7864b"/>
-  <path d="M30 74c4-12 18-20 34-20s30 8 34 20" fill="none" stroke="#e8a46b" stroke-width="3"/>
-  <g stroke="#a0522d" stroke-width="4" stroke-linecap="round">
-    <path d="M46 60l6 10M62 56l6 10M78 60l6 10"/>
-  </g>
-</svg>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" role="img" aria-label="Bread avatar"><rect width="100" height="100" rx="18" fill="#d6e4f7"/><circle cx="50" cy="50" r="40" fill="#94b7e6"/><g transform="translate(50 49) scale(0.9) translate(-50 -50)"><path d="M10 60q0-32 40-32t40 32q0 16-14 16H24q-14 0-14-16z" fill="#c47a35"/><path d="M14 56q4-24 36-24t36 24q-6 6-36 6t-36-6z" fill="#e5a354"/><path d="M29 37l8 17M46 33l8 19M63 35l8 17" stroke="#fff0cf" stroke-width="6" stroke-linecap="round"/><path d="M22 70h56" stroke="#9c5a20" stroke-width="3" stroke-linecap="round"/></g></svg>

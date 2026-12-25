@@ -1758,7 +1758,10 @@ button, input, select, textarea { font-family: inherit; }
   box-shadow: none;
   cursor: pointer;
 }
-.avatar-option img { width: 100%; height: 100%; object-fit: cover; }
+.avatar-option img { width: 100%; height: 100%; object-fit: cover; border-radius: calc(var(--radius-lg) - 3px); }
+.avatar-option:has(img) { background: transparent !important; } /* drawings bring their own background */
+.avatar-option:has(img):not(.is-selected) { border-width: 0; }
+.avatar-option:not(.is-selected) img { border-radius: inherit; }
 .avatar-option.is-selected { border-color: #f9a825; box-shadow: 0 0 0 3px rgba(249, 168, 37, 0.35); }
 .avatar-option.tint-0 { background: #ffe0cc; }
 .avatar-option.tint-1 { background: #e3e7ee; }
@@ -3349,6 +3352,7 @@ button:not(:disabled):active, [role="button"]:active, .is-pressed, .option.is-pr
 .party-guest { display: flex; gap: 8px; }
 .party-guest input { flex: 1; min-width: 0; padding: 10px 14px; border-radius: var(--radius-md); border: 2px solid var(--bd-c8e6c9, #c8e6c9); background: var(--bg-ffffff, #fff); color: var(--fg-333333, #333); font: inherit; }
 .party-add { flex: none; width: auto; margin: 0; padding: 10px 16px; border-radius: var(--radius-md); border: 2px solid var(--bd-c8e6c9, #c8e6c9); background: var(--bg-f5fff6, #f5fff6); color: var(--fg-1b5e20, #1b5e20); font-size: var(--text-base); font-weight: 600; box-shadow: none; white-space: nowrap; }
+#party-message.is-note { color: var(--fg-616161, #616161); }
 .party-about { margin: 12px 0; color: var(--fg-616161, #616161); }
 
 /* Party: between turns */

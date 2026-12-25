@@ -1,8 +1,1 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" role="img" aria-label="Fish avatar">
-  <rect width="128" height="128" rx="24" fill="#e1f5fe"/>
-  <circle cx="64" cy="64" r="42" fill="#b3e5fc"/>
-  <path d="M30 64c12-14 28-22 46-22 8 0 16 2 24 6l10-8v48l-10-8c-8 4-16 6-24 6-18 0-34-8-46-22z" fill="#039be5"/>
-  <circle cx="50" cy="58" r="3" fill="#ffffff"/>
-  <circle cx="50" cy="58" r="1.5" fill="#0d47a1"/>
-  <path d="M48 74c6 3 12 3 18 0" stroke="#81d4fa" stroke-width="3" fill="none" stroke-linecap="round"/>
-</svg>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" role="img" aria-label="Fish avatar"><rect width="100" height="100" rx="18" fill="#ffe3b8"/><circle cx="50" cy="50" r="40" fill="#ffc062"/><g transform="translate(50 50) scale(0.88) translate(-50 -50)"><path d="M64 50l27-22q-8 22 0 44z" fill="#14508f"/><path d="M34 32q12-20 32-6l-6 10zM42 68q6 14 18 8l-2-12z" fill="#14508f"/><path d="M9 52q14-25 34-25 22 0 32 24-10 23-32 23Q22 74 9 52z" fill="#2583d6"/><path d="M12 56q14 6 30 5 18-1 32-9-10 22-31 22Q24 74 12 56z" fill="#bfe3fb"/><path d="M47 37q-7 6 0 12" stroke="#8fd0ff" stroke-width="2.8" fill="none" stroke-linecap="round"/><path d="M57 40q-7 6 0 12" stroke="#8fd0ff" stroke-width="2.8" fill="none" stroke-linecap="round"/><path d="M49 49q-7 6 0 12" stroke="#8fd0ff" stroke-width="2.8" fill="none" stroke-linecap="round"/><path d="M36 33q7 16 0 32" stroke="#14508f" stroke-width="2.8" fill="none" stroke-linecap="round"/><circle cx="25" cy="46" r="6.5" fill="#fff"/><circle cx="24" cy="46" r="3.6" fill="#2b2320"/><path d="M13 57q6 3 11 0" stroke="#14508f" stroke-width="2.6" fill="none" stroke-linecap="round"/></g></svg>

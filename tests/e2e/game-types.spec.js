@@ -298,10 +298,28 @@ test("a Party stops at 6 guests, and Start party stays in view with a full list"
   const input = page.locator("#party-guest-input");
   await expect(input).toHaveAttribute("placeholder", "6 players picked");
   await expect(page.locator(".party-person").first()).toBeDisabled();
+  await expect(page.locator("#party-message")).toHaveText("6 picked. Untick someone to swap players.");
   await page.locator(".party-person", { hasText: "Fay" }).click(); // unticking one makes room for a player, not a 7th guest
   await expect(page.locator(".party-person").first()).toBeEnabled();
   await expect(input).toBeDisabled();
   await expect(input).toHaveAttribute("placeholder", "6 guests at most");
+  await expect(page.locator("#party-message")).toBeEmpty();
   await page.locator("#party-content").evaluate((node) => { node.scrollTop = 0; });
   await expect(page.locator("#party-start")).toBeInViewport({ ratio: 1 });
+});
+
+test("only guests can play: untick yourself to free the sixth place", async ({ page }) => {
+  await h.openApp(page);
+  await openParty(page);
+  const add = async (name) => {
+    await page.locator("#party-guest-input").fill(name);
+    await page.locator(".party-add").click();
+  };
+  for (const name of ["Ann", "Ben", "Cal", "Dee", "Eve"]) await add(name);
+  await expect(page.locator("#party-message")).toHaveText("6 picked. Untick someone to add more.");
+  await page.locator(".party-person").first().click();
+  await expect(page.locator("#party-message")).toBeEmpty();
+  await add("Fay");
+  await expect(page.locator(".party-person.is-on")).toHaveCount(6);
+  await expect(page.locator(".party-person").first()).toHaveAttribute("aria-pressed", "false");
 });

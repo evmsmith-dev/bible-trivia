@@ -1,7 +1,1 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" role="img" aria-label="Shield avatar">
-  <rect width="128" height="128" rx="24" fill="#e3f2fd"/>
-  <circle cx="64" cy="64" r="42" fill="#bbdefb"/>
-  <path d="M64 30l30 10v22c0 19-11 36-30 46-19-10-30-27-30-46V40z" fill="#1976d2"/>
-  <path d="M64 39l21 7v16c0 13-7 25-21 33-14-8-21-20-21-33V46z" fill="#64b5f6"/>
-  <path d="M61 47h6v36h-6zM47 61h34v6H47z" fill="#fffde7"/>
-</svg>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" role="img" aria-label="Shield avatar"><rect width="100" height="100" rx="18" fill="#d3e6fb"/><circle cx="50" cy="50" r="40" fill="#8fc0f2"/><g transform="translate(50 50) scale(0.92) translate(-50 -50)"><path d="M50 12q16 10 32 10 2 46-32 66Q16 68 18 22q16 0 32-10z" fill="#e3b23c"/><path d="M50 20q13 8 25 9 0 36-25 51Q25 65 25 29q12-1 25-9z" fill="#1d5fb8"/><path d="M50 20q13 8 25 9 0 36-25 51z" fill="#17498f"/><path d="M45 32h10v13h13v10H55v17H45V55H32V45h13z" fill="#fff"/></g></svg>
