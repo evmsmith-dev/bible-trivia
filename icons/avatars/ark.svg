@@ -1,9 +1,1 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" role="img" aria-label="Ark avatar">
-  <rect width="128" height="128" rx="24" fill="#e3f2fd"/>
-  <circle cx="64" cy="64" r="42" fill="#bbdefb"/>
-  <path d="M28 78h72l-8 14H36z" fill="#8d6e63"/>
-  <rect x="40" y="54" width="48" height="24" rx="4" fill="#a1887f"/>
-  <rect x="48" y="60" width="10" height="8" fill="#6d4c41"/>
-  <rect x="70" y="60" width="10" height="8" fill="#6d4c41"/>
-  <path d="M30 88c10-4 18-4 28 0 10 4 18 4 28 0 10-4 18-4 28 0" stroke="#42a5f5" stroke-width="4" fill="none"/>
-</svg>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" role="img" aria-label="Ark avatar"><rect width="100" height="100" rx="18" fill="#cdeafb"/><circle cx="50" cy="50" r="40" fill="#8fd0f3"/><g transform="translate(50 50) scale(0.9) translate(-50 -50)"><path d="M50 14L80 36H20z" fill="#c0392b"/><rect x="27" y="35" width="46" height="21" fill="#f0c48a"/><rect x="43" y="39" width="14" height="17" rx="6" fill="#6b3f1f"/><rect x="31" y="40" width="8" height="8" rx="1.5" fill="#6b3f1f"/><rect x="61" y="40" width="8" height="8" rx="1.5" fill="#6b3f1f"/><path d="M8 52h84q-4 27-24 27H32Q12 79 8 52z" fill="#8a5227"/><path d="M12 62h76M18 71h64" stroke="#6b3f1f" stroke-width="2.4"/><path d="M6 80q7-7 14.5 0t14.5 0 14.5 0 14.5 0 14.5 0 14.5 0v8q-44 10-87 0z" fill="#1e88c9"/></g></svg>

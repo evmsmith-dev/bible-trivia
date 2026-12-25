@@ -1,3 +1,4 @@
+import { AVATARS } from "../../src/config.js";
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { readFileSync } from "node:fs";
@@ -198,6 +199,6 @@ test("players can change only their own picture, to one of the avatars", () => {
   assert.equal(g.p.s1.a, 12);
   assert.equal(g.p.s1.u, "B");
   assert.equal(withAvatar(g, "Z", 1), null, "not seated");
-  assert.equal(withAvatar(g, "B", 30), null);
+  assert.equal(withAvatar(g, "B", AVATARS.length), null);
   assert.equal(withAvatar(g, "B", -1), null);
 });

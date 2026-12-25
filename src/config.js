@@ -182,6 +182,8 @@ export const RECENT_QUESTION_MEMORY = 500;
 
 export const PLAYER_NAME = { min: 2, max: 15, default: "Player" };
 
+// Online games store an avatar's position in this list, so add new ones at the end
+// (database.rules.json allows up to 100).
 export const AVATARS = [
   { id: "emoji-smile", type: "emoji", value: "🙂", label: "Smile" },
   { id: "emoji-cool", type: "emoji", value: "😎", label: "Cool" },
@@ -191,7 +193,7 @@ export const AVATARS = [
   { id: "emoji-sunglow", type: "emoji", value: "🌞", label: "Sunny" },
   { id: "emoji-lightbulb", type: "emoji", value: "💡", label: "Bright Idea" },
   { id: "emoji-hands", type: "emoji", value: "🙌", label: "Praise" },
-  ...["dove", "crown", "shield", "star", "olive-branch", "lamb", "fish", "scroll", "ark", "lyre", "lamp", "lion", "rainbow", "mountain", "anchor", "sunflower", "wheat", "boat", "tablets", "grapes", "bread", "cross"]
+  ...["dove", "crown", "shield", "star", "olive-branch", "lamb", "fish", "scroll", "ark", "lyre", "lamp", "lion", "rainbow", "mountain", "anchor", "sunflower", "wheat", "boat", "tablets", "grapes", "bread", "cross", "donkey", "camel", "whale", "raven", "sheepdog", "snake"]
     .map((name) => ({
       id: `image-${name}`,
       type: "image",

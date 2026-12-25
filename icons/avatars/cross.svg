@@ -1,7 +1,1 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" role="img" aria-label="Cross avatar">
-  <rect width="128" height="128" rx="24" fill="#e8f5e9"/>
-  <circle cx="64" cy="64" r="42" fill="#c8e6c9"/>
-  <path d="M30 104c10-6 22-9 34-9s24 3 34 9" fill="#81c784"/>
-  <path d="M58 28h12v18h16v12H70v42H58V58H42V46h16z" fill="#8d6e63"/>
-  <path d="M58 28h4v72h-4zM42 46h16v4H42z" fill="#a1887f"/>
-</svg>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" role="img" aria-label="Cross avatar"><rect width="100" height="100" rx="18" fill="#ffeec2"/><circle cx="50" cy="50" r="40" fill="#ffd15c"/><g transform="translate(50 50) scale(0.88) translate(-50 -50)"><g stroke="#fff6da" stroke-width="5" stroke-linecap="round"><path d="M50 40L20 18M50 40l30-22M50 40L14 46M50 40l36 6"/></g><path d="M43 12h14v18h19v14H57v38H43V44H24V30h19z" fill="#8a5227"/><path d="M50 12h7v18h19v14H57v38h-7z" fill="#6f3f1b"/><path d="M12 80q38-20 76 0-14 12-38 12T12 80z" fill="#4c9a55"/></g></svg>

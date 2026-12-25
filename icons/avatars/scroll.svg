@@ -1,8 +1,1 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" role="img" aria-label="Scroll avatar">
-  <rect width="128" height="128" rx="24" fill="#fff8e1"/>
-  <circle cx="64" cy="64" r="42" fill="#ffecb3"/>
-  <rect x="34" y="38" width="60" height="52" rx="8" fill="#fffde7" stroke="#d7ccc8" stroke-width="2"/>
-  <circle cx="34" cy="44" r="8" fill="#bcaaa4"/>
-  <circle cx="94" cy="84" r="8" fill="#bcaaa4"/>
-  <path d="M46 52h36M46 62h28M46 72h36" stroke="#8d6e63" stroke-width="3" stroke-linecap="round"/>
-</svg>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" role="img" aria-label="Scroll avatar"><rect width="100" height="100" rx="18" fill="#f6dccb"/><circle cx="50" cy="50" r="40" fill="#e2a27c"/><g transform="translate(50 50) scale(0.84) translate(-50 -50)"><path d="M24 24h52v52H24z" fill="#fff3d6"/><path d="M34 37h32M34 47h32M34 57h32M34 67h20" stroke="#8a6238" stroke-width="4" stroke-linecap="round"/><rect x="17" y="15" width="66" height="13" rx="6.5" fill="#f0d29a"/><rect x="17" y="72" width="66" height="13" rx="6.5" fill="#f0d29a"/><path d="M17 24q33 6 66 0M17 81q33 6 66 0" stroke="#d3aa66" stroke-width="2" fill="none"/><rect x="9" y="17" width="10" height="9" rx="3" fill="#7a3e1d"/><rect x="81" y="17" width="10" height="9" rx="3" fill="#7a3e1d"/><rect x="9" y="74" width="10" height="9" rx="3" fill="#7a3e1d"/><rect x="81" y="74" width="10" height="9" rx="3" fill="#7a3e1d"/></g></svg>

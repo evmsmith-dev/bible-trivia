@@ -1,8 +1,1 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" role="img" aria-label="Anchor avatar">
-  <rect width="128" height="128" rx="24" fill="#e3f2fd"/>
-  <circle cx="64" cy="64" r="42" fill="#bbdefb"/>
-  <circle cx="64" cy="38" r="8" fill="#1e88e5"/>
-  <path d="M64 46v36" stroke="#1565c0" stroke-width="6" stroke-linecap="round"/>
-  <path d="M42 64c0 16 10 28 22 28s22-12 22-28" stroke="#1565c0" stroke-width="6" fill="none"/>
-  <path d="M38 70l6 10 8-6M90 70l-6 10-8-6" stroke="#1565c0" stroke-width="5" fill="none" stroke-linecap="round"/>
-</svg>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" role="img" aria-label="Anchor avatar"><rect width="100" height="100" rx="18" fill="#fbdcdc"/><circle cx="50" cy="50" r="40" fill="#f29a9a"/><g transform="translate(50 50) scale(0.86) translate(-50 -50)"><path d="M50 30v52" stroke="#1f3f73" stroke-width="9" stroke-linecap="round"/><circle cx="50" cy="21" r="8" fill="none" stroke="#1f3f73" stroke-width="6"/><path d="M33 38h34" stroke="#1f3f73" stroke-width="8" stroke-linecap="round"/><path d="M20 58q3 25 30 25t30-25" stroke="#1f3f73" stroke-width="9" fill="none" stroke-linecap="round"/><path d="M10 66l10-17 13 14zM90 66L80 49 67 63z" fill="#1f3f73"/></g></svg>

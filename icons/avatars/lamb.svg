@@ -1,11 +1,1 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" role="img" aria-label="Lamb avatar">
-  <rect width="128" height="128" rx="24" fill="#f5f5f5"/>
-  <circle cx="64" cy="64" r="42" fill="#ffffff"/>
-  <ellipse cx="64" cy="70" rx="28" ry="20" fill="#fafafa"/>
-  <circle cx="49" cy="58" r="9" fill="#eeeeee"/>
-  <circle cx="79" cy="58" r="9" fill="#eeeeee"/>
-  <circle cx="64" cy="62" r="14" fill="#f0f0f0"/>
-  <circle cx="59" cy="61" r="2" fill="#212121"/>
-  <circle cx="69" cy="61" r="2" fill="#212121"/>
-  <ellipse cx="64" cy="67" rx="4" ry="3" fill="#ef9a9a"/>
-</svg>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" role="img" aria-label="Lamb avatar"><rect width="100" height="100" rx="18" fill="#cfe8ff"/><circle cx="50" cy="50" r="40" fill="#8ec5f2"/><circle cx="75" cy="47" r="11.5" fill="#fff"/><circle cx="70.2" cy="60.5" r="11.5" fill="#fff"/><circle cx="57.7" cy="68.9" r="11.5" fill="#fff"/><circle cx="42.3" cy="68.9" r="11.5" fill="#fff"/><circle cx="29.8" cy="60.5" r="11.5" fill="#fff"/><circle cx="25" cy="47" r="11.5" fill="#fff"/><circle cx="29.8" cy="33.5" r="11.5" fill="#fff"/><circle cx="42.3" cy="25.1" r="11.5" fill="#fff"/><circle cx="57.7" cy="25.1" r="11.5" fill="#fff"/><circle cx="70.2" cy="33.5" r="11.5" fill="#fff"/><circle cx="50" cy="47" r="24" fill="#fff"/><ellipse cx="25" cy="53" rx="10" ry="5.5" fill="#5b4a45" transform="rotate(-22 25 53)"/><ellipse cx="75" cy="53" rx="10" ry="5.5" fill="#5b4a45" transform="rotate(22 75 53)"/><path d="M33 50q0-14 17-14t17 14q0 28-17 28T33 50z" fill="#6d5a54"/><circle cx="43" cy="35" r="8" fill="#fff"/><circle cx="57" cy="35" r="8" fill="#fff"/><circle cx="50" cy="32" r="8" fill="#fff"/><circle cx="42.5" cy="54" r="5" fill="#fff"/><circle cx="57.5" cy="54" r="5" fill="#fff"/><circle cx="43" cy="54.5" r="2.9" fill="#2b2320"/><circle cx="57" cy="54.5" r="2.9" fill="#2b2320"/><path d="M46 66h8l-4 4z" fill="#f6a5b0"/></svg>

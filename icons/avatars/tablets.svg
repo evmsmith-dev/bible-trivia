@@ -1,10 +1,1 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" role="img" aria-label="Tablets avatar">
-  <rect width="128" height="128" rx="24" fill="#eceff1"/>
-  <circle cx="64" cy="64" r="42" fill="#cfd8dc"/>
-  <path d="M34 50a14 14 0 0 1 28 0v44H34z" fill="#90a4ae"/>
-  <path d="M66 50a14 14 0 0 1 28 0v44H66z" fill="#90a4ae"/>
-  <g stroke="#546e7a" stroke-width="3" stroke-linecap="round">
-    <path d="M41 54h14M41 64h14M41 74h14M41 84h10"/>
-    <path d="M73 54h14M73 64h14M73 74h14M73 84h10"/>
-  </g>
-</svg>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" role="img" aria-label="Tablets avatar"><rect width="100" height="100" rx="18" fill="#fbe7b8"/><circle cx="50" cy="50" r="40" fill="#f0bf52"/><g transform="translate(50 50) scale(0.86) translate(-50 -50)"><path d="M14 82V36q0-17 17-17t17 17v46zM52 82V36q0-17 17-17t17 17v46z" fill="#6f7d91"/><path d="M18 78V36q0-13 13-13t13 13v42zM56 78V36q0-13 13-13t13 13v42z" fill="#b4c0cf"/><path d="M24 38h14M24 47h14M24 56h14M24 65h14M62 38h14M62 47h14M62 56h14M62 65h14" stroke="#3f4b5e" stroke-width="4" stroke-linecap="round"/></g></svg>
