@@ -384,13 +384,14 @@ function showTurn() {
   const { players, perPlayer } = game.party;
   const player = partyPlayer();
   const turn = Math.floor(game.index / players.length) + 1;
+  const scores = partyStandings(players.map((other) => ({ ...other, isNext: other === player }))); // best first
   byId("party-turn-card").innerHTML = `
     <span class="party-turn-avatar" aria-hidden="true">${avatarHtml(player.avatar)}</span>
     <p class="party-turn-pass">${game.index === 0 ? "First up" : "Pass to"}</p>
     <h2 id="party-turn-name">${escapeHtml(player.name)}</h2>
     <p class="party-turn-count">Question ${turn} of ${perPlayer}</p>
-    ${game.index < players.length ? "" : `<ol class="party-turn-scores">${players.map((other) => `
-      <li${other === player ? ' class="is-next"' : ""}><span>${escapeHtml(other.name)}</span><strong>${other.score.toLocaleString()}</strong></li>`).join("")}</ol>`}`;
+    ${game.index < players.length ? "" : `<ol class="party-turn-scores">${scores.map((other) => `
+      <li${other.isNext ? ' class="is-next"' : ""}><span>${escapeHtml(other.name)}</span><strong>${other.score.toLocaleString()}</strong></li>`).join("")}</ol>`}`;
   showQuestionLayout(false); // the last question can be taller than this card
   setVisible(byId("party-turn"), true, "flex");
   replayEntrance(byId("party-turn-card"));

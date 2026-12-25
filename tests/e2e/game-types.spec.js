@@ -119,6 +119,10 @@ test("Party: players take turns on one device, and nobody's own progress changes
     const sarah = i % 2 === 1;
     await expect(page.locator("#party-turn-name")).toHaveText(sarah ? "Sarah" : before.name);
     await expect(page.locator("#question")).toBeHidden(); // no head start
+    if (i >= 2) { // scores show from the second time around: best first, whoever's turn it is
+      await expect(page.locator(".party-turn-scores li span")).toHaveText(["Sarah", before.name]);
+      await expect(page.locator(".party-turn-scores .is-next span")).toHaveText(sarah ? "Sarah" : before.name);
+    }
     await page.locator("#party-ready-btn").click();
     await expect(page.locator(".turn-chip")).toContainText(`${Math.floor(i / 2) + 1} of 3`);
     await h.answer(page, { correct: sarah });
