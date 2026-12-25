@@ -111,7 +111,7 @@ export const SURVIVAL = { easyCount: 5, mediumCount: 7 };
 
 export const BLITZ = { seconds: 10, answerLockMs: 500, autoAdvanceCorrectMs: 1200, autoAdvanceWrongMs: 1900 };
 
-export const PARTY = { minPlayers: 2, maxPlayers: 6, lengths: [3, 5, 10], defaultLength: 5 };
+export const PARTY = { minPlayers: 2, maxPlayers: 6, maxGuests: 6, lengths: [3, 5, 10], defaultLength: 5 };
 
 /** What a round can be about. `short` fits the button on Home;
  *  `testament` is its column in the topic list; `books` is the first and last book of a run; see lib/topics.js. */

@@ -127,15 +127,20 @@ async function choosePlayer(id) {
 let draftAvatarId = null;
 let editingId = null; // null while adding a new player
 
-function renderAvatarPicker() {
-  byId("player-avatar-options").innerHTML = AVATARS.map((avatar, index) => {
-    const selected = avatar.id === draftAvatarId;
+/** Every picture as a button, with `selectedId` marked. Also used for Party guests. */
+export function avatarOptionsHtml(selectedId) {
+  return AVATARS.map((avatar, index) => {
+    const selected = avatar.id === selectedId;
     return `
       <button type="button" class="avatar-option tint-${index % 8}${selected ? " is-selected" : ""}" data-avatar-id="${escapeHtml(avatar.id)}"
               role="radio" aria-checked="${selected}" aria-label="${escapeHtml(avatar.label)}" title="${escapeHtml(avatar.label)}">
         ${avatarHtml(avatar)}
       </button>`;
   }).join("");
+}
+
+function renderAvatarPicker() {
+  byId("player-avatar-options").innerHTML = avatarOptionsHtml(draftAvatarId);
   byId("player-sheet-avatar").innerHTML = avatarHtml(getAvatar(draftAvatarId));
 }
 

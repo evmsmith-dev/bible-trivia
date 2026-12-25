@@ -138,6 +138,8 @@ for (const [opener, overlay] of [
     await page.locator(opener).click();
     const close = page.locator(`${overlay} .overlay-close-button`);
     await expect(close.locator("use")).toHaveAttribute("href", "#i-x");
+    // The popup grows into place as it opens: measure once it has settled.
+    await page.locator(overlay).evaluate((node) => Promise.all(node.getAnimations({ subtree: true }).map((one) => one.finished.catch(() => {}))));
     const box = await close.boundingBox();
     expect(box.width).toBeGreaterThanOrEqual(44);
     const titleRight = await page.locator(`${overlay} h2`).evaluate((h2) => {
