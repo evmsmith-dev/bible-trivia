@@ -11,6 +11,7 @@ import { getActivePlayerId, listPlayers, readRoundSetup, save, writeRoundSetup }
 import { byId } from "../ui/dom.js";
 import { icon, modeDot } from "../ui/icons.js";
 import { closeOverlay, openOverlay } from "../ui/overlay.js";
+import { initReorder } from "../ui/reorder.js";
 import { avatarHtml, avatarOptionsHtml } from "./player.js";
 
 /** The questions the chosen topic allows. */
@@ -138,10 +139,16 @@ function initSetupSheet() {
 // ---------- Party ----------
 
 // Guests last until the app closes: { key, name, avatar }. The key stays the same when a guest is renamed.
-const party = { chosen: new Set(), guests: [], perPlayer: PARTY.defaultLength, nextGuest: 1 };
+// `order`: everyone's key in playing order, once the players have been dragged into one.
+const party = { chosen: new Set(), guests: [], order: [], perPlayer: PARTY.defaultLength, nextGuest: 1 };
 let startParty = () => {};
 
-const partyPeople = () => [
+/** Saved players and guests in playing order. Anyone not placed yet goes last. */
+function partyPeople() {
+  const place = ({ key }) => (party.order.includes(key) ? party.order.indexOf(key) : party.order.length);
+  return everyone().sort((a, b) => place(a) - place(b));
+}
+const everyone = () => [
   ...listPlayers().map(({ id, profile }) => {
     const { name, avatarId } = id === getActivePlayerId() ? state.profile : profile;
     return { key: id, name, avatar: getAvatar(avatarId) };
@@ -158,7 +165,7 @@ function renderParty() {
   byId("party-content").innerHTML = `
     <section class="mp-card">
       <h3>Who's in?</h3>
-      <p class="mp-hint">Pick ${PARTY.minPlayers} to ${PARTY.maxPlayers} players. You'll pass this device around and take turns.</p>
+      <p class="mp-hint">Pick ${PARTY.minPlayers} to ${PARTY.maxPlayers} players. You'll pass this device around, taking turns in this order. Hold and drag to change it.</p>
       <div class="party-people" role="group" aria-label="Players"></div>
       <form id="party-guest-form" class="party-guest" novalidate>
         <input id="party-guest-input" type="text" maxlength="${PLAYER_NAME.max}" autocomplete="off" aria-label="Guest's name" aria-describedby="party-message">
@@ -185,7 +192,7 @@ function renderPeople() {
       ? `<button type="button" class="party-edit" data-edit-guest="${person.key}" aria-label="Edit ${name}">${icon("pencil")}</button>` : "";
     return `<div class="party-tile">
         <button type="button" class="party-person" data-person="${escapeHtml(person.key)}">
-          <span class="party-check" aria-hidden="true">${icon("check")}</span>
+          <span class="party-check" aria-hidden="true"></span>
           <span class="party-avatar" aria-hidden="true">${avatarHtml(person.avatar)}</span>
           <span class="party-name">${name}</span>
         </button>${edit}
@@ -199,8 +206,12 @@ function syncParty() {
   const full = count >= PARTY.maxPlayers;
   const ready = count >= PARTY.minPlayers;
   const page = byId("party-content");
+  let turn = 0;
   page.querySelectorAll("[data-person]").forEach((button) => {
     const on = party.chosen.has(button.dataset.person);
+    // The badge is the person's turn: 1 goes first.
+    button.querySelector(".party-check").textContent = on ? (turn += 1) : "";
+    button.setAttribute("aria-description", `${on ? `Goes ${turn} of ${count}. ` : ""}Arrow keys change the order.`);
     button.classList.toggle("is-on", on);
     button.setAttribute("aria-pressed", String(on));
     button.disabled = !on && full;
@@ -348,6 +359,16 @@ export function initRoundSetup({ onPlay, onPartyStart }) {
     }
   });
   byId("party-page").addEventListener("submit", (event) => { event.preventDefault(); addGuest(); });
+  initReorder({
+    root: byId("party-page"),
+    list: ".party-people",
+    scroller: "#party-content",
+    ignore: ".party-edit",
+    onMove: () => {
+      party.order = [...byId("party-content").querySelectorAll("[data-person]")].map((button) => button.dataset.person);
+      syncParty();
+    },
+  });
   // Tapping Add guest doesn't take focus from the name box, so the phone's keyboard doesn't blink shut.
   byId("party-page").addEventListener("mousedown", (event) => { if (event.target.closest(".party-add")) event.preventDefault(); });
 }

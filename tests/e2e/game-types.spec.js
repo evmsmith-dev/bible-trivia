@@ -358,3 +358,91 @@ test("guests can be added one after another without tapping the name box again",
   expect(pictures).toHaveLength(5);
   expect(new Set(pictures).size).toBe(5);
 });
+
+/** Holds (touch) or grabs (mouse) one player's tile and drops it on another's. */
+async function dragPlayer(page, isMobile, name, onto) {
+  const tile = (who) => page.locator(".party-tile", { hasText: who });
+  const center = async (who) => { const box = await tile(who).boundingBox(); return { x: box.x + box.width / 2, y: box.y + box.height / 2 }; };
+  const from = await center(name);
+  const to = await center(onto);
+  const at = (t) => ({ x: from.x + (to.x - from.x) * t, y: from.y + (to.y - from.y) * t });
+  if (isMobile) {
+    const cdp = await page.context().newCDPSession(page);
+    const touch = (type, point) => cdp.send("Input.dispatchTouchEvent", { type, touchPoints: point ? [point] : [] });
+    await touch("touchStart", from);
+    await page.clock.runFor(350);
+    await expect(tile(name)).toHaveClass(/is-dragging/);
+    for (const t of [0.3, 0.6, 1]) { await touch("touchMove", at(t)); await page.clock.runFor(50); }
+    await touch("touchEnd");
+  } else {
+    await page.mouse.move(from.x, from.y);
+    await page.mouse.down();
+    for (const t of [0.3, 0.6, 1]) { await page.mouse.move(at(t).x, at(t).y); await page.clock.runFor(50); }
+    await page.mouse.up();
+  }
+  await expect(tile(name)).not.toHaveClass(/is-dragging/);
+  await page.clock.runFor(300);
+}
+
+test("Party players can be dragged into the order they'll play in", async ({ page, isMobile }) => {
+  await h.openApp(page);
+  const { name: owner } = await h.readProfile(page);
+  await openParty(page);
+  for (const name of ["Ann", "Ben", "Cal"]) {
+    await page.locator("#party-guest-input").fill(name);
+    await page.locator(".party-add").click();
+  }
+  const names = page.locator(".party-people .party-name");
+  await expect(names).toHaveText([owner, "Ann", "Ben", "Cal"]);
+  await expect(page.locator(".party-check")).toHaveText(["1", "2", "3", "4"]);
+
+  await dragPlayer(page, isMobile, "Cal", owner); // last to first, across rows on a phone
+  await expect(names).toHaveText(["Cal", owner, "Ann", "Ben"]);
+  await expect(page.locator(".party-person.is-on")).toHaveCount(4); // dropping isn't a tap
+  await dragPlayer(page, isMobile, owner, "Ben"); // and the other way
+  await expect(names).toHaveText(["Cal", "Ann", "Ben", owner]);
+
+  await page.locator(".party-person", { hasText: "Ann" }).focus();
+  await page.keyboard.press("ArrowRight");
+  await expect(names).toHaveText(["Cal", "Ben", "Ann", owner]);
+  await expect(page.locator(".party-person", { hasText: "Ann" })).toBeFocused();
+
+  // Tapping still picks; someone sitting out has no number. New guests join the end.
+  await page.locator(".party-person", { hasText: "Ben" }).click();
+  await expect(page.locator(".party-check")).toHaveText(["1", "", "2", "3"]);
+  await page.locator("#party-guest-input").fill("Dee");
+  await page.locator(".party-add").click();
+  await expect(names).toHaveText(["Cal", "Ben", "Ann", owner, "Dee"]);
+
+  await page.locator("#party-start").click();
+  for (const name of ["Cal", "Ann", owner, "Dee"]) {
+    await expect(page.locator("#party-turn-name")).toHaveText(name);
+    await page.locator("#party-ready-btn").click();
+    await h.answer(page, { correct: true });
+  }
+});
+
+test("swiping over the Party players scrolls instead of moving them", async ({ page, isMobile }) => {
+  test.skip(!isMobile, "touch only");
+  await page.setViewportSize({ width: 360, height: 520 });
+  await h.openApp(page);
+  await openParty(page);
+  for (const name of ["Ann", "Ben", "Cal"]) {
+    await page.locator("#party-guest-input").fill(name);
+    await page.locator(".party-add").click();
+  }
+  const content = page.locator("#party-content");
+  await content.evaluate((node) => { node.scrollTop = 0; });
+  const order = await page.locator(".party-people .party-name").allTextContents();
+  const box = await page.locator(".party-tile").first().boundingBox();
+  const cdp = await page.context().newCDPSession(page);
+  const x = box.x + box.width / 2;
+  const y = box.y + box.height / 2;
+  await cdp.send("Input.dispatchTouchEvent", { type: "touchStart", touchPoints: [{ x, y }] });
+  for (let i = 1; i <= 8; i++) await cdp.send("Input.dispatchTouchEvent", { type: "touchMove", touchPoints: [{ x, y: y - i * 15 }] });
+  await page.clock.runFor(400);
+  await expect(page.locator(".is-dragging")).toHaveCount(0);
+  await cdp.send("Input.dispatchTouchEvent", { type: "touchEnd", touchPoints: [] });
+  await expect.poll(() => content.evaluate((node) => node.scrollTop)).toBeGreaterThan(20);
+  await expect(page.locator(".party-people .party-name")).toHaveText(order);
+});
