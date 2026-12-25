@@ -5,7 +5,7 @@ import { SURVIVAL, TOPICS } from "../../src/config.js";
 import { partyQuestions, partyStandings, survivalQuestions } from "../../src/lib/game-types.js";
 import { calculatePoints } from "../../src/lib/scoring.js";
 import { selectQuestionsForMode } from "../../src/lib/selection.js";
-import { bookOf, matchesTopic, normalizeTopic, questionsForTopic } from "../../src/lib/topics.js";
+import { BIBLE_BOOKS, bookOf, matchesTopic, normalizeTopic, questionsForTopic } from "../../src/lib/topics.js";
 
 const bank = JSON.parse(readFileSync(new URL("../../data/questions.json", import.meta.url), "utf8"));
 const count = (list, difficulty) => list.filter((q) => q.difficulty === difficulty).length;
@@ -75,4 +75,27 @@ test("Party standings: points, then right answers, and ties share a place", () =
 test("the speed bonus is measured against the round's own time limit", () => {
   assert.equal(calculatePoints({ mode: "medium", secondsLeft: 10, seconds: 10 }).speedBonus, 100);
   assert.ok(calculatePoints({ mode: "medium", secondsLeft: 10 }).speedBonus < 60);
+});
+
+test("questions about the order of the books have one answer and say which Bible they mean", () => {
+  // Same place in every tradition's Bible; elsewhere Protestant, Catholic, Orthodox and Hebrew orders can differ.
+  const sameEverywhere = new Set(["Genesis", "Exodus", "Leviticus", "Numbers", "Deuteronomy", "Joshua", "Judges", "Matthew", "Mark", "Luke", "John"]);
+  let checked = 0;
+  for (const { id, q, opts, ans } of bank) {
+    const asksOrder = /\bwhich book (comes|follows|is|sits)\b/i.test(q) && /\b(after|before|follows|between)\b/i.test(q);
+    if (!asksOrder || !opts.every((option) => BIBLE_BOOKS.includes(option))) continue;
+    if (/four Gospels/.test(q)) continue; // Acts, everywhere
+    checked += 1;
+    const answer = BIBLE_BOOKS.indexOf(opts[ans]);
+    const next = /right (after|before) (.+?)(?: in the Bible)?\?$/.exec(q);
+    const between = /between (.+) and (.+)\?$/.exec(q);
+    assert.ok(next || between, `id ${id}: say "right after" or "right before", or other answers are true too`);
+    const named = (next ? [next[2]] : between.slice(1)).map((book) => BIBLE_BOOKS.indexOf(book));
+    if (next) assert.equal(answer, named[0] + (next[1] === "after" ? 1 : -1), `id ${id}: wrong answer`);
+    else assert.deepEqual(named, [answer - 1, answer + 1], `id ${id}: wrong answer`);
+    if (!sameEverywhere.has(opts[ans]) || !sameEverywhere.has(BIBLE_BOOKS[named[0]])) {
+      assert.match(q, /Protestant Bible/, `id ${id}: say whose order it is`);
+    }
+  }
+  assert.ok(checked >= 25, `only ${checked} found`);
 });
